@@ -1,0 +1,30 @@
+# Default inputs for the SGA3 Showcase 3 (mouse TVB-AdEx) workflow.
+#
+# Run with:
+#   cwl-runner --outdir results workflow.cwl inputs.yaml
+# (add --podman or --singularity as appropriate for your container engine).
+
+# Parameter sweep: one simulation per adaptation value (pA).
+# b_e = 0  -> asynchronous-irregular (wake-like); b_e = 60 -> slow waves (sleep-like).
+b_e: [0.0, 60.0]
+
+# Simulation length (ms).
+run_sim: 5000.0
+seed: 10
+
+# Traces figure: display window in seconds (matches the original SC3 figure).
+start_time: 1.0
+stop_time: 3.0
+
+# Power spectral density.
+psd_method: welch          # use 'periodogram' to reproduce the original SC3 computation
+frequency_resolution: "1 Hz"
+
+title_traces: "Mouse TVB-AdEx: firing rate and adaptation"
+title_psd: "Mouse TVB-AdEx: power spectral densities"
+
+# EBRAINS Bucket upload. Replace the token with a valid one
+# (e.g. clb_oauth.get_token() from the Collaboratory, or from the KG editor).
+token: "YOUR_TOKEN_HERE"
+bucket_id: "showcase3-cwl-integration"
+output_folder: "results"

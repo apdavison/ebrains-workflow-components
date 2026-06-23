@@ -1,0 +1,5 @@
+numpy==1.26.4
+matplotlib==3.9.2
+neo==0.13.0
+nixio==1.5.3
+pynwb==2.6.0
