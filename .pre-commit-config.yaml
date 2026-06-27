@@ -1,0 +1,20 @@
+# Pre-commit hooks for this repository.
+#
+# One-time setup per clone (inside your Python environment):
+#   pip install pre-commit
+#   pre-commit install
+#
+# After that, the secret scan runs automatically on every `git commit`.
+# To scan the whole repo on demand:
+#   pre-commit run --all-files
+#
+# If detect-secrets flags a verified false positive, update the baseline:
+#   detect-secrets scan --baseline .secrets.baseline
+# and audit it with:
+#   detect-secrets audit .secrets.baseline
+repos:
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ['--baseline', '.secrets.baseline']
