@@ -1,8 +1,8 @@
-FROM python:3.11-alpine
+FROM python:3.14-alpine
 
 WORKDIR /usr/src/app
 
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir click https://github.com/HumanBrainProject/fairgraph/archive/refs/heads/master.zip
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir click requests fairgraph==0.13.6
 
 COPY download_KG_datafile.py download_KG_datafile.py
 RUN chmod +x download_KG_datafile.py

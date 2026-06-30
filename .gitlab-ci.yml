@@ -37,6 +37,34 @@ build_elephant_image:
     - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_SECRET docker-registry.ebrains.eu
     - docker push docker-registry.ebrains.eu/workflow-components/elephant
 
+build_kg_image:
+  stage: build
+  rules:
+    - changes:
+      - tools/kg/image/Dockerfile
+      - tools/kg/image/download_KG_datafile.py
+  tags:
+    - shell-runner
+  script:
+    - cd tools/kg/image
+    - docker build -f Dockerfile -t docker-registry.ebrains.eu/workflow-components/kg .
+    - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_SECRET docker-registry.ebrains.eu
+    - docker push docker-registry.ebrains.eu/workflow-components/kg
+
+build_storage_image:
+  stage: build
+  rules:
+    - changes:
+      - tools/storage/image/Dockerfile
+      - tools/storage/image/bucket_push_file.py
+  tags:
+    - shell-runner
+  script:
+    - cd tools/storage/image
+    - docker build -f Dockerfile -t docker-registry.ebrains.eu/workflow-components/storage .
+    - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_SECRET docker-registry.ebrains.eu
+    - docker push docker-registry.ebrains.eu/workflow-components/storage
+
 test_bluepyefe_components:
   image: docker-registry.ebrains.eu/workflow-components/bluepyefe
   tags:
