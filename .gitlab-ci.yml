@@ -2,14 +2,18 @@ workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_JOB_STAGE == "test"
+    - if: $RELEASE_DRY_RUN
 
 stages:
   - build
   - test
+  - release
 
 build_bluepyefe_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN
+      when: never
     - changes:
       - tools/BluepyEfe/image/Dockerfile_pip
       - tools/BluepyEfe/image/requirements.txt
@@ -25,6 +29,8 @@ build_bluepyefe_image:
 build_elephant_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN
+      when: never
     - changes:
       - tools/elephant/image/Dockerfile_pip
       - tools/elephant/image/requirements.txt
@@ -40,6 +46,8 @@ build_elephant_image:
 build_kg_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN
+      when: never
     - changes:
       - tools/kg/image/Dockerfile
       - tools/kg/image/download_KG_datafile.py
@@ -54,6 +62,8 @@ build_kg_image:
 build_storage_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN
+      when: never
     - changes:
       - tools/storage/image/Dockerfile
       - tools/storage/image/bucket_push_file.py
@@ -70,6 +80,10 @@ test_bluepyefe_components:
   tags:
     - docker-runner
   stage: test
+  rules:
+    - if: $RELEASE_DRY_RUN
+      when: never
+    - when: on_success
   script:
     - cd tools/BluepyEfe/test
     - cwltool --no-container ../extract_ephys_features.cwl extract_ephys_features.yaml
@@ -81,6 +95,8 @@ test_bluepyefe_components:
 build_morphtool_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN
+      when: never
     - changes:
       - tools/morph-tool/image/Dockerfile-noesd
       #- tools/morph-tool/image/requirements.txt
@@ -99,6 +115,10 @@ test_morph_tool_components:
   tags:
     - docker-runner
   stage: test
+  rules:
+    - if: $RELEASE_DRY_RUN
+      when: never
+    - when: on_success
   script:
     - cd tools/morph-tool/test
     - cwltool --no-container test.cwl test-same.yaml
@@ -113,3 +133,25 @@ test_morph_tool_components:
 #   script:
 #     - cd tools/elephant/test
 #     - cwltool --no-container ../butterworth_filter.cwl butterworth_filter.yaml
+
+
+### Release ###
+
+# Dry run: compute and print what a release would change, with NO side effects (no image tags
+# pushed, no KG nodes, no manifest write-back, no GitLab Release). Trigger a pipeline with the
+# variable RELEASE_DRY_RUN=true (Run pipeline -> add variable). The build/test jobs are excluded
+# from such a pipeline by their `RELEASE_DRY_RUN -> when: never` guards above.
+release_dry_run:
+  stage: release
+  rules:
+    - if: $RELEASE_DRY_RUN
+  tags:
+    - docker-runner
+  image: python:3.12-slim
+  before_script:
+    - pip install --no-cache-dir pyyaml
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates tar
+    - curl -sSL "https://github.com/google/go-containerregistry/releases/latest/download/go-containerregistry_Linux_x86_64.tar.gz" | tar -xzf - -C /usr/local/bin crane
+    - crane auth login docker-registry.ebrains.eu -u "$DOCKER_REGISTRY_USER" -p "$DOCKER_REGISTRY_SECRET"
+  script:
+    - python3 release/release.py --dry-run
