@@ -9,7 +9,7 @@ requirements:
      networkAccess: true
 hints:
   DockerRequirement:
-    dockerPull: docker-registry.ebrains.eu/workflow-components/storage@sha256:72f199ab788325bec1a4588789e85f908cbba34db9f46016dfbca5b03dd4dcc7
+    dockerPull: docker-registry.ebrains.eu/workflow-components/storage:latest
     #dockerPull: docker-registry.ebrains.eu/workflow-components/storage:local
 
 inputs:

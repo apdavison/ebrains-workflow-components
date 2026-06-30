@@ -4,7 +4,7 @@ baseCommand: download_KG_datafile.py
 label: "Downloads a single file from a dataset identified by an EBRAINS KnowledgeGraph UUID."
 hints:
   DockerRequirement:
-    dockerPull: docker-registry.ebrains.eu/workflow-components/kg@sha256:0a23fb1c411efbe6a73069e1f90420a668fc5132e866b07f6df2f947296de184
+    dockerPull: docker-registry.ebrains.eu/workflow-components/kg:latest
 requirements:
   InlineJavascriptRequirement: {}
 inputs:
