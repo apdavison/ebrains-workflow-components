@@ -29,6 +29,8 @@
 
 defaults:
   registry: docker-registry.ebrains.eu/workflow-components
+  repo_url: https://gitlab.ebrains.eu/workflows/components   # source repo; the release builds
+                                       # homepage/documentation/repository URLs at the release tag
   kg_host: core.kg.ebrains.eu          # production default; override (e.g. PPD) for test pipelines
   kg_space: computation                # fairgraph default space for WorkflowRecipe(Version) nodes
   next_version: auto                   # default next-release version (auto = minor bump); a recipe

@@ -182,20 +182,92 @@ def crane_tag(image_ref, tag):
     subprocess.run(["crane", "tag", image_ref, tag], check=True)
 
 
-def register_version(client, recipe_id, key, version, prev_id, rel_date, space):
-    """Create a new WorkflowRecipeVersion under recipe_id, chained to prev_id; return its @id."""
+def content_type_for(kind):
+    """The CWL openMINDS ContentType instance for a recipe kind (predefined, no KG lookup)."""
+    from fairgraph.openminds.core import ContentType
+    return (ContentType.application_vnd_commonworkflowlanguage_workflow if kind == "workflow"
+            else ContentType.application_vnd_commonworkflowlanguage_cmdline)
+
+
+def resolve_host_org(client):
+    """Resolve the file-repository host organization (EBRAINS) once. Best-effort."""
+    from fairgraph.openminds.core import Organization
+    host_org = Organization.by_name("EBRAINS", client)
+    if host_org is None:
+        print("  WARNING: could not resolve Organization 'EBRAINS' — repository.hosted_by unset")
+    return host_org
+
+
+def cwl_doc_text(cwl_rel):
+    """Best-effort short description from a CWL's `label`/`doc` (None if unreadable/absent)."""
+    try:
+        doc = yaml.safe_load((ROOT / cwl_rel).read_text())
+    except Exception:
+        return None
+    if isinstance(doc, dict):
+        text = doc.get("label") or doc.get("doc")
+        if isinstance(text, str):
+            return text.strip()
+    return None
+
+
+class ReleaseContext:
+    """Shared state for a release run: client, target space, repo URL + tag, date, resolved terms."""
+
+    def __init__(self, client, space, repo_url, tag, rel_date):
+        self.client = client
+        self.space = space
+        self.repo_url = repo_url.rstrip("/")
+        self.tag = tag
+        self.rel_date = rel_date
+        self.host_org = resolve_host_org(client)
+
+
+def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_part_ids=None):
+    """Create a new WorkflowRecipeVersion under recipe_id, populated as fully as the manifest/CWL
+    allow (child properties are set directly, not inherited from the recipe); return its @id."""
     from fairgraph.openminds.computation import WorkflowRecipe, WorkflowRecipeVersion
+    from fairgraph.openminds.controlled_terms import ProductAccessibility
+    from fairgraph.openminds.core import FileRepository, WebResource
+    from openminds import IRI
+
+    client = ctx.client
     recipe = WorkflowRecipe.from_id(recipe_id, client, release_status="any")
     full_name = getattr(recipe, "full_name", None) or key
     prev = WorkflowRecipeVersion.from_id(prev_id, client, release_status="any") if prev_id else None
+
+    # GitLab URLs pinned at the release tag (the CI wrapper creates this tag from the release commit).
+    blob_url = f"{ctx.repo_url}/-/blob/{ctx.tag}/{cwl_rel}"
+    tree_url = f"{ctx.repo_url}/-/tree/{ctx.tag}"
+    docs = WebResource(iri=IRI(blob_url), content_description=f"CWL recipe source for {key}")
+    repository = FileRepository(iri=IRI(tree_url), name=f"{key} {version} @ {ctx.tag}",
+                                hosted_by=ctx.host_org)
+    docs.save(client, space=ctx.space, recursive=False)
+    repository.save(client, space=ctx.space, recursive=False)
+
+    innovation = ("This is the first version of this workflow recipe."
+                  if prev is None else f"Released as part of {ctx.tag}.")
+    has_parts = None
+    if has_part_ids:
+        has_parts = [WorkflowRecipeVersion.from_id(i, client, release_status="any") for i in has_part_ids]
+
     version_node = WorkflowRecipeVersion(
         full_name=full_name,
+        short_name=key,
+        description=cwl_doc_text(cwl_rel),
         version_identifier=version,
+        version_innovation=innovation,
         is_version_of=recipe,
         is_new_version_of=prev,
-        release_date=rel_date,
+        release_date=ctx.rel_date,
+        accessibility=ProductAccessibility.free_access,
+        format=content_type_for(kind),
+        full_documentation=docs,
+        homepage=IRI(blob_url),
+        repository=repository,
+        has_parts=has_parts,
     )
-    version_node.save(client, space=space, recursive=False)
+    version_node.save(client, space=ctx.space, recursive=False)
     return version_node.id
 
 
@@ -276,7 +348,8 @@ def write_back_manifest(released_components, released_workflows):
 
 
 def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, out_dir, client, space,
-               tag_images=True):
+               repo_url, tag_images=True):
+    ctx = ReleaseContext(client, space, repo_url, tag, rel_date)
     released_components = {}
     for repo, p in image_plan.items():
         if p["status"] not in ("new", "changed"):
@@ -289,8 +362,9 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
         else:
             print(f"image {name}: (skipping registry tag of {short(digest)} as {version})")
         for key in p["members"]:
-            prev = (components[key].get("last_released") or {}).get("version_id")
-            vid = register_version(client, components[key]["recipe_id"], key, version, prev, rel_date, space)
+            c = components[key]
+            prev = (c.get("last_released") or {}).get("version_id")
+            vid = register_version(ctx, c["recipe_id"], key, version, prev, c["cwl"], c.get("type", "tool"))
             released_components[key] = {"version": version, "version_id": vid, "digest": digest}
             print(f"  recipe {key}: WorkflowRecipeVersion {version} -> {vid}")
 
@@ -299,8 +373,18 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
         if p["status"] not in ("new", "changed"):
             continue
         version = p["release_version"]
-        prev = (manifest["examples"][key].get("last_released") or {}).get("version_id")
-        vid = register_version(client, p["recipe_id"], key, version, prev, rel_date, space)
+        e = manifest["examples"][key]
+        prev = (e.get("last_released") or {}).get("version_id")
+        # has_parts = the version @ids of the component recipes this workflow runs (this release's
+        # freshly-minted versions, else the components' last released versions).
+        part_ids = []
+        for ref in sorted(workflow_component_refs(ROOT / e["cwl"], components)):
+            vid_ref = (released_components.get(ref) or {}).get("version_id") \
+                or (components[ref].get("last_released") or {}).get("version_id")
+            if vid_ref:
+                part_ids.append(vid_ref)
+        vid = register_version(ctx, p["recipe_id"], key, version, prev, e["cwl"],
+                               e.get("type", "workflow"), has_part_ids=part_ids or None)
         released_workflows[key] = {"version": version, "version_id": vid}
         print(f"workflow {key}: WorkflowRecipeVersion {version} -> {vid}")
 
@@ -336,13 +420,17 @@ def main():
 
     if not args.tag:
         ap.error("--release requires --tag")
-    host = args.host or manifest.get("defaults", {}).get("kg_host")
-    space = manifest.get("defaults", {}).get("kg_space", "computation")
+    defaults = manifest.get("defaults", {})
+    host = args.host or defaults.get("kg_host")
+    space = defaults.get("kg_space", "computation")
+    repo_url = defaults.get("repo_url")
+    if not repo_url:
+        ap.error("defaults.repo_url is required in components.yaml for --release")
     out_dir = Path(args.out_dir) if args.out_dir else ROOT / "released"
     print(f"RELEASE  tag={args.tag}  kg={host}  space={space}  out={out_dir}\n")
     client = make_client(host)
     do_release(image_plan, workflow_plan, components, manifest, args.tag, date.today(), out_dir, client,
-               space, tag_images=not args.skip_image_tag)
+               space, repo_url, tag_images=not args.skip_image_tag)
 
 
 if __name__ == "__main__":
