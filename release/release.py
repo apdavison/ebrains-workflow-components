@@ -17,8 +17,12 @@ Requires: pyyaml, and `crane` on PATH already authenticated to the registry (rea
 """
 
 import argparse
+import os
+import re
+import shutil
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -160,10 +164,167 @@ def print_plan(image_plan, workflow_plan, components):
     print("Dry run: no image tags pushed, no KG nodes created, no manifest write-back, no Release.")
 
 
+# --------------------------------------------------------------------------------------------------
+# Release engine (the side-effecting path). Run against PPD first to validate.
+# Does NOT touch git / GitLab Releases — that's the CI wrapper's job.
+# --------------------------------------------------------------------------------------------------
+
+def make_client(host):
+    """KGClient via service account (KG_CLIENT_ID/SECRET) if present, else token/device flow."""
+    from fairgraph import KGClient
+    cid, secret = os.environ.get("KG_CLIENT_ID"), os.environ.get("KG_CLIENT_SECRET")
+    if cid and secret:
+        return KGClient(host=host, client_id=cid, client_secret=secret)
+    return KGClient(host=host)
+
+
+def crane_tag(image_ref, tag):
+    subprocess.run(["crane", "tag", image_ref, tag], check=True)
+
+
+def register_version(client, recipe_id, key, version, prev_id, rel_date, space):
+    """Create a new WorkflowRecipeVersion under recipe_id, chained to prev_id; return its @id."""
+    from fairgraph.openminds.computation import WorkflowRecipe, WorkflowRecipeVersion
+    recipe = WorkflowRecipe.from_id(recipe_id, client, release_status="any")
+    full_name = getattr(recipe, "full_name", None) or key
+    prev = WorkflowRecipeVersion.from_id(prev_id, client, release_status="any") if prev_id else None
+    version_node = WorkflowRecipeVersion(
+        full_name=full_name,
+        version_identifier=version,
+        is_version_of=recipe,
+        is_new_version_of=prev,
+        release_date=rel_date,
+    )
+    version_node.save(client, space=space, recursive=False)
+    return version_node.id
+
+
+def pin_cwl_text(text, image_repo, digest, version_id, version, rel_date):
+    """Digest-pin the image ref and set s:identifier/s:version/s:dateCreated in a CWL's text."""
+    if image_repo:
+        text = re.sub(re.escape(image_repo) + r":latest", f"{image_repo}@{digest}", text)
+    fields = {"s:identifier": version_id, "s:version": f'"{version}"', "s:dateCreated": f'"{rel_date}"'}
+    to_insert = []
+    for field, value in fields.items():
+        pat = re.compile(rf"^{re.escape(field)}:.*$", re.M)
+        if pat.search(text):
+            text = pat.sub(f"{field}: {value}", text, count=1)
+        else:
+            to_insert.append(f"{field}: {value}")
+    if to_insert:
+        block = "\n".join(to_insert) + "\n\n"
+        m = re.search(r"^\$namespaces:", text, re.M)
+        text = text[: m.start()] + block + text[m.start():] if m else text.rstrip() + "\n" + block
+    return text
+
+
+def _write_pinned(src, dest, image_repo, digest, version_id, version, rel_date):
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(pin_cwl_text(src.read_text(), image_repo, digest, version_id, version, rel_date))
+
+
+def write_bundle(components, manifest, released_components, out_dir, rel_date):
+    """Emit a complete digest-pinned snapshot: every released component + every released workflow."""
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    pinned = set()
+    for key, c in components.items():
+        if key in released_components:
+            r = released_components[key]
+            digest, version_id, version = r["digest"], r["version_id"], r["version"]
+        else:  # previously released, unchanged this run
+            lr = c.get("last_released") or {}
+            digest, version_id, version = lr.get("image_digest"), lr.get("version_id"), c["current_version"]
+            if not (digest and version_id):
+                continue  # never released — can't pin
+        _write_pinned(ROOT / c["cwl"], out_dir / c["cwl"], c["image"], digest, version_id, version, rel_date)
+        pinned.add(key)
+
+    for key, e in manifest.get("examples", {}).items():
+        lr = e.get("last_released")
+        if not lr:
+            continue  # never released
+        missing = sorted(workflow_component_refs(ROOT / e["cwl"], components) - pinned)
+        if missing:
+            sys.exit(f"ERROR: workflow {key} references component(s) with no released pin: {missing}")
+        _write_pinned(ROOT / e["cwl"], out_dir / e["cwl"], None, None,
+                      lr["version_id"], e["current_version"], rel_date)
+
+
+def write_back_manifest(released_components, released_workflows):
+    """Update current_version + last_released in components.yaml in place, preserving comments."""
+    try:
+        from ruamel.yaml import YAML
+        from ruamel.yaml.scalarstring import DoubleQuotedScalarString as DQ
+    except ImportError:
+        sys.exit("--release needs ruamel.yaml for the manifest write-back: pip install ruamel.yaml")
+    yaml_rt = YAML()
+    yaml_rt.preserve_quotes = True
+    data = yaml_rt.load(MANIFEST.read_text())
+    for key, info in released_components.items():
+        c = data["components"][key]
+        c["current_version"] = DQ(info["version"])
+        c["last_released"] = {"version_id": info["version_id"], "image_digest": info["digest"]}
+        c.pop("next_version", None)
+    for key, info in released_workflows.items():
+        e = data["examples"][key]
+        e["current_version"] = DQ(info["version"])
+        e["last_released"] = {"version_id": info["version_id"]}
+        e.pop("next_version", None)
+    with MANIFEST.open("w") as fp:
+        yaml_rt.dump(data, fp)
+
+
+def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, out_dir, client, space,
+               tag_images=True):
+    released_components = {}
+    for repo, p in image_plan.items():
+        if p["status"] not in ("new", "changed"):
+            continue
+        version, digest = p["release_version"], p["latest_digest"]
+        name = repo.rsplit("/", 1)[-1]
+        if tag_images:
+            print(f"image {name}: tag {short(digest)} as {version}")
+            crane_tag(f"{repo}@{digest}", version)
+        else:
+            print(f"image {name}: (skipping registry tag of {short(digest)} as {version})")
+        for key in p["members"]:
+            prev = (components[key].get("last_released") or {}).get("version_id")
+            vid = register_version(client, components[key]["recipe_id"], key, version, prev, rel_date, space)
+            released_components[key] = {"version": version, "version_id": vid, "digest": digest}
+            print(f"  recipe {key}: WorkflowRecipeVersion {version} -> {vid}")
+
+    released_workflows = {}
+    for key, p in workflow_plan.items():
+        if p["status"] not in ("new", "changed"):
+            continue
+        version = p["release_version"]
+        prev = (manifest["examples"][key].get("last_released") or {}).get("version_id")
+        vid = register_version(client, p["recipe_id"], key, version, prev, rel_date, space)
+        released_workflows[key] = {"version": version, "version_id": vid}
+        print(f"workflow {key}: WorkflowRecipeVersion {version} -> {vid}")
+
+    write_bundle(components, manifest, released_components, out_dir, rel_date)
+    write_back_manifest(released_components, released_workflows)
+    n = len(released_components) + len(released_workflows)
+    print(f"\nReleased {n} recipe version(s). Pinned bundle: {out_dir}. Manifest updated.")
+    print(f"CI next: commit {MANIFEST.name} [skip ci], create tag '{tag}', push, publish Release with the bundle.")
+
+
 def main():
     ap = argparse.ArgumentParser(description="EWL release tool")
-    ap.add_argument("--dry-run", action="store_true",
-                    help="compute and print the release plan; make no changes")
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true",
+                      help="compute and print the release plan; make no changes")
+    mode.add_argument("--release", action="store_true",
+                      help="perform the release: tag images, register KG versions, write the pinned "
+                           "bundle and the manifest write-back (no git / GitLab Release — that's CI)")
+    ap.add_argument("--tag", help="release tag, e.g. release-2026.06.30 (required with --release)")
+    ap.add_argument("--host", default=None, help="KG host override (default: manifest defaults.kg_host)")
+    ap.add_argument("--out-dir", default=None, help="pinned-bundle output dir (default: <repo>/released)")
+    ap.add_argument("--skip-image-tag", action="store_true",
+                    help="don't tag images in the registry (registry writes are production even when "
+                         "--host is PPD); use for KG/bundle/manifest validation against PPD")
     args = ap.parse_args()
 
     manifest = yaml.safe_load(MANIFEST.read_text())
@@ -172,8 +333,16 @@ def main():
     if args.dry_run:
         print_plan(image_plan, workflow_plan, components)
         return
-    print("Real release not implemented yet — run with --dry-run.", file=sys.stderr)
-    sys.exit(2)
+
+    if not args.tag:
+        ap.error("--release requires --tag")
+    host = args.host or manifest.get("defaults", {}).get("kg_host")
+    space = manifest.get("defaults", {}).get("kg_space", "computation")
+    out_dir = Path(args.out_dir) if args.out_dir else ROOT / "released"
+    print(f"RELEASE  tag={args.tag}  kg={host}  space={space}  out={out_dir}\n")
+    client = make_client(host)
+    do_release(image_plan, workflow_plan, components, manifest, args.tag, date.today(), out_dir, client,
+               space, tag_images=not args.skip_image_tag)
 
 
 if __name__ == "__main__":
