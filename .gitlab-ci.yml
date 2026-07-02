@@ -164,6 +164,10 @@ release_dry_run:
 #
 # Trigger: Run pipeline with RELEASE=true (optionally RELEASE_TAG=release-YYYY.MM.DD; defaults to
 # today's date). Build/test jobs are excluded by their `... || $RELEASE -> when: never` guards.
+# For a pre-merge dress rehearsal, also set RELEASE_TEST=true: the same jobs run, but KG writes go
+# to PPD, prod image tags are skipped, and the write-back commit + tag + Release go to a throwaway
+# `release-test` branch (never the branch under review, so a test never pollutes the merge request).
+# Temporarily protect the branch you run the pipeline on so the protected CI variables are exposed.
 #
 # Required CI variables (masked/protected):
 #   EBRAINS_CLIENT_ID / EBRAINS_CLIENT_SECRET  service account with write access to the KG space
@@ -190,12 +194,24 @@ release:
     - git config user.name "$GITLAB_USER_NAME"
     - git config user.email "$GITLAB_USER_EMAIL"
   script:
-    - export TAG="${RELEASE_TAG:-release-$(date +%Y.%m.%d)}"
-    - python3 release/release.py --release --tag "$TAG"
+    - |
+      if [ -n "$RELEASE_TEST" ]; then
+        MODE_ARGS="--host core.kg-ppd.ebrains.eu --skip-image-tag"
+        TAG="${RELEASE_TAG:-test-$(date +%Y.%m.%d)}"
+        # push the write-back to a throwaway branch, never the branch under review, so a test
+        # run's PPD data never becomes part of the merge request
+        PUSH_SPEC="+HEAD:refs/heads/release-test"
+        echo "RELEASE_TEST: KG on PPD, prod image tags skipped; write-back -> release-test branch"
+      else
+        MODE_ARGS=""
+        TAG="${RELEASE_TAG:-release-$(date +%Y.%m.%d)}"
+        PUSH_SPEC="HEAD:${CI_COMMIT_BRANCH}"
+      fi
+    - python3 release/release.py --release --tag "$TAG" $MODE_ARGS
     - git add components.yaml
     - git commit -m "Release $TAG [skip ci]"
     - git remote set-url origin "https://oauth2:${RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-    - git push origin "HEAD:${CI_COMMIT_BRANCH}"
+    - git push origin $PUSH_SPEC
     - echo "RELEASE_TAG=$TAG" >> release.env
     - echo "RELEASE_SHA=$(git rev-parse HEAD)" >> release.env
     - echo "RELEASE_BUCKET_URL=$(python3 -c 'import json; print(json.load(open("released/release-record.json")).get("bucket_url") or "")')" >> release.env
@@ -209,6 +225,8 @@ publish_release:
   stage: release
   rules:
     - if: $RELEASE
+  tags:
+    - docker-runner
   needs:
     - job: release
       artifacts: true
