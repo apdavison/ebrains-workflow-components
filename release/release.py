@@ -17,6 +17,7 @@ Requires: pyyaml, and `crane` on PATH already authenticated to the registry (rea
 """
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -247,7 +248,8 @@ def link_version_to_recipe(client, recipe, version_node, space):
 
 def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_part_ids=None):
     """Create a new WorkflowRecipeVersion under recipe_id, populated as fully as the manifest/CWL
-    allow (child properties are set directly, not inherited from the recipe); return its @id."""
+    allow (child properties are set directly, not inherited from the recipe). Returns a record of
+    every node created this call (the version plus its WebResource and FileRepository)."""
     from fairgraph.openminds.computation import WorkflowRecipe, WorkflowRecipeVersion
     from fairgraph.openminds.controlled_terms import ProductAccessibility
     from fairgraph.openminds.core import FileRepository, WebResource
@@ -291,7 +293,9 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
     )
     version_node.save(client, space=ctx.space, recursive=False)
     link_version_to_recipe(client, recipe, version_node, ctx.space)
-    return version_node.id
+    return {"recipe": key, "recipe_id": recipe_id, "version": version,
+            "version_id": version_node.id, "web_resource_id": docs.id,
+            "file_repository_id": repository.id}
 
 
 def pin_cwl_text(text, image_repo, digest, version_id, version, rel_date):
@@ -382,9 +386,22 @@ def write_back_manifest(released_components, released_workflows, rel_date):
         yaml_rt.dump(data, fp)
 
 
+def write_release_record(out_dir, tag, host, space, rel_date, created):
+    """Write a machine-readable record of every KG node created this run, into the bundle. Cleanup
+    consumes this for exact, run-scoped deletion (never rediscovering from has_versions, which also
+    holds pre-existing versions). Returns the record path."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    record = {"tag": tag, "host": host, "space": space,
+              "release_date": rel_date.isoformat(), "created": created}
+    path = out_dir / "release-record.json"
+    path.write_text(json.dumps(record, indent=2) + "\n")
+    return path
+
+
 def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, out_dir, client, space,
-               repo_url, host_org_id=None, tag_images=True):
+               repo_url, host, host_org_id=None, tag_images=True):
     ctx = ReleaseContext(client, space, repo_url, tag, rel_date, host_org_id)
+    run_record = []  # every KG node created this run, for exact cleanup/rollback
     released_components = {}
     for repo, p in image_plan.items():
         if p["status"] not in ("new", "changed"):
@@ -399,7 +416,9 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
         for key in p["members"]:
             c = components[key]
             prev = (c.get("last_released") or {}).get("version_id")
-            vid = register_version(ctx, c["recipe_id"], key, version, prev, c["cwl"], c.get("type", "tool"))
+            rec = register_version(ctx, c["recipe_id"], key, version, prev, c["cwl"], c.get("type", "tool"))
+            run_record.append(rec)
+            vid = rec["version_id"]
             released_components[key] = {"version": version, "version_id": vid, "digest": digest}
             print(f"  recipe {key}: WorkflowRecipeVersion {version} -> {vid}")
 
@@ -418,15 +437,19 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
                 or (components[ref].get("last_released") or {}).get("version_id")
             if vid_ref:
                 part_ids.append(vid_ref)
-        vid = register_version(ctx, p["recipe_id"], key, version, prev, e["cwl"],
+        rec = register_version(ctx, p["recipe_id"], key, version, prev, e["cwl"],
                                e.get("type", "workflow"), has_part_ids=part_ids or None)
+        run_record.append(rec)
+        vid = rec["version_id"]
         released_workflows[key] = {"version": version, "version_id": vid}
         print(f"workflow {key}: WorkflowRecipeVersion {version} -> {vid}")
 
     write_bundle(components, manifest, released_components, released_workflows, out_dir, rel_date)
+    record_path = write_release_record(out_dir, tag, host, space, rel_date, run_record)
     write_back_manifest(released_components, released_workflows, rel_date)
     n = len(released_components) + len(released_workflows)
     print(f"\nReleased {n} recipe version(s). Pinned bundle: {out_dir}. Manifest updated.")
+    print(f"Release record ({len(run_record)} recipe version(s) + children): {record_path}")
     print(f"CI next: commit {MANIFEST.name} [skip ci], create tag '{tag}', push, publish Release with the bundle.")
 
 
@@ -466,7 +489,7 @@ def main():
     print(f"RELEASE  tag={args.tag}  kg={host}  space={space}  out={out_dir}\n")
     client = make_client(host)
     do_release(image_plan, workflow_plan, components, manifest, args.tag, date.today(), out_dir, client,
-               space, repo_url, host_org_id=host_org_id, tag_images=not args.skip_image_tag)
+               space, repo_url, host, host_org_id=host_org_id, tag_images=not args.skip_image_tag)
 
 
 if __name__ == "__main__":
