@@ -231,6 +231,20 @@ class ReleaseContext:
         self.host_org = resolve_host_org(client, host_org_id)
 
 
+def link_version_to_recipe(client, recipe, version_node, space):
+    """Append the new version to the parent recipe's has_versions and persist the recipe. The
+    version->recipe edge is stored on the recipe side (hasVersion); fairgraph treats the version's
+    is_version_of as a read-only reverse property and does not write it on save, so the recipe must
+    be updated explicitly."""
+    existing = recipe.has_versions or []
+    if not isinstance(existing, (list, tuple)):
+        existing = [existing]
+    if any(getattr(v, "id", None) == version_node.id for v in existing):
+        return  # already linked (idempotent re-run)
+    recipe.has_versions = list(existing) + [version_node]
+    recipe.save(client, space=space, recursive=False)
+
+
 def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_part_ids=None):
     """Create a new WorkflowRecipeVersion under recipe_id, populated as fully as the manifest/CWL
     allow (child properties are set directly, not inherited from the recipe); return its @id."""
@@ -276,6 +290,7 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
         has_parts=has_parts,
     )
     version_node.save(client, space=ctx.space, recursive=False)
+    link_version_to_recipe(client, recipe, version_node, ctx.space)
     return version_node.id
 
 
