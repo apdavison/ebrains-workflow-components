@@ -28,15 +28,12 @@ outputs:
       glob: $('downloads/' + inputs.datafile_path)
 
 
-s:identifier: https://kg.ebrains.eu/api/instances/17d470b8-44f9-4b75-b056-891447b1fd15
 s:keywords: ["data transfer"]
 s:author:
   - class: s:Person
     s:identifier: https://orcid.org/0000-0002-4793-7541
     s:name: Andrew P. Davison
 s:codeRepository: https://gitlab.ebrains.eu/workflows/components
-s:version: "v0.1"
-s:dateCreated: "2024-12-10"
 s:programmingLanguage: Python
 
 $namespaces:

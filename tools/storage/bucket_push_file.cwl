@@ -46,7 +46,6 @@ outputs:
           format: string?
 
 
-s:identifier: https://kg.ebrains.eu/api/instances/459b415b-9b4a-4306-a69d-50b336d2510e
 s:keywords: ["data transfer"]
 s:author:
   - class: s:Person
@@ -59,8 +58,6 @@ s:author:
     s:identifier: https://orcid.org/0000-0002-4793-7541
     s:name: Andrew P. Davison
 s:codeRepository: https://gitlab.ebrains.eu/workflows/components
-s:version: "v0.1"
-s:dateCreated: "2024-12-10"
 s:programmingLanguage: Python
 
 

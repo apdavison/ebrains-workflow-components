@@ -115,7 +115,6 @@ requirements:
 
 
 
-s:identifier: https://kg.ebrains.eu/api/instances/2f3c47fb-c267-43d0-afa1-b4e04898f8f2
 s:keywords: ["data analysis"]
 s:author:
   - class: s:Person
@@ -125,8 +124,6 @@ s:author:
     s:identifier: https://orcid.org/0000-0003-0503-5264
     s:name: Cristiano Köhler
 s:codeRepository: https://gitlab.ebrains.eu/workflows/components
-s:version: "v0.1"
-s:dateCreated: "2024-12-10"
 s:programmingLanguage: Python
 
 $namespaces:

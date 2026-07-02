@@ -174,7 +174,6 @@ steps:
 
 
 
-s:identifier: https://kg.ebrains.eu/api/instances/f907886f-39cd-405e-84fb-1b12fc5ef24f
 s:keywords: ["data analysis"]
 s:author:
   - class: s:Person
@@ -187,8 +186,6 @@ s:author:
     s:identifier: https://orcid.org/0000-0002-4793-7541
     s:name: Andrew P. Davison
 s:codeRepository: https://gitlab.ebrains.eu/workflows/components
-s:version: "v0.1"
-s:dateCreated: "2024-12-10"
 s:programmingLanguage: Python
 
 $namespaces:
