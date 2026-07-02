@@ -166,7 +166,8 @@ release_dry_run:
 # today's date). Build/test jobs are excluded by their `... || $RELEASE -> when: never` guards.
 #
 # Required CI variables (masked/protected):
-#   KG_CLIENT_ID / KG_CLIENT_SECRET        service account with write access to the KG space
+#   EBRAINS_CLIENT_ID / EBRAINS_CLIENT_SECRET  service account with write access to the KG space
+#                                          and the Data Proxy bucket
 #   DOCKER_REGISTRY_USER / _SECRET         registry creds (already used by the build jobs)
 #   RELEASE_TOKEN                          project access token (write_repository) to push the
 #                                          write-back commit + let release-cli create the tag

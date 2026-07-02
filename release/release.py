@@ -172,9 +172,9 @@ def print_plan(image_plan, workflow_plan, components):
 # --------------------------------------------------------------------------------------------------
 
 def make_client(host):
-    """KGClient via service account (KG_CLIENT_ID/SECRET) if present, else token/device flow."""
+    """KGClient via service account (EBRAINS_CLIENT_ID/SECRET) if present, else token/device flow."""
     from fairgraph import KGClient
-    cid, secret = os.environ.get("KG_CLIENT_ID"), os.environ.get("KG_CLIENT_SECRET")
+    cid, secret = os.environ.get("EBRAINS_CLIENT_ID"), os.environ.get("EBRAINS_CLIENT_SECRET")
     if cid and secret:
         return KGClient(host=host, client_id=cid, client_secret=secret)
     return KGClient(host=host)
