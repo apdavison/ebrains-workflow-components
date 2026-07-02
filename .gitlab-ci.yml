@@ -3,6 +3,7 @@ workflow:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_JOB_STAGE == "test"
     - if: $RELEASE_DRY_RUN
+    - if: $RELEASE
 
 stages:
   - build
@@ -12,7 +13,7 @@ stages:
 build_bluepyefe_image:
   stage: build
   rules:
-    - if: $RELEASE_DRY_RUN
+    - if: $RELEASE_DRY_RUN || $RELEASE
       when: never
     - changes:
       - tools/BluepyEfe/image/Dockerfile_pip
@@ -29,7 +30,7 @@ build_bluepyefe_image:
 build_elephant_image:
   stage: build
   rules:
-    - if: $RELEASE_DRY_RUN
+    - if: $RELEASE_DRY_RUN || $RELEASE
       when: never
     - changes:
       - tools/elephant/image/Dockerfile_pip
@@ -46,7 +47,7 @@ build_elephant_image:
 build_kg_image:
   stage: build
   rules:
-    - if: $RELEASE_DRY_RUN
+    - if: $RELEASE_DRY_RUN || $RELEASE
       when: never
     - changes:
       - tools/kg/image/Dockerfile
@@ -62,7 +63,7 @@ build_kg_image:
 build_storage_image:
   stage: build
   rules:
-    - if: $RELEASE_DRY_RUN
+    - if: $RELEASE_DRY_RUN || $RELEASE
       when: never
     - changes:
       - tools/storage/image/Dockerfile
@@ -81,7 +82,7 @@ test_bluepyefe_components:
     - docker-runner
   stage: test
   rules:
-    - if: $RELEASE_DRY_RUN
+    - if: $RELEASE_DRY_RUN || $RELEASE
       when: never
     - when: on_success
   script:
@@ -95,7 +96,7 @@ test_bluepyefe_components:
 build_morphtool_image:
   stage: build
   rules:
-    - if: $RELEASE_DRY_RUN
+    - if: $RELEASE_DRY_RUN || $RELEASE
       when: never
     - changes:
       - tools/morph-tool/image/Dockerfile-noesd
@@ -116,7 +117,7 @@ test_morph_tool_components:
     - docker-runner
   stage: test
   rules:
-    - if: $RELEASE_DRY_RUN
+    - if: $RELEASE_DRY_RUN || $RELEASE
       when: never
     - when: on_success
   script:
@@ -155,3 +156,72 @@ release_dry_run:
     - crane auth login docker-registry.ebrains.eu -u "$DOCKER_REGISTRY_USER" -p "$DOCKER_REGISTRY_SECRET"
   script:
     - python3 release/release.py --dry-run
+
+# Real release: for each changed image, tag its :latest digest with the new version, register a
+# WorkflowRecipeVersion per affected recipe in the (production) KG, emit the digest-pinned bundle,
+# and write the results back into components.yaml. Then commit that write-back and publish a GitLab
+# Release whose tag points at the write-back commit, with the bundle attached.
+#
+# Trigger: Run pipeline with RELEASE=true (optionally RELEASE_TAG=release-YYYY.MM.DD; defaults to
+# today's date). Build/test jobs are excluded by their `... || $RELEASE -> when: never` guards.
+#
+# Required CI variables (masked/protected):
+#   KG_CLIENT_ID / KG_CLIENT_SECRET        service account with write access to the KG space
+#   DOCKER_REGISTRY_USER / _SECRET         registry creds (already used by the build jobs)
+#   RELEASE_TOKEN                          project access token (write_repository) to push the
+#                                          write-back commit + let release-cli create the tag
+# The write-back commit is authored as the user who triggered the pipeline, via the predefined
+# GITLAB_USER_NAME / GITLAB_USER_EMAIL variables. The pinned bundle is uploaded to the EBRAINS
+# Data Proxy bucket (defaults.bucket) using the service account's KG token, and the GitLab Release
+# links there.
+release:
+  stage: release
+  rules:
+    - if: $RELEASE
+  tags:
+    - docker-runner
+  image: python:3.12-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git curl ca-certificates tar
+    - pip install --no-cache-dir pyyaml ruamel.yaml requests fairgraph==0.13.6
+    - curl -sSL "https://github.com/google/go-containerregistry/releases/latest/download/go-containerregistry_Linux_x86_64.tar.gz" | tar -xzf - -C /usr/local/bin crane
+    - crane auth login docker-registry.ebrains.eu -u "$DOCKER_REGISTRY_USER" -p "$DOCKER_REGISTRY_SECRET"
+    - git config user.name "$GITLAB_USER_NAME"
+    - git config user.email "$GITLAB_USER_EMAIL"
+  script:
+    - export TAG="${RELEASE_TAG:-release-$(date +%Y.%m.%d)}"
+    - python3 release/release.py --release --tag "$TAG"
+    - git add components.yaml
+    - git commit -m "Release $TAG [skip ci]"
+    - git remote set-url origin "https://oauth2:${RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    - git push origin "HEAD:${CI_COMMIT_BRANCH}"
+    - echo "RELEASE_TAG=$TAG" >> release.env
+    - echo "RELEASE_SHA=$(git rev-parse HEAD)" >> release.env
+    - echo "RELEASE_BUCKET_URL=$(python3 -c 'import json; print(json.load(open("released/release-record.json")).get("bucket_url") or "")')" >> release.env
+  artifacts:
+    paths:
+      - released/
+    reports:
+      dotenv: release.env
+
+publish_release:
+  stage: release
+  rules:
+    - if: $RELEASE
+  needs:
+    - job: release
+      artifacts: true
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  script:
+    - echo "Publishing GitLab Release $RELEASE_TAG at $RELEASE_SHA"
+  release:
+    tag_name: "$RELEASE_TAG"
+    ref: "$RELEASE_SHA"
+    name: "$RELEASE_TAG"
+    description: "Automated release of digest-pinned, KG-registered CWL components. The pinned bundle and release-record.json are attached below."
+    assets:
+      links:
+        - name: "Pinned CWL bundle (EBRAINS Data Proxy)"
+          url: "$RELEASE_BUCKET_URL"
+        - name: "Release record (KG nodes created)"
+          url: "$RELEASE_BUCKET_URL/release-record.json"

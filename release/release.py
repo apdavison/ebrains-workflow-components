@@ -30,6 +30,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "components.yaml"
+DATA_PROXY = "https://data-proxy.ebrains.eu/api/v1/buckets"  # EBRAINS Data Proxy endpoint
 
 
 def crane_digest(image_ref):
@@ -221,14 +222,18 @@ def cwl_doc_text(cwl_rel):
 
 
 class ReleaseContext:
-    """Shared state for a release run: client, target space, repo URL + tag, date, resolved terms."""
+    """Shared state for a release run: client, target space, repo URL + tag, date, resolved terms,
+    and the Data Proxy bucket the pinned bundle is uploaded to."""
 
-    def __init__(self, client, space, repo_url, tag, rel_date, host_org_id=None):
+    def __init__(self, client, space, repo_url, tag, rel_date, bucket, host_org_id=None):
         self.client = client
         self.space = space
         self.repo_url = repo_url.rstrip("/")
         self.tag = tag
         self.rel_date = rel_date
+        self.bucket = bucket
+        # where the pinned bundle for this release lives in the bucket (the recipe's FileRepository)
+        self.release_base = f"{DATA_PROXY}/{bucket}/ewl/releases/{tag}" if bucket else None
         self.host_org = resolve_host_org(client, host_org_id)
 
 
@@ -260,11 +265,12 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
     full_name = getattr(recipe, "full_name", None) or key
     prev = WorkflowRecipeVersion.from_id(prev_id, client, release_status="any") if prev_id else None
 
-    # GitLab URLs pinned at the release tag (the CI wrapper creates this tag from the release commit).
+    # full_documentation/homepage point at the GitLab source at the tag; the repository points at the
+    # durable, digest-pinned bundle uploaded to the Data Proxy bucket (falling back to the repo tree).
     blob_url = f"{ctx.repo_url}/-/blob/{ctx.tag}/{cwl_rel}"
-    tree_url = f"{ctx.repo_url}/-/tree/{ctx.tag}"
+    repo_iri = ctx.release_base or f"{ctx.repo_url}/-/tree/{ctx.tag}"
     docs = WebResource(iri=IRI(blob_url), content_description=f"CWL recipe source for {key}")
-    repository = FileRepository(iri=IRI(tree_url), name=f"{key} {version} @ {ctx.tag}",
+    repository = FileRepository(iri=IRI(repo_iri), name=f"{key} {version} @ {ctx.tag}",
                                 hosted_by=ctx.host_org)
     docs.save(client, space=ctx.space, recursive=False)
     repository.save(client, space=ctx.space, recursive=False)
@@ -386,21 +392,39 @@ def write_back_manifest(released_components, released_workflows, rel_date):
         yaml_rt.dump(data, fp)
 
 
-def write_release_record(out_dir, tag, host, space, rel_date, created):
+def upload_bundle_to_bucket(out_dir, bucket, tag, token):
+    """Upload every file in the bundle to the Data Proxy under ewl/releases/<tag>/<relpath>, reusing
+    the two-step PUT (ask the proxy for a signed URL, then PUT the bytes). Returns the folder URL."""
+    import requests
+    base = f"{DATA_PROXY}/{bucket}/ewl/releases/{tag}"
+    headers = {"Authorization": f"Bearer {token}"}
+    for path in sorted(p for p in out_dir.rglob("*") if p.is_file()):
+        rel = path.relative_to(out_dir).as_posix()
+        remote = f"{base}/{rel}"
+        r = requests.put(remote, headers=headers)
+        r.raise_for_status()
+        upload_url = r.json()["url"]
+        resp = requests.put(upload_url, data=path.read_bytes())
+        resp.raise_for_status()
+        print(f"  uploaded {rel}")
+    return base
+
+
+def write_release_record(out_dir, tag, host, space, rel_date, created, bucket_url=None):
     """Write a machine-readable record of every KG node created this run, into the bundle. Cleanup
     consumes this for exact, run-scoped deletion (never rediscovering from has_versions, which also
     holds pre-existing versions). Returns the record path."""
     out_dir.mkdir(parents=True, exist_ok=True)
     record = {"tag": tag, "host": host, "space": space,
-              "release_date": rel_date.isoformat(), "created": created}
+              "release_date": rel_date.isoformat(), "bucket_url": bucket_url, "created": created}
     path = out_dir / "release-record.json"
     path.write_text(json.dumps(record, indent=2) + "\n")
     return path
 
 
 def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, out_dir, client, space,
-               repo_url, host, host_org_id=None, tag_images=True):
-    ctx = ReleaseContext(client, space, repo_url, tag, rel_date, host_org_id)
+               repo_url, host, bucket, host_org_id=None, tag_images=True, upload_bundle=True):
+    ctx = ReleaseContext(client, space, repo_url, tag, rel_date, bucket, host_org_id)
     run_record = []  # every KG node created this run, for exact cleanup/rollback
     released_components = {}
     for repo, p in image_plan.items():
@@ -445,7 +469,15 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
         print(f"workflow {key}: WorkflowRecipeVersion {version} -> {vid}")
 
     write_bundle(components, manifest, released_components, released_workflows, out_dir, rel_date)
-    record_path = write_release_record(out_dir, tag, host, space, rel_date, run_record)
+    do_upload = upload_bundle and bool(ctx.bucket)
+    bucket_url = ctx.release_base if do_upload else None
+    record_path = write_release_record(out_dir, tag, host, space, rel_date, run_record, bucket_url)
+    if do_upload:
+        print(f"\nUploading bundle to bucket '{ctx.bucket}' at ewl/releases/{tag}/ ...")
+        upload_bundle_to_bucket(out_dir, ctx.bucket, tag, client.token)
+        print(f"Bundle URL: {ctx.release_base}")
+    elif ctx.bucket:
+        print(f"\n(skipping bucket upload; FileRepository still points at {ctx.release_base})")
     write_back_manifest(released_components, released_workflows, rel_date)
     n = len(released_components) + len(released_workflows)
     print(f"\nReleased {n} recipe version(s). Pinned bundle: {out_dir}. Manifest updated.")
@@ -467,6 +499,9 @@ def main():
     ap.add_argument("--skip-image-tag", action="store_true",
                     help="don't tag images in the registry (registry writes are production even when "
                          "--host is PPD); use for KG/bundle/manifest validation against PPD")
+    ap.add_argument("--skip-bucket-upload", action="store_true",
+                    help="don't upload the bundle to the Data Proxy bucket (the bucket is production); "
+                         "use for KG/bundle/manifest validation against PPD")
     args = ap.parse_args()
 
     manifest = yaml.safe_load(MANIFEST.read_text())
@@ -485,11 +520,13 @@ def main():
     if not repo_url:
         ap.error("defaults.repo_url is required in components.yaml for --release")
     host_org_id = defaults.get("host_org_id")
+    bucket = defaults.get("bucket")
     out_dir = Path(args.out_dir) if args.out_dir else ROOT / "released"
-    print(f"RELEASE  tag={args.tag}  kg={host}  space={space}  out={out_dir}\n")
+    print(f"RELEASE  tag={args.tag}  kg={host}  space={space}  bucket={bucket}  out={out_dir}\n")
     client = make_client(host)
     do_release(image_plan, workflow_plan, components, manifest, args.tag, date.today(), out_dir, client,
-               space, repo_url, host, host_org_id=host_org_id, tag_images=not args.skip_image_tag)
+               space, repo_url, host, bucket, host_org_id=host_org_id,
+               tag_images=not args.skip_image_tag, upload_bundle=not args.skip_bucket_upload)
 
 
 if __name__ == "__main__":
