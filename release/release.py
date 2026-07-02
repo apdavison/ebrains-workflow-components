@@ -189,13 +189,21 @@ def content_type_for(kind):
             else ContentType.application_vnd_commonworkflowlanguage_cmdline)
 
 
-def resolve_host_org(client):
-    """Resolve the file-repository host organization (EBRAINS) once. Best-effort."""
+def resolve_host_org(client, host_org_id=None):
+    """Resolve the file-repository host organization once. Prefer an explicit @id from the manifest
+    (deterministic); otherwise search by name. Nodes here are unreleased, so search release_status
+    'any'. Best-effort — a miss just leaves repository.hosted_by unset."""
     from fairgraph.openminds.core import Organization
-    host_org = Organization.by_name("EBRAINS", client)
-    if host_org is None:
-        print("  WARNING: could not resolve Organization 'EBRAINS' — repository.hosted_by unset")
-    return host_org
+    if host_org_id:
+        org = Organization.from_id(host_org_id, client, release_status="any")
+        if org is None:
+            print(f"  WARNING: host_org_id {host_org_id} not found — repository.hosted_by unset")
+        return org
+    org = Organization.by_name("EBRAINS", client, release_status="any")
+    if org is None:
+        print("  WARNING: could not resolve Organization 'EBRAINS' (set defaults.host_org_id to its "
+              "@id) — repository.hosted_by unset")
+    return org
 
 
 def cwl_doc_text(cwl_rel):
@@ -214,13 +222,13 @@ def cwl_doc_text(cwl_rel):
 class ReleaseContext:
     """Shared state for a release run: client, target space, repo URL + tag, date, resolved terms."""
 
-    def __init__(self, client, space, repo_url, tag, rel_date):
+    def __init__(self, client, space, repo_url, tag, rel_date, host_org_id=None):
         self.client = client
         self.space = space
         self.repo_url = repo_url.rstrip("/")
         self.tag = tag
         self.rel_date = rel_date
-        self.host_org = resolve_host_org(client)
+        self.host_org = resolve_host_org(client, host_org_id)
 
 
 def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_part_ids=None):
@@ -295,35 +303,41 @@ def _write_pinned(src, dest, image_repo, digest, version_id, version, rel_date):
     dest.write_text(pin_cwl_text(src.read_text(), image_repo, digest, version_id, version, rel_date))
 
 
-def write_bundle(components, manifest, released_components, out_dir, rel_date):
-    """Emit a complete digest-pinned snapshot: every released component + every released workflow."""
+def write_bundle(components, manifest, released_components, released_workflows, out_dir, rel_date):
+    """Emit a complete digest-pinned snapshot: every released component + every released workflow.
+    Recipes released this run use their freshly-minted identity; the rest use their last_released."""
     if out_dir.exists():
         shutil.rmtree(out_dir)
     pinned = set()
     for key, c in components.items():
         if key in released_components:
             r = released_components[key]
-            digest, version_id, version = r["digest"], r["version_id"], r["version"]
-        else:  # previously released, unchanged this run
+            digest, version_id, version, when = r["digest"], r["version_id"], r["version"], rel_date
+        else:  # previously released, unchanged this run — keep that version's own release date
             lr = c.get("last_released") or {}
             digest, version_id, version = lr.get("image_digest"), lr.get("version_id"), c["current_version"]
+            when = lr.get("release_date") or rel_date
             if not (digest and version_id):
                 continue  # never released — can't pin
-        _write_pinned(ROOT / c["cwl"], out_dir / c["cwl"], c["image"], digest, version_id, version, rel_date)
+        _write_pinned(ROOT / c["cwl"], out_dir / c["cwl"], c["image"], digest, version_id, version, when)
         pinned.add(key)
 
     for key, e in manifest.get("examples", {}).items():
-        lr = e.get("last_released")
-        if not lr:
-            continue  # never released
+        if key in released_workflows:
+            r = released_workflows[key]
+            version_id, version, when = r["version_id"], r["version"], rel_date
+        else:  # previously released, unchanged this run — keep that version's own release date
+            lr = e.get("last_released")
+            if not lr:
+                continue  # never released
+            version_id, version, when = lr["version_id"], e["current_version"], lr.get("release_date") or rel_date
         missing = sorted(workflow_component_refs(ROOT / e["cwl"], components) - pinned)
         if missing:
             sys.exit(f"ERROR: workflow {key} references component(s) with no released pin: {missing}")
-        _write_pinned(ROOT / e["cwl"], out_dir / e["cwl"], None, None,
-                      lr["version_id"], e["current_version"], rel_date)
+        _write_pinned(ROOT / e["cwl"], out_dir / e["cwl"], None, None, version_id, version, when)
 
 
-def write_back_manifest(released_components, released_workflows):
+def write_back_manifest(released_components, released_workflows, rel_date):
     """Update current_version + last_released in components.yaml in place, preserving comments."""
     try:
         from ruamel.yaml import YAML
@@ -332,24 +346,30 @@ def write_back_manifest(released_components, released_workflows):
         sys.exit("--release needs ruamel.yaml for the manifest write-back: pip install ruamel.yaml")
     yaml_rt = YAML()
     yaml_rt.preserve_quotes = True
+    yaml_rt.width = 4096  # don't fold long values (the KG @id URLs) onto continuation lines
+    # keep None rendered as `null` (ruamel's default emits an empty value)
+    yaml_rt.representer.add_representer(
+        type(None), lambda r, d: r.represent_scalar("tag:yaml.org,2002:null", "null"))
+    when = DQ(rel_date.isoformat())
     data = yaml_rt.load(MANIFEST.read_text())
     for key, info in released_components.items():
         c = data["components"][key]
         c["current_version"] = DQ(info["version"])
-        c["last_released"] = {"version_id": info["version_id"], "image_digest": info["digest"]}
+        c["last_released"] = {"version_id": info["version_id"], "release_date": when,
+                              "image_digest": info["digest"]}
         c.pop("next_version", None)
     for key, info in released_workflows.items():
         e = data["examples"][key]
         e["current_version"] = DQ(info["version"])
-        e["last_released"] = {"version_id": info["version_id"]}
+        e["last_released"] = {"version_id": info["version_id"], "release_date": when}
         e.pop("next_version", None)
     with MANIFEST.open("w") as fp:
         yaml_rt.dump(data, fp)
 
 
 def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, out_dir, client, space,
-               repo_url, tag_images=True):
-    ctx = ReleaseContext(client, space, repo_url, tag, rel_date)
+               repo_url, host_org_id=None, tag_images=True):
+    ctx = ReleaseContext(client, space, repo_url, tag, rel_date, host_org_id)
     released_components = {}
     for repo, p in image_plan.items():
         if p["status"] not in ("new", "changed"):
@@ -388,8 +408,8 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
         released_workflows[key] = {"version": version, "version_id": vid}
         print(f"workflow {key}: WorkflowRecipeVersion {version} -> {vid}")
 
-    write_bundle(components, manifest, released_components, out_dir, rel_date)
-    write_back_manifest(released_components, released_workflows)
+    write_bundle(components, manifest, released_components, released_workflows, out_dir, rel_date)
+    write_back_manifest(released_components, released_workflows, rel_date)
     n = len(released_components) + len(released_workflows)
     print(f"\nReleased {n} recipe version(s). Pinned bundle: {out_dir}. Manifest updated.")
     print(f"CI next: commit {MANIFEST.name} [skip ci], create tag '{tag}', push, publish Release with the bundle.")
@@ -426,11 +446,12 @@ def main():
     repo_url = defaults.get("repo_url")
     if not repo_url:
         ap.error("defaults.repo_url is required in components.yaml for --release")
+    host_org_id = defaults.get("host_org_id")
     out_dir = Path(args.out_dir) if args.out_dir else ROOT / "released"
     print(f"RELEASE  tag={args.tag}  kg={host}  space={space}  out={out_dir}\n")
     client = make_client(host)
     do_release(image_plan, workflow_plan, components, manifest, args.tag, date.today(), out_dir, client,
-               space, repo_url, tag_images=not args.skip_image_tag)
+               space, repo_url, host_org_id=host_org_id, tag_images=not args.skip_image_tag)
 
 
 if __name__ == "__main__":

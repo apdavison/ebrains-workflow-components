@@ -24,8 +24,9 @@
 #   next_version    : (optional) version for this recipe's next release; omit to inherit
 #                     defaults.next_version ("auto" = pipeline picks a minor bump). Set an explicit
 #                     quoted value (e.g. "1.0") to override for the next release only.
-#   last_released   : the last released version — version_id, plus image_digest for type: tool
-#                     recipes; null where nothing has been released through the pipeline.
+#   last_released   : the last released version — version_id and release_date, plus image_digest
+#                     for type: tool recipes; null where nothing has been released through the
+#                     pipeline. release_date is reused to date-stamp unchanged recipes in a bundle.
 
 defaults:
   registry: docker-registry.ebrains.eu/workflow-components
@@ -56,6 +57,7 @@ components:
     current_version: "0.1"
     last_released:
       version_id: https://kg.ebrains.eu/api/instances/ded7f2cc-9479-491d-b1d7-7bdfc4148345
+      release_date: "2024-12-10"
       image_digest: sha256:319c262d91f1a8d0ea1b9be70f6c705f85d9d61828d486d91de1fbf784d5cf36
 
   elephant-wavelet-transform:
@@ -67,6 +69,7 @@ components:
     current_version: "0.1"
     last_released:
       version_id: https://kg.ebrains.eu/api/instances/2f3c47fb-c267-43d0-afa1-b4e04898f8f2
+      release_date: "2024-12-10"
       image_digest: sha256:319c262d91f1a8d0ea1b9be70f6c705f85d9d61828d486d91de1fbf784d5cf36
 
   kg-download-datafile:
@@ -78,6 +81,7 @@ components:
     current_version: "0.1"
     last_released:
       version_id: https://kg.ebrains.eu/api/instances/17d470b8-44f9-4b75-b056-891447b1fd15
+      release_date: "2024-12-10"
       image_digest: sha256:0a23fb1c411efbe6a73069e1f90420a668fc5132e866b07f6df2f947296de184
 
   morph-tool-convert-file:
@@ -134,6 +138,7 @@ components:
     current_version: "0.1"
     last_released:
       version_id: https://kg.ebrains.eu/api/instances/459b415b-9b4a-4306-a69d-50b336d2510e
+      release_date: "2024-12-10"
       image_digest: sha256:72f199ab788325bec1a4588789e85f908cbba34db9f46016dfbca5b03dd4dcc7
 
 examples:
@@ -146,3 +151,4 @@ examples:
     current_version: "0.1"
     last_released:
       version_id: https://kg.ebrains.eu/api/instances/f907886f-39cd-405e-84fb-1b12fc5ef24f
+      release_date: "2024-12-10"
