@@ -122,7 +122,7 @@ def compute_plan(manifest):
             status, version = "changed", next_release_version(e["current_version"], override)
         else:
             status, version = "unchanged", None
-        workflow_plan[key] = {"recipe_id": e["recipe_id"], "status": status,
+        workflow_plan[key] = {"recipe_id": e["recipe_id"], "status": status, "cwl": e["cwl"],
                               "current_version": e["current_version"], "release_version": version,
                               "triggered_by": triggers}
     return image_plan, workflow_plan, components
@@ -130,6 +130,15 @@ def compute_plan(manifest):
 
 def short(digest):
     return (digest[:17] + "…") if digest else "—"
+
+
+def authors_line(cwl_rel):
+    """'developers (from s:author): ...' preview for the dry run, or None if the CWL has no authors."""
+    authors = cwl_authors(cwl_rel)
+    if not authors:
+        return None
+    names = ", ".join(name or ident for name, ident in authors)
+    return f"      developers (from s:author): {names}"
 
 
 def print_plan(image_plan, workflow_plan, components):
@@ -149,6 +158,9 @@ def print_plan(image_plan, workflow_plan, components):
             for key in p["members"]:
                 print(f"      recipe {key}: + WorkflowRecipeVersion v{p['release_version']} "
                       f"under {components[key]['recipe_id']}")
+                devs = authors_line(components[key]["cwl"])
+                if devs:
+                    print(devs)
 
     print("\nWORKFLOWS (examples):")
     for key, p in workflow_plan.items():
@@ -159,6 +171,9 @@ def print_plan(image_plan, workflow_plan, components):
             why = f" (triggered by {', '.join(p['triggered_by'])})" if p["triggered_by"] else ""
             print(f"  {key}: {verb} — v{p['current_version']} -> v{p['release_version']}{why}")
             print(f"      + WorkflowRecipeVersion v{p['release_version']} under {p['recipe_id']}")
+            devs = authors_line(p["cwl"])
+            if devs:
+                print(devs)
 
     n_img = sum(p["status"] in ("new", "changed") for p in image_plan.values())
     n_wf = sum(p["status"] in ("new", "changed") for p in workflow_plan.values())
@@ -221,6 +236,88 @@ def cwl_doc_text(cwl_rel):
     return None
 
 
+def cwl_authors(cwl_rel):
+    """Ordered, de-duplicated (name, identifier) pairs from a CWL's `s:author` block. `identifier`
+    is an ORCID IRI or a KG Person @id; entries without one are skipped."""
+    try:
+        doc = yaml.safe_load((ROOT / cwl_rel).read_text())
+    except Exception:
+        return []
+    authors = doc.get("s:author") if isinstance(doc, dict) else None
+    if isinstance(authors, dict):
+        authors = [authors]
+    elif not isinstance(authors, list):
+        authors = []
+    out, seen = [], set()
+    for entry in authors:
+        if not isinstance(entry, dict):
+            continue
+        ident = entry.get("s:identifier")
+        if not ident or ident in seen:
+            continue
+        seen.add(ident)
+        out.append((entry.get("s:name"), ident))
+    return out
+
+
+def split_name(full):
+    """Split a display name into (given_name, family_name); family = last whitespace token."""
+    parts = (full or "").split()
+    if not parts:
+        return None, None
+    if len(parts) == 1:
+        return None, parts[0]
+    return " ".join(parts[:-1]), parts[-1]
+
+
+def resolve_or_create_person(ctx, identifier, name):
+    """Resolve an author's `s:identifier` (an ORCID IRI or a KG Person @id) to a Person, creating a
+    new Person (and, for an ORCID id, an ORCID) in ctx.space when none exists. Cached per run; nodes
+    actually created are recorded in ctx.created_persons so cleanup can remove exactly what a run made.
+    Existing Persons are only linked (referenced by @id) — that writes nothing to their home space."""
+    from fairgraph.openminds.core import ORCID, Person
+    if identifier in ctx.person_cache:
+        return ctx.person_cache[identifier]
+    client, person = ctx.client, None
+    is_orcid = identifier.startswith("https://orcid.org/")
+    try:
+        if is_orcid:
+            matches = ORCID.list(client, identifier=identifier, release_status="any")
+            if matches:
+                people = Person.list(client, digital_identifiers=matches[0], release_status="any")
+                if people:
+                    person = people[0]
+        elif "/api/instances/" in identifier:
+            person = Person.from_id(identifier, client, release_status="any")
+    except Exception as ex:
+        print(f"  WARNING: error resolving developer {name!r} ({identifier}): {ex!r}")
+
+    if person is None:  # not in the KG — create in the release space
+        given, family = split_name(name)
+        orcid_node = None
+        if is_orcid:
+            orcid_node = ORCID(identifier=identifier)
+            orcid_node.save(client, space=ctx.space, recursive=False)
+        person = Person(given_name=given, family_name=family,
+                        digital_identifiers=[orcid_node] if orcid_node else None)
+        person.save(client, space=ctx.space, recursive=False)
+        ctx.created_persons[identifier] = {"person_id": person.id,
+                                           "orcid_id": orcid_node.id if orcid_node else None}
+        print(f"  created Person for {name!r} ({identifier}) in '{ctx.space}': {person.id}")
+    else:
+        print(f"  resolved developer {name!r} ({identifier}) -> {person.id}")
+
+    ctx.person_cache[identifier] = person
+    return person
+
+
+def resolve_developers(ctx, cwl_rel):
+    """List of Person nodes for a CWL's authors (each resolved or created); None if the CWL has none."""
+    devs = [resolve_or_create_person(ctx, ident, name) for name, ident in cwl_authors(cwl_rel)]
+    devs = [d for d in devs if d is not None]
+    return devs or None
+
+
 class ReleaseContext:
     """Shared state for a release run: client, target space, repo URL + tag, date, resolved terms,
     and the Data Proxy bucket the pinned bundle is uploaded to."""
@@ -235,6 +332,8 @@ class ReleaseContext:
         # where the pinned bundle for this release lives in the bucket (the recipe's FileRepository)
         self.release_base = f"{DATA_PROXY}/{bucket}/ewl/releases/{tag}" if bucket else None
         self.host_org = resolve_host_org(client, host_org_id)
+        self.person_cache = {}      # identifier -> resolved/created Person (deduped across recipes)
+        self.created_persons = {}   # identifier -> {person_id, orcid_id} for nodes created this run
 
 
 def link_version_to_recipe(client, recipe, version_node, space):
@@ -281,6 +380,11 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
     if has_part_ids:
         has_parts = [WorkflowRecipeVersion.from_id(i, client, release_status="any") for i in has_part_ids]
 
+    # developers: the CWL's s:author entries, resolved to existing KG Person nodes (by ORCID or KG
+    # @id) or created in the release space. Resolved Persons are only linked; created ones are
+    # recorded on ctx.created_persons for cleanup.
+    developers = resolve_developers(ctx, cwl_rel)
+
     version_node = WorkflowRecipeVersion(
         full_name=full_name,
         short_name=key,
@@ -296,6 +400,7 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
         homepage=IRI(blob_url),
         repository=repository,
         has_parts=has_parts,
+        developers=developers,
     )
     version_node.save(client, space=ctx.space, recursive=False)
     link_version_to_recipe(client, recipe, version_node, ctx.space)
@@ -410,13 +515,16 @@ def upload_bundle_to_bucket(out_dir, bucket, tag, token):
     return base
 
 
-def write_release_record(out_dir, tag, host, space, rel_date, created, bucket_url=None):
+def write_release_record(out_dir, tag, host, space, rel_date, created, bucket_url=None,
+                         created_persons=None):
     """Write a machine-readable record of every KG node created this run, into the bundle. Cleanup
     consumes this for exact, run-scoped deletion (never rediscovering from has_versions, which also
-    holds pre-existing versions). Returns the record path."""
+    holds pre-existing versions). `created_persons` are Person/ORCID nodes newly created for
+    developer attribution (resolved, pre-existing Persons are not recorded). Returns the record path."""
     out_dir.mkdir(parents=True, exist_ok=True)
     record = {"tag": tag, "host": host, "space": space,
-              "release_date": rel_date.isoformat(), "bucket_url": bucket_url, "created": created}
+              "release_date": rel_date.isoformat(), "bucket_url": bucket_url, "created": created,
+              "created_persons": created_persons or []}
     path = out_dir / "release-record.json"
     path.write_text(json.dumps(record, indent=2) + "\n")
     return path
@@ -471,7 +579,8 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
     write_bundle(components, manifest, released_components, released_workflows, out_dir, rel_date)
     do_upload = upload_bundle and bool(ctx.bucket)
     bucket_url = ctx.release_base if do_upload else None
-    record_path = write_release_record(out_dir, tag, host, space, rel_date, run_record, bucket_url)
+    record_path = write_release_record(out_dir, tag, host, space, rel_date, run_record, bucket_url,
+                                       created_persons=list(ctx.created_persons.values()))
     if do_upload:
         print(f"\nUploading bundle to bucket '{ctx.bucket}' at ewl/releases/{tag}/ ...")
         upload_bundle_to_bucket(out_dir, ctx.bucket, tag, client.token)
@@ -482,6 +591,8 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
     n = len(released_components) + len(released_workflows)
     print(f"\nReleased {n} recipe version(s). Pinned bundle: {out_dir}. Manifest updated.")
     print(f"Release record ({len(run_record)} recipe version(s) + children): {record_path}")
+    if ctx.created_persons:
+        print(f"Created {len(ctx.created_persons)} new Person node(s) in '{space}' for developer attribution.")
     print(f"CI next: commit {MANIFEST.name} [skip ci], create tag '{tag}', push, publish Release with the bundle.")
 
 

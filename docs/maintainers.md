@@ -154,8 +154,11 @@ Flags:
    - `full_documentation` / `homepage` = the GitLab blob of the CWL at the release tag;
    - `repository` = a `FileRepository` pointing at the bucket release folder, hosted by EBRAINS;
    - `has_parts` = the component versions, for workflow recipes;
-   - `version_innovation`, `short_name`, `version_identifier`, `release_date`.
-   - (`developers` metadata is **deferred** — not yet populated.)
+   - `version_innovation`, `short_name`, `version_identifier`, `release_date`;
+   - `developers` = the CWL's `s:author` entries, resolved to existing KG `Person` nodes by ORCID or
+     by KG `@id`. An author not already in the KG gets a new `Person` (plus an `ORCID`, for an ORCID
+     identifier) created in the release space (`kg_space`, default `computation`); a recipe with no
+     `s:author` simply has no `developers`.
 3. **Link the version into the parent recipe's `has_versions`.**
 4. **Write the digest-pinned bundle** to `released/` — every released CWL with its image pinned by
    digest and top-level `s:identifier`/`s:version`/`s:dateCreated` injected. Workflow `run:` targets
@@ -241,9 +244,11 @@ Release.
 ## 7. Cleaning up a test run
 
 A `--release` run writes `released/release-record.json` listing every node it created (each
-`WorkflowRecipeVersion` plus its `WebResource` and `FileRepository` children).
-`release/cleanup_ppd_test.py` consumes that record and deletes **exactly** those nodes, unlinking
-each version from its parent recipe's `has_versions` first.
+`WorkflowRecipeVersion` plus its `WebResource` and `FileRepository` children, and any `Person`/`ORCID`
+nodes newly created for developer attribution). `release/cleanup_ppd_test.py` consumes that record and
+deletes **exactly** those nodes, unlinking each version from its parent recipe's `has_versions` first,
+and removing the run-created `Person`/`ORCID` nodes after the versions that reference them.
+Pre-existing (resolved) `Person` nodes are never recorded, so cleanup never touches them.
 
 ```
 python3 release/cleanup_ppd_test.py                       # dry run against the record

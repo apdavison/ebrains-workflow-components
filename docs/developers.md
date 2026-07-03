@@ -77,7 +77,10 @@ Model it on an existing tool such as
   confusion about which version a working-tree file represents.
 - **Do** include the metadata block: `s:keywords`, `s:author` (with each author's ORCID as their
   nested `s:identifier`), `s:codeRepository`, `s:programmingLanguage`, and the trailing
-  `$namespaces` / `$schemas` declarations.
+  `$namespaces` / `$schemas` declarations. At release time each `s:author` becomes a `developer` on
+  the KG recipe version: give a real ORCID (or a KG `Person` `@id`) so it resolves to the canonical
+  KG `Person`; an identifier not found in the KG gets a fresh `Person` created from the name in the
+  release space.
 - Give the tool a clear `label` and, where useful, a `doc:` — these become the KG version's
   `description` at release time.
 

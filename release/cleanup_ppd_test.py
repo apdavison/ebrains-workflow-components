@@ -2,10 +2,13 @@
 """Delete the KG nodes created by a release run, using its release-record.json.
 
 `release.py --release` writes <bundle>/release-record.json listing every node it created (each
-WorkflowRecipeVersion plus its WebResource and FileRepository). This script deletes exactly those,
-unlinking each version from its parent recipe's has_versions first. It deliberately never
-rediscovers nodes from has_versions — that list also holds pre-existing, legitimate versions
-(mirrored from prod, recorded as last_released), so deleting from it would destroy real records.
+WorkflowRecipeVersion plus its WebResource and FileRepository, and any Person/ORCID nodes newly
+created for developer attribution). This script deletes exactly those, unlinking each version from
+its parent recipe's has_versions first, and removing the run-created Person/ORCID nodes after the
+versions that reference them. It deliberately never rediscovers nodes from has_versions — that list
+also holds pre-existing, legitimate versions (mirrored from prod, recorded as last_released), so
+deleting from it would destroy real records. Resolved (pre-existing) Persons are never recorded, so
+they are never touched.
 
 For versions with no record (e.g. earlier test runs), pass --version-id repeatedly; the children
 (full_documentation, repository) and parent recipe are resolved from each node instead.
@@ -92,17 +95,19 @@ def main():
     args = ap.parse_args()
 
     host = args.host
+    persons = []
     if args.version_id:
         entries = [{"version_id": v} for v in args.version_id]
     else:
         rec = json.loads(Path(args.record).read_text())
         entries = rec.get("created", [])
+        persons = rec.get("created_persons", [])
         host = host or rec.get("host")
     host = host or "core.kg-ppd.ebrains.eu"
 
     client = make_client(host)
     plan = build_plan(entries, client)
-    if not plan:
+    if not plan and not persons:
         print("Nothing to delete.")
         return
 
@@ -113,6 +118,11 @@ def main():
             print(f"    unlink from recipe {uuid_of(recipe_id)}")
         for cid in child_ids:
             print(f"    delete child   {uuid_of(cid)}")
+    if persons:
+        print(f"  run-created persons ({len(persons)}), deleted after the versions above:")
+        for p in persons:
+            print(f"    delete Person  {uuid_of(p.get('person_id'))}"
+                  + (f" + ORCID {uuid_of(p['orcid_id'])}" if p.get("orcid_id") else ""))
 
     if not args.commit:
         print("\nDry run — pass --commit to delete.")
@@ -129,7 +139,17 @@ def main():
         client.delete_instance(uuid_of(vid))
         print(f"  deleted version {uuid_of(vid)}")
         deleted += 1
-    print(f"\nDeleted {deleted} version(s) and their children.")
+    # Persons last: the versions above referenced them via `developers`. Delete the Person then its
+    # ORCID (idempotent — a missing node just 404s, like the shared FileRepository).
+    for p in persons:
+        if p.get("person_id"):
+            client.delete_instance(uuid_of(p["person_id"]))
+            print(f"  deleted Person  {uuid_of(p['person_id'])}")
+        if p.get("orcid_id"):
+            client.delete_instance(uuid_of(p["orcid_id"]))
+            print(f"  deleted ORCID   {uuid_of(p['orcid_id'])}")
+    print(f"\nDeleted {deleted} version(s) and their children"
+          + (f", plus {len(persons)} run-created person(s)." if persons else "."))
 
 
 if __name__ == "__main__":
