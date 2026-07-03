@@ -1,5 +1,8 @@
 # Running the Demonstrator Workflow
 
+> This is the quickstart for the demonstrator workflow specifically. For the general guide to
+> running examples and composing your own workflows, see [../docs/users.md](../docs/users.md).
+
 To run the workflow, follow these steps:
 
 1. Ensure you have cwl-runner and a container management engine, such as Docker or Podman, installed.
