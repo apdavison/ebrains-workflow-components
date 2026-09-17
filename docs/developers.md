@@ -30,7 +30,7 @@ relative `run:` paths and `outputSource` data flow (see
 [`examples/demonstrator_workflow.cwl`](../examples/demonstrator_workflow.cwl)).
 
 Several tools talk to EBRAINS services and require an **EBRAINS IAM/OIDC bearer token** passed in as
-a workflow input (the `kg` and `storage` tools); the `kg` tool uses `fairgraph` to resolve KG
+a workflow input (e.g., the `kg` and `storage` tools); the `kg` tool uses `fairgraph` to resolve KG
 dataset UUIDs to downloadable files.
 
 ---
@@ -56,7 +56,7 @@ tools/<tool>/
 
 Put your CLI script and its dependencies under `image/`. The Dockerfile should `COPY` the script in,
 make it executable, and put it on `PATH` so the CWL can call it by name. Build and push manually
-while iterating (CI normally does this — see §3):
+while iterating during development (CI normally does this — see section 3):
 
 ```bash
 cd tools/<tool>/image
@@ -95,7 +95,7 @@ as CI runs it (see §4).
 
 CI (GitLab, `.gitlab-ci.yml`) has `build`, `test`, and `release` stages. Image builds are
 **change-gated**: a tool's image is only rebuilt when files under its `image/` change. When you add
-or change a tool you **must** update `.gitlab-ci.yml`, or CI will silently skip it.
+or change a tool you **must** update `.gitlab-ci.yml` to include a specfic entry for that tool, or CI will silently skip it.
 
 Add two jobs, modelled on the existing `build_kg_image` / `test_*` jobs:
 
@@ -150,7 +150,7 @@ Add two jobs, modelled on the existing `build_kg_image` / `test_*` jobs:
 ## 4. Registering the tool in the release process
 
 Add an entry for the recipe in `components.yaml` so it can be versioned and registered in the KG.
-See [maintainers.md §2](maintainers.md#2-the-manifest--componentsyaml) for the full field reference;
+See [maintainers.md section 2](maintainers.md#2-the-manifest--componentsyaml) for the full field reference;
 the essentials for a new tool:
 
 ```yaml

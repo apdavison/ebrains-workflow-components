@@ -1,4 +1,4 @@
-# Maintainers' guide - making a release
+# Maintainers' guide — making a release
 
 This is the documentation for **maintainers** who publish releases of the component library. It
 covers the release model, the `components.yaml` manifest, the one-time infrastructure setup, the
@@ -97,7 +97,7 @@ The account needs:
 ### 3.2 GitLab CI variables
 
 Set these as **masked, protected** CI/CD variables on the project. They are only exposed to jobs
-running on protected branches (see §5).
+running on protected branches (see section 5).
 
 | Variable | Purpose |
 |---|---|
@@ -236,7 +236,7 @@ The bucket upload is real (it targets the same bucket). Everything else — depe
 registry auth, KG registration, dotenv threading, release-cli — runs exactly as in a real release,
 so this exercises the whole pipeline.
 
-Clean up the PPD nodes afterward (§7), and delete the throwaway `release-test` branch, tag, and
+Clean up the PPD nodes afterward (section 7), and delete the throwaway `release-test` branch, tag, and
 Release.
 
 ---

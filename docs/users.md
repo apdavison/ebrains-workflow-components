@@ -11,8 +11,8 @@ see [maintainers.md](maintainers.md).
 - **A CWL runner**: `cwl-runner` / `cwltool` (the reference implementation).
 - **A container engine**: e.g., Docker or Podman. Tools run inside Docker images from the EBRAINS
   registry, so you need network access to `docker-registry.ebrains.eu`.
-- **An EBRAINS account**: required for tools that talk to EBRAINS services (the `kg` and `storage`
-  tools), which take an IAM bearer token as an input.
+- **An EBRAINS account**: needed for tools that talk to EBRAINS services (the `kg` and `storage`
+  tools) requiring user authentication.
 
 ---
 
@@ -52,7 +52,9 @@ Tools that read from the Knowledge Graph or write to Bucket storage (`kg`, `stor
 **EBRAINS IAM bearer token**, passed as an ordinary workflow input (commonly named `token` in the
 example inputs). You can obtain one from the EBRAINS Lab or the KG Editor app.
 
-The `kg` download tool uses the token (via `fairgraph`) to resolve a KG dataset UUID and file path to
+List of current tools requiring a token:
+
+- The `kg` download tool uses the token (via `fairgraph`) to resolve a KG dataset UUID and file path to
 an actual downloadable file.
 
 ---
