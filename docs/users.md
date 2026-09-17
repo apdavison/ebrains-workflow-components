@@ -50,12 +50,28 @@ cwl-runner --debug --outdir results demonstrator_workflow.cwl inputs.yaml
 
 Tools that read from the Knowledge Graph or write to Bucket storage (`kg`, `storage`) require an
 **EBRAINS IAM bearer token**, passed as an ordinary workflow input (commonly named `token` in the
-example inputs). You can obtain one from the EBRAINS Lab or the KG Editor app.
+example inputs). The easiest ways to get one:
+
+- **KG Editor** — log in at [editor.kg.ebrains.eu](https://editor.kg.ebrains.eu) with your EBRAINS
+  account and choose **Copy token to clipboard** from the user menu (top right).
+- **EBRAINS Lab** — in a notebook at [lab.ebrains.eu](https://lab.ebrains.eu), run
+  `from clb_nb_utils import oauth; print(oauth.get_token())`.
+
+Tokens expire, so fetch a fresh one shortly before each run. Put it in your
+inputs file alongside the other workflow inputs:
+
+```yaml
+# inputs.yaml
+token: <paste your token here>
+```
+
+Never commit an inputs file that contains a real token.
 
 List of current tools requiring a token:
 
-- The `kg` download tool uses the token (via `fairgraph`) to resolve a KG dataset UUID and file path to
-an actual downloadable file.
+- The `kg` download tool uses the token (via `fairgraph`) to resolve a KG dataset UUID and file path
+  to an actual downloadable file.
+- The `storage` tool uses the token to upload result files to an EBRAINS Collaboratory Bucket.
 
 ---
 
@@ -113,5 +129,25 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
      `@sha256:` digest and carry a version identity registered in the Knowledge Graph. Use these when
      you need a **reproducible, citable** workflow.
 
-   See [maintainers.md](maintainers.md) for how releases are produced and where the pinned bundles
-   live.
+   The choice is made in each step's `run:` line. To use a source CWL, give a path relative to your
+   workflow file:
+
+   ```yaml
+       download:
+         run: ../tools/kg/download_KG_datafile.cwl
+   ```
+
+   To use a released CWL, download the pinned files for the release tag you want. Each release's
+   bundle is published on the EBRAINS Data Proxy under
+   `https://data-proxy.ebrains.eu/api/v1/buckets/ebrains-workflows/ewl/releases/<tag>/`, with the same
+   `tools/`/`examples/` layout as this repository, and is linked from the corresponding
+   [GitLab Release](https://gitlab.ebrains.eu/workflows/components/-/releases). Keep that directory
+   layout when you download (released workflows reference their components by relative path), then
+   point `run:` at the pinned copy:
+
+   ```yaml
+       download:
+         run: releases/<tag>/tools/kg/download_KG_datafile.cwl
+   ```
+
+   See [maintainers.md](maintainers.md) for how releases are produced.

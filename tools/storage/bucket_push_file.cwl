@@ -10,7 +10,6 @@ requirements:
 hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/storage:latest
-    #dockerPull: docker-registry.ebrains.eu/workflow-components/storage:local
 
 inputs:
   bucket_id:

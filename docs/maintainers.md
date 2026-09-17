@@ -112,8 +112,55 @@ The write-back commit is authored as the user who triggered the pipeline, via th
 
 Every recipe needs a stable parent `WorkflowRecipe` `@id` recorded in its `recipe_id` field
 *before* its first release — each new `WorkflowRecipeVersion` is linked into that parent's
-`has_versions`. All recipes currently in `components.yaml` already have `recipe_id`s. When you add a
-new recipe (see [developers.md](developers.md)), bootstrap its parent recipe and record the id.
+`has_versions`. All recipes currently in `components.yaml` already have `recipe_id`s.
+
+The two node types are handled differently:
+
+- **`WorkflowRecipe` (the parent) — created once, by hand.** The release engine never creates
+  parents; it looks up `recipe_id` in the KG and fails if the node doesn't exist.
+- **`WorkflowRecipeVersion` — created by the release, never by hand.** Its `@id` is generated when the
+  release registers it and is written back into `components.yaml` (`last_released.version_id`).
+
+When a developer adds a new recipe to `components.yaml` (see
+[developers.md section 4](developers.md#4-registering-the-tool-in-the-release-process)), set up its
+parent before the next release:
+
+1. **Check whether a parent already exists.** Search the KG (e.g. in the
+   [KG Editor](https://editor.kg.ebrains.eu)) for a `WorkflowRecipe` with the tool's name — some tools
+   were registered manually before the release pipeline existed. If one exists, use its `@id` and skip
+   to step 3.
+2. **Create the parent in the production KG**, in the `computation` space, with an account that has
+   write access to it. openMINDS requires `full_name`, `short_name`, `description`, and `developers`
+   (plus `has_versions`, which the first release fills in). The `full_name` is copied onto every
+   version the release registers. With fairgraph:
+
+   ```python
+   from fairgraph import KGClient
+   from fairgraph.openminds.computation import WorkflowRecipe
+   from fairgraph.openminds.core import Person
+
+   # pass host explicitly: KGClient defaults to PPD
+   client = KGClient(host="core.kg.ebrains.eu", token="<EBRAINS token>")
+   recipe = WorkflowRecipe(
+       full_name="Elephant Butterworth filter",
+       short_name="elephant-butterworth-filter",   # the recipe's key in components.yaml
+       description="Apply a Butterworth filter to a Neo data file using Elephant.",
+       developers=[Person.from_id("<KG Person @id>", client, release_status="any")],
+   )
+   recipe.save(client, space="computation", recursive=False)
+   print(recipe.id)
+   ```
+
+   Alternatively, create a new `WorkflowRecipe` instance in the `computation` space in the KG Editor
+   with the same fields, and copy its `@id` after saving.
+3. **Record the `@id` in `recipe_id`**, in the full form used by the existing entries
+   (`https://kg.ebrains.eu/api/instances/<uuid>`).
+4. **Set `current_version`** to the version the first release should carry (normally `"0.1"`) and
+   `last_released: null`. The first release registers exactly that version (no bump) and writes its
+   identity back into `last_released`.
+5. **Before a dress rehearsal, wait for PPD to catch up.** A dress rehearsal (section 5.2) looks up
+   the same `recipe_id` on PPD, which is mirrored from production only every few days; until then
+   registration of the new recipe fails there.
 
 ### 3.4 Bucket visibility
 
@@ -148,7 +195,9 @@ Flags:
 
 1. **Re-tag the image** — tag its current `:latest` digest with the new version (skipped under
    `--skip-image-tag`).
-2. **Register a `WorkflowRecipeVersion`** in the KG with openMINDS metadata:
+2. **Register a new `WorkflowRecipeVersion`** in the KG — only for recipes whose image digest has
+   changed or that have never been released, so only versions not yet in the KG are created (see
+   below for unchanged recipes). The version carries openMINDS metadata:
    - `accessibility` = free access;
    - `format` = the CWL command-line-tool or workflow content type;
    - `full_documentation` / `homepage` = the GitLab blob of the CWL at the release tag;
@@ -167,10 +216,11 @@ Flags:
    `--skip-bucket-upload`).
 6. **Write back** the new `current_version` and `last_released` into `components.yaml`.
 7. **Emit `released/release-record.json`** — a record of exactly which KG nodes this run created
-   (used for cleanup, see §7).
+   (used for cleanup, see section 6).
 
-Unchanged recipes are carried into the bundle with their existing `last_released` digest, version,
-and `release_date`, so a bundle is always internally complete and consistent.
+Unchanged recipes get no new KG nodes: they are carried into the bundle with their existing
+`last_released` digest, version, and `release_date`, so a bundle is always internally complete and
+consistent.
 
 ---
 
@@ -193,7 +243,31 @@ The `release_dry_run` job prints what a real release *would* change — which im
 recipes would get new versions, and the version numbers — while making **no** image tags, KG nodes,
 bucket uploads, manifest write-back, or GitLab Release. Use this to sanity-check before the real run.
 
-### 5.2 Real release
+### 5.2 Dress rehearsal (`RELEASE_TEST`)
+
+Before running a real release for the first time after a change to the process — or to test an
+end-to-end release from a feature branch without polluting production — run a **dress rehearsal**.
+
+Run a pipeline with:
+
+- `RELEASE` = `true`
+- `RELEASE_TEST` = `true`
+
+`RELEASE_TEST` is a modifier on a normal release. It changes three things:
+
+- **KG writes go to PPD** (`core.kg-ppd.ebrains.eu`) instead of production. PPD mirrors production
+  every few days, so recipe parents resolve there too.
+- **Production image tags are skipped** (`--skip-image-tag`).
+- **The write-back commit, git tag, and GitLab Release go to a throwaway `release-test` branch**.
+
+The bucket upload is real (it targets the same bucket). Everything else — dependency install, in-CI
+registry auth, KG registration, dotenv threading, release-cli — runs exactly as in a real release,
+so this exercises the whole pipeline.
+
+Clean up the PPD nodes afterward (section 6), and delete the throwaway `release-test` branch, tag, and
+Release.
+
+### 5.3 Real release
 
 Run a pipeline with:
 
@@ -215,33 +289,7 @@ the bumped versions/digests, and the new `WorkflowRecipeVersion` nodes are prese
 
 ---
 
-## 6. Dress rehearsal (`RELEASE_TEST`)
-
-Before running a real release for the first time after a change to the process — or to test an
-end-to-end release from a feature branch without polluting production — run a **dress rehearsal**.
-
-Run a pipeline with:
-
-- `RELEASE` = `true`
-- `RELEASE_TEST` = `true`
-
-`RELEASE_TEST` is a modifier on a normal release. It changes three things:
-
-- **KG writes go to PPD** (`core.kg-ppd.ebrains.eu`) instead of production. PPD mirrors production
-  every few days, so recipe parents resolve there too.
-- **Production image tags are skipped** (`--skip-image-tag`).
-- **The write-back commit, git tag, and GitLab Release go to a throwaway `release-test` branch**.
-
-The bucket upload is real (it targets the same bucket). Everything else — dependency install, in-CI
-registry auth, KG registration, dotenv threading, release-cli — runs exactly as in a real release,
-so this exercises the whole pipeline.
-
-Clean up the PPD nodes afterward (section 7), and delete the throwaway `release-test` branch, tag, and
-Release.
-
----
-
-## 7. Cleaning up a test run
+## 6. Cleaning up a test run
 
 A `--release` run writes `released/release-record.json` listing every node it created (each
 `WorkflowRecipeVersion` plus its `WebResource` and `FileRepository` children, and any `Person`/`ORCID`
@@ -263,7 +311,7 @@ python3 release/cleanup_ppd_test.py --version-id <ID> ... # clean specific versi
 
 ---
 
-## 8. Verification checklist
+## 7. Verification checklist
 
 After a release (or dress rehearsal):
 

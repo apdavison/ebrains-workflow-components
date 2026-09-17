@@ -27,7 +27,9 @@ purpose-built Docker image.** Each tool lives under `tools/<tool>/` with a consi
 
 `examples/` holds full multi-step `Workflow`s that wire several `tools/` components together via
 relative `run:` paths and `outputSource` data flow (see
-[`examples/demonstrator_workflow.cwl`](../examples/demonstrator_workflow.cwl)).
+[`examples/demonstrator_workflow.cwl`](../examples/demonstrator_workflow.cwl), and
+[users.md section 4](users.md#4-building-your-own-workflow-from-components) for a step-by-step
+explanation of how workflows are composed from the components).
 
 Several tools talk to EBRAINS services and require an **EBRAINS IAM/OIDC bearer token** passed in as
 a workflow input (e.g., the `kg` and `storage` tools); the `kg` tool uses `fairgraph` to resolve KG
@@ -94,14 +96,21 @@ as CI runs it (see §4).
 ## 3. Wiring the tool into CI
 
 CI (GitLab, `.gitlab-ci.yml`) has `build`, `test`, and `release` stages. Image builds are
-**change-gated**: a tool's image is only rebuilt when files under its `image/` change. When you add
-or change a tool you **must** update `.gitlab-ci.yml` to include a specfic entry for that tool, or CI will silently skip it.
+**change-gated**: a tool's image is only rebuilt when one of the files explicitly listed in its build
+job changes. There is no catch-all rule, so when you **add** a tool you **must** add specific entries
+for it to `.gitlab-ci.yml`, or CI will silently skip it. Changing an existing tool's files needs no CI
+edit, unless you add or rename a file that goes into the image — that file must then be added to the
+job's `changes:` list.
 
 Add two jobs, modelled on the existing `build_kg_image` / `test_*` jobs:
 
 - **`build_<tool>_image`** (stage `build`) — builds and pushes the image. Its `changes:` rule must
   list the **specific** Dockerfile/requirements/CLI files that should trigger a rebuild, and it must
-  carry the release guard so it doesn't run during release pipelines:
+  carry the release guard so it doesn't run during release pipelines. The guard is needed because
+  `changes:` only filters pipelines started by a push or merge request; for pipelines started
+  manually with **Run pipeline** — which is how releases are triggered — GitLab treats every
+  `changes:` rule as matched. Without the guard, a release pipeline would rebuild and push every
+  image, moving the `:latest` digests that the release is in the middle of reading and pinning:
 
   ```yaml
   build_<tool>_image:
@@ -164,7 +173,9 @@ the essentials for a new tool:
 ```
 
 - `recipe_id` must be a **stable parent `WorkflowRecipe`** that already exists in the KG. If none
-  exists yet, a maintainer bootstraps one and records its `@id` here before the first release.
+  exists yet, a maintainer of this repository (someone with KG write access to the `computation`
+  space) creates one and records its `@id` here before the first release — see
+  [maintainers.md section 3.3](maintainers.md#33-recipe-parents-in-the-kg) for the procedure.
 - **The image is the versioning unit.** If several operations share one image, list them as separate
   recipes (each is an independently usable `CommandLineTool` / KG `WorkflowRecipe`) — the five
   `morph-tool` recipes are the example. They all build from the `morph-tool` image and are
@@ -211,10 +222,13 @@ See [users.md](users.md) for running full example workflows.
 ## 7. Secrets and pre-commit
 
 Because EBRAINS tokens appear throughout as plain workflow inputs, a `detect-secrets` pre-commit
-hook guards against accidentally committing a real one. Per clone:
+hook guards against accidentally committing a real one. `pre-commit` installs its own copy of
+`detect-secrets` for the hook, but running `detect-secrets` directly (e.g. to update the baseline)
+needs it in your environment too (keep the version in step with the `rev` in
+`.pre-commit-config.yaml`). Per clone:
 
 ```bash
-pip install pre-commit && pre-commit install
+pip install pre-commit detect-secrets==1.5.0 && pre-commit install
 pre-commit run --all-files                              # scan everything on demand
 detect-secrets scan --baseline .secrets.baseline        # update the baseline after a verified false positive
 ```
