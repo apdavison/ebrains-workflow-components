@@ -57,3 +57,18 @@ outputs:
     type: stdout
   output_stderr:
     type: stderr
+
+
+s:keywords: ["electrophysiology", "feature extraction"]
+s:author:
+  - class: s:Person
+    s:identifier: https://orcid.org/0000-0001-7292-1982
+    s:name: Moritz Kern
+s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:programmingLanguage: Python
+
+$namespaces:
+ s: https://schema.org/
+
+$schemas:
+ - https://schema.org/version/latest/schemaorg-current-http.rdf

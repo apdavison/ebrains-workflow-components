@@ -91,3 +91,18 @@ outputs:
     type: stdout
   output_stderr:
     type: stderr
+
+
+s:keywords: ["neuron morphology"]
+s:author:
+  - class: s:Person
+    s:identifier: https://kg.ebrains.eu/api/instances/8cd14e38-ccdc-4a0d-8e3c-772ef591b188
+    s:name: Florent Bonnier
+s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:programmingLanguage: Python
+
+$namespaces:
+ s: https://schema.org/
+
+$schemas:
+ - https://schema.org/version/latest/schemaorg-current-http.rdf
