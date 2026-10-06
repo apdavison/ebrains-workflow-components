@@ -138,8 +138,8 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
    ```
 
    To use a released CWL, download the pinned files for the release tag you want. Each release's
-   bundle is published on the EBRAINS Data Proxy under
-   `https://data-proxy.ebrains.eu/api/v1/buckets/ebrains-workflows/ewl/releases/<tag>/`, with the same
+   bundle is published on the EBRAINS Data Proxy, browsable at
+   `https://data-proxy.ebrains.eu/ebrains-workflows?prefix=ewl/releases/<tag>/`, with the same
    `tools/`/`examples/` layout as this repository, and is linked from the corresponding
    [GitLab Release](https://gitlab.ebrains.eu/workflows/components/-/releases). Keep that directory
    layout when you download (released workflows reference their components by relative path), then

@@ -208,7 +208,8 @@ per changed recipe:
    - `accessibility` = free access;
    - `format` = the CWL command-line-tool or workflow content type;
    - `full_documentation` / `homepage` = the GitLab blob of the CWL at the release tag;
-   - `repository` = a `FileRepository` pointing at the bucket release folder, hosted by EBRAINS;
+   - `repository` = a `FileRepository` whose `iri` is the Data Proxy API listing of the release
+     folder (`…/buckets/ebrains-workflows?prefix=ewl/releases/<tag>/`), hosted by EBRAINS;
    - `has_parts` = the component versions, for workflow recipes;
    - `version_innovation`, `short_name`, `version_identifier`, `release_date`;
    - `developers` = the CWL's `s:author` entries, resolved to existing KG `Person` nodes by ORCID or

@@ -215,6 +215,7 @@ release:
     - echo "RELEASE_TAG=$TAG" >> release.env
     - echo "RELEASE_SHA=$(git rev-parse HEAD)" >> release.env
     - echo "RELEASE_BUCKET_URL=$(python3 -c 'import json; print(json.load(open("released/release-record.json")).get("bucket_url") or "")')" >> release.env
+    - echo "RELEASE_BROWSE_URL=$(python3 -c 'import json; print(json.load(open("released/release-record.json")).get("browse_url") or "")')" >> release.env
   artifacts:
     paths:
       - released/
@@ -241,6 +242,6 @@ publish_release:
     assets:
       links:
         - name: "Pinned CWL bundle (EBRAINS Data Proxy)"
-          url: "$RELEASE_BUCKET_URL"
+          url: "$RELEASE_BROWSE_URL"
         - name: "Release record (KG nodes created)"
           url: "$RELEASE_BUCKET_URL/release-record.json"

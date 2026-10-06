@@ -31,6 +31,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "components.yaml"
 DATA_PROXY = "https://data-proxy.ebrains.eu/api/v1/buckets"  # EBRAINS Data Proxy endpoint
+DATA_PROXY_UI = "https://data-proxy.ebrains.eu"                # Data Proxy web page (bucket browser)
 
 
 def crane_digest(image_ref):
@@ -337,8 +338,13 @@ class ReleaseContext:
         self.tag = tag
         self.rel_date = rel_date
         self.bucket = bucket
-        # where the pinned bundle for this release lives in the bucket (the recipe's FileRepository)
+        # where the pinned bundle for this release lives in the bucket: the API base that individual
+        # files hang off, the API listing of the folder (the recipe's FileRepository iri; the bare
+        # folder path is not an object, so it 404s), and the web page browsing it (GitLab Release link)
+        prefix = f"ewl/releases/{tag}/"
         self.release_base = f"{DATA_PROXY}/{bucket}/ewl/releases/{tag}" if bucket else None
+        self.release_listing = f"{DATA_PROXY}/{bucket}?prefix={prefix}" if bucket else None
+        self.release_browse = f"{DATA_PROXY_UI}/{bucket}?prefix={prefix}" if bucket else None
         self.host_org = resolve_host_org(client, host_org_id)
         self.person_cache = {}      # identifier -> resolved/created Person (deduped across recipes)
         self.created_persons = {}   # identifier -> {person_id, orcid_id} for nodes created this run
@@ -375,9 +381,11 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
     # full_documentation/homepage point at the GitLab source at the tag; the repository points at the
     # durable, digest-pinned bundle uploaded to the Data Proxy bucket (falling back to the repo tree).
     blob_url = f"{ctx.repo_url}/-/blob/{ctx.tag}/{cwl_rel}"
-    repo_iri = ctx.release_base or f"{ctx.repo_url}/-/tree/{ctx.tag}"
+    repo_iri = ctx.release_listing or f"{ctx.repo_url}/-/tree/{ctx.tag}"
     docs = WebResource(iri=IRI(blob_url), content_description=f"CWL recipe source for {key}")
-    repository = FileRepository(iri=IRI(repo_iri), name=f"{key} {version} @ {ctx.tag}",
+    # one bundle per release, so every version in the run shares this node (same iri): name it after
+    # the release, not the recipe
+    repository = FileRepository(iri=IRI(repo_iri), name=f"EWL release bundle {ctx.tag}",
                                 hosted_by=ctx.host_org)
     docs.save(client, space=ctx.space, recursive=False)
     repository.save(client, space=ctx.space, recursive=False)
@@ -524,14 +532,14 @@ def upload_bundle_to_bucket(out_dir, bucket, tag, token):
 
 
 def write_release_record(out_dir, tag, host, space, rel_date, created, bucket_url=None,
-                         created_persons=None):
+                         created_persons=None, browse_url=None):
     """Write a machine-readable record of every KG node created this run, into the bundle. Cleanup
     consumes this for exact, run-scoped deletion (never rediscovering from has_versions, which also
     holds pre-existing versions). `created_persons` are Person/ORCID nodes newly created for
     developer attribution (resolved, pre-existing Persons are not recorded). Returns the record path."""
     out_dir.mkdir(parents=True, exist_ok=True)
     record = {"tag": tag, "host": host, "space": space,
-              "release_date": rel_date.isoformat(), "bucket_url": bucket_url, "created": created,
+              "release_date": rel_date.isoformat(), "bucket_url": bucket_url, "browse_url": browse_url, "created": created,
               "created_persons": created_persons or []}
     path = out_dir / "release-record.json"
     path.write_text(json.dumps(record, indent=2) + "\n")
@@ -646,13 +654,14 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
     do_upload = upload_bundle and bool(ctx.bucket)
     bucket_url = ctx.release_base if do_upload else None
     record_path = write_release_record(out_dir, tag, host, space, rel_date, run_record, bucket_url,
-                                       created_persons=list(ctx.created_persons.values()))
+                                       created_persons=list(ctx.created_persons.values()),
+                                       browse_url=ctx.release_browse if do_upload else None)
     if do_upload:
         print(f"\nUploading bundle to bucket '{ctx.bucket}' at ewl/releases/{tag}/ ...")
         upload_bundle_to_bucket(out_dir, ctx.bucket, tag, client.token)
-        print(f"Bundle URL: {ctx.release_base}")
+        print(f"Bundle: {ctx.release_browse}")
     elif ctx.bucket:
-        print(f"\n(skipping bucket upload; FileRepository still points at {ctx.release_base})")
+        print(f"\n(skipping bucket upload; FileRepository still points at {ctx.release_listing})")
     write_back_manifest(released_components, released_workflows, rel_date)
     n = len(released_components) + len(released_workflows)
     print(f"\nReleased {n} recipe version(s). Pinned bundle: {out_dir}. Manifest updated.")
