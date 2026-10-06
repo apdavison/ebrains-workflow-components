@@ -35,6 +35,8 @@ defaults:
   kg_space: computation                # fairgraph default space for WorkflowRecipe(Version) nodes
   bucket: ebrains-workflows            # EBRAINS Data Proxy bucket the pinned bundle is uploaded to;
                                        # the recipe's FileRepository points at releases/<tag>/ there
+  host_org_id: https://kg.ebrains.eu/api/instances/7dfdd91f-3d05-424a-80bd-6d1d5dc11cd3
+                                       # EBRAINS AISBL: the FileRepository's hosted_by
   next_version: auto                   # default next-release version (auto = minor bump); a recipe
                                        # may override with its own next_version
 

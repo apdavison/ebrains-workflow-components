@@ -58,6 +58,7 @@ has a `defaults` block and two recipe sections, `components` (reusable building 
 | `kg_host` | KG host — `core.kg.ebrains.eu` (production). Override with `--host` (e.g. PPD) for tests. |
 | `kg_space` | fairgraph space for the recipe/version nodes: `computation`. |
 | `bucket` | EBRAINS Data Proxy bucket the pinned bundle is uploaded to: `ebrains-workflows`. |
+| `host_org_id` | `@id` of the KG `Organization` that hosts the bundle (EBRAINS AISBL), set as each `FileRepository`'s `hosted_by`. |
 | `next_version` | Default next-release version policy: `auto` = minor bump. |
 
 ### Per-recipe fields
@@ -158,9 +159,10 @@ parent before the next release:
 4. **Set `current_version`** to the version the first release should carry (normally `"0.1"`) and
    `last_released: null`. The first release registers exactly that version (no bump) and writes its
    identity back into `last_released`.
-5. **Before a dress rehearsal, wait for PPD to catch up.** A dress rehearsal (section 5.2) looks up
-   the same `recipe_id` on PPD, which is mirrored from production only every few days; until then
-   registration of the new recipe fails there.
+5. **Before a dress rehearsal, check that the parent exists on PPD.** A dress rehearsal
+   (section 5.2) looks up the same `recipe_id` on PPD. PPD is supposed to be synchronised from
+   production regularly, but this should be checked: if the parent is missing on PPD, copy it over
+   from production with the same `@id` (see section 5.2).
 
 ### 3.4 Bucket visibility
 
@@ -191,7 +193,12 @@ Flags:
 | `--skip-image-tag` | Don't re-tag images in the registry (used by the dress rehearsal). |
 | `--skip-bucket-upload` | Don't upload the bundle to the Data Proxy. |
 
-**What `--release` does, per changed recipe, end to end:**
+**What `--release` does, end to end.** First, a read-only **pre-flight check** resolves everything
+the release will link to: each parent `WorkflowRecipe`, each recipe's previous version, the
+pre-existing component versions a workflow lists in `has_parts`, and the host organization
+(`defaults.host_org_id`). If any is missing, the release stops before writing anything and lists
+them. The check also notes any author for whom no KG `Person` is found (one will be created). Then,
+per changed recipe:
 
 1. **Re-tag the image** — tag its current `:latest` digest with the new version (skipped under
    `--skip-image-tag`).
@@ -255,8 +262,13 @@ Run a pipeline with:
 
 `RELEASE_TEST` is a modifier on a normal release. It changes three things:
 
-- **KG writes go to PPD** (`core.kg-ppd.ebrains.eu`) instead of production. PPD mirrors production
-  every few days, so recipe parents resolve there too.
+- **KG writes go to PPD** (`core.kg-ppd.ebrains.eu`) instead of production. PPD is supposed to be
+  synchronised from production regularly, so that recipe parents, previous versions, and developers'
+  `Person`/`ORCID` nodes resolve there too, but this should be checked before each rehearsal. The
+  release's pre-flight check (section 4) reports any missing parent or linked version without
+  writing anything. Copy missing nodes from production to PPD with the same `@id`s — the KG API
+  creates a node with a given `@id` via `POST /v3/instances/<uuid>?space=<space>`. A missing ORCID
+  link shows up only as a pre-flight note that a `Person` will be created; copy those too.
 - **Production image tags are skipped** (`--skip-image-tag`).
 - **The write-back commit, git tag, and GitLab Release go to a throwaway `release-test` branch**.
 

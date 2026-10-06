@@ -270,6 +270,24 @@ def split_name(full):
     return " ".join(parts[:-1]), parts[-1]
 
 
+def find_person(client, identifier, name):
+    """Look up (read-only) the Person for an author's `s:identifier` — an ORCID IRI (via its ORCID
+    node) or a KG Person @id. Returns None if not found."""
+    from fairgraph.openminds.core import ORCID, Person
+    try:
+        if identifier.startswith("https://orcid.org/"):
+            matches = ORCID.list(client, identifier=identifier, release_status="any")
+            if matches:
+                people = Person.list(client, digital_identifiers=matches[0], release_status="any")
+                if people:
+                    return people[0]
+        elif "/api/instances/" in identifier:
+            return Person.from_id(identifier, client, release_status="any")
+    except Exception as ex:
+        print(f"  WARNING: error resolving developer {name!r} ({identifier}): {ex!r}")
+    return None
+
+
 def resolve_or_create_person(ctx, identifier, name):
     """Resolve an author's `s:identifier` (an ORCID IRI or a KG Person @id) to a Person, creating a
     new Person (and, for an ORCID id, an ORCID) in ctx.space when none exists. Cached per run; nodes
@@ -278,19 +296,9 @@ def resolve_or_create_person(ctx, identifier, name):
     from fairgraph.openminds.core import ORCID, Person
     if identifier in ctx.person_cache:
         return ctx.person_cache[identifier]
-    client, person = ctx.client, None
+    client = ctx.client
     is_orcid = identifier.startswith("https://orcid.org/")
-    try:
-        if is_orcid:
-            matches = ORCID.list(client, identifier=identifier, release_status="any")
-            if matches:
-                people = Person.list(client, digital_identifiers=matches[0], release_status="any")
-                if people:
-                    person = people[0]
-        elif "/api/instances/" in identifier:
-            person = Person.from_id(identifier, client, release_status="any")
-    except Exception as ex:
-        print(f"  WARNING: error resolving developer {name!r} ({identifier}): {ex!r}")
+    person = find_person(client, identifier, name)
 
     if person is None:  # not in the KG — create in the release space
         given, family = split_name(name)
@@ -530,9 +538,74 @@ def write_release_record(out_dir, tag, host, space, rel_date, created, bucket_ur
     return path
 
 
+def workflow_part_ids(e, components, released_components):
+    """has_parts for a workflow recipe: the version @ids of the component recipes it runs (this
+    release's freshly-minted versions, else the components' last released versions)."""
+    part_ids = []
+    for ref in sorted(workflow_component_refs(ROOT / e["cwl"], components)):
+        vid_ref = (released_components.get(ref) or {}).get("version_id") \
+            or (components[ref].get("last_released") or {}).get("version_id")
+        if vid_ref:
+            part_ids.append(vid_ref)
+    return part_ids
+
+
+def preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id):
+    """Check, read-only, everything the release will link to before anything is written: each parent
+    WorkflowRecipe, each previous version (is_new_version_of), each pre-existing has_parts version, and
+    the host organization. Exits with the full list of problems if any is missing, so a release never
+    leaves half-created nodes behind. Also reports authors that would get a new Person (not an error:
+    authors genuinely absent from the KG are created, but usually an ORCID just isn't linked yet)."""
+    from fairgraph.openminds.computation import WorkflowRecipe, WorkflowRecipeVersion
+    client = ctx.client
+    to_release = []  # (key, recipe_id, cwl, previous version @id, pre-existing has_parts @ids)
+    for p in image_plan.values():
+        if p["status"] in ("new", "changed"):
+            for key in p["members"]:
+                c = components[key]
+                to_release.append((key, c["recipe_id"], c["cwl"],
+                                   (c.get("last_released") or {}).get("version_id"), []))
+    for key, p in workflow_plan.items():
+        if p["status"] in ("new", "changed"):
+            e = manifest["examples"][key]
+            # parts released in this run don't exist yet; only check the pre-existing ones
+            releasing = {k for k, *_ in to_release}
+            parts = [(components[ref].get("last_released") or {}).get("version_id")
+                     for ref in sorted(workflow_component_refs(ROOT / e["cwl"], components))
+                     if ref not in releasing]
+            parts = [vid for vid in parts if vid]
+            to_release.append((key, p["recipe_id"], e["cwl"],
+                               (e.get("last_released") or {}).get("version_id"), parts))
+
+    problems = []
+    if host_org_id and ctx.host_org is None:
+        problems.append(f"host organization {host_org_id} (defaults.host_org_id) not found")
+    for key, recipe_id, cwl, prev_id, parts in to_release:
+        if WorkflowRecipe.from_id(recipe_id, client, release_status="any") is None:
+            problems.append(f"{key}: parent WorkflowRecipe {recipe_id} not found")
+        if prev_id and WorkflowRecipeVersion.from_id(prev_id, client, release_status="any") is None:
+            problems.append(f"{key}: previous version {prev_id} (last_released) not found")
+        for vid in parts:
+            if WorkflowRecipeVersion.from_id(vid, client, release_status="any") is None:
+                problems.append(f"{key}: has_parts version {vid} not found")
+        for name, ident in cwl_authors(cwl):
+            if ident not in ctx.person_cache:
+                person = find_person(client, ident, name)
+                if person is None:
+                    print(f"  NOTE: no Person found for author {name!r} ({ident}) — the release "
+                          f"will create one in '{ctx.space}'")
+                else:
+                    ctx.person_cache[ident] = person
+    if problems:
+        sys.exit("ERROR: pre-flight check failed; nothing has been written:\n  "
+                 + "\n  ".join(problems))
+    print(f"Pre-flight check passed: {len(to_release)} recipe(s) to release, all KG links resolve.\n")
+
+
 def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, out_dir, client, space,
                repo_url, host, bucket, host_org_id=None, tag_images=True, upload_bundle=True):
     ctx = ReleaseContext(client, space, repo_url, tag, rel_date, bucket, host_org_id)
+    preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id)
     run_record = []  # every KG node created this run, for exact cleanup/rollback
     released_components = {}
     for repo, p in image_plan.items():
@@ -561,14 +634,7 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
         version = p["release_version"]
         e = manifest["examples"][key]
         prev = (e.get("last_released") or {}).get("version_id")
-        # has_parts = the version @ids of the component recipes this workflow runs (this release's
-        # freshly-minted versions, else the components' last released versions).
-        part_ids = []
-        for ref in sorted(workflow_component_refs(ROOT / e["cwl"], components)):
-            vid_ref = (released_components.get(ref) or {}).get("version_id") \
-                or (components[ref].get("last_released") or {}).get("version_id")
-            if vid_ref:
-                part_ids.append(vid_ref)
+        part_ids = workflow_part_ids(e, components, released_components)
         rec = register_version(ctx, p["recipe_id"], key, version, prev, e["cwl"],
                                e.get("type", "workflow"), has_part_ids=part_ids or None)
         run_record.append(rec)
