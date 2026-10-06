@@ -9,7 +9,7 @@ stderr: stderr.txt
 
 hints:
   DockerRequirement:
-    dockerImageId: docker-registry.ebrains.eu/workflow-components/bluepyefe
+    dockerPull: docker-registry.ebrains.eu/workflow-components/bluepyefe:latest
 
 doc:
      - "Extract batches of electrical features of experimental or simulated electrophysiology recordings using BluePyEfe and the eFel library."

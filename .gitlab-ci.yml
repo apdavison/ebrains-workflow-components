@@ -2,14 +2,19 @@ workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_JOB_STAGE == "test"
+    - if: $RELEASE_DRY_RUN
+    - if: $RELEASE
 
 stages:
   - build
   - test
+  - release
 
 build_bluepyefe_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
     - changes:
       - tools/BluepyEfe/image/Dockerfile_pip
       - tools/BluepyEfe/image/requirements.txt
@@ -25,6 +30,8 @@ build_bluepyefe_image:
 build_elephant_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
     - changes:
       - tools/elephant/image/Dockerfile_pip
       - tools/elephant/image/requirements.txt
@@ -40,6 +47,8 @@ build_elephant_image:
 build_kg_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
     - changes:
       - tools/kg/image/Dockerfile
       - tools/kg/image/download_KG_datafile.py
@@ -54,6 +63,8 @@ build_kg_image:
 build_storage_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
     - changes:
       - tools/storage/image/Dockerfile
       - tools/storage/image/bucket_push_file.py
@@ -70,6 +81,10 @@ test_bluepyefe_components:
   tags:
     - docker-runner
   stage: test
+  rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
+    - when: on_success
   script:
     - cd tools/BluepyEfe/test
     - cwltool --no-container ../extract_ephys_features.cwl extract_ephys_features.yaml
@@ -81,6 +96,8 @@ test_bluepyefe_components:
 build_morphtool_image:
   stage: build
   rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
     - changes:
       - tools/morph-tool/image/Dockerfile-noesd
       #- tools/morph-tool/image/requirements.txt
@@ -99,6 +116,10 @@ test_morph_tool_components:
   tags:
     - docker-runner
   stage: test
+  rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
+    - when: on_success
   script:
     - cd tools/morph-tool/test
     - cwltool --no-container test.cwl test-same.yaml
@@ -113,3 +134,113 @@ test_morph_tool_components:
 #   script:
 #     - cd tools/elephant/test
 #     - cwltool --no-container ../butterworth_filter.cwl butterworth_filter.yaml
+
+
+### Release ###
+
+# Dry run: compute and print what a release would change, with NO side effects (no image tags
+# pushed, no KG nodes, no manifest write-back, no GitLab Release). Trigger a pipeline with the
+# variable RELEASE_DRY_RUN=true (Run pipeline -> add variable). The build/test jobs are excluded
+# from such a pipeline by their `RELEASE_DRY_RUN -> when: never` guards above.
+release_dry_run:
+  stage: release
+  rules:
+    - if: $RELEASE_DRY_RUN
+  tags:
+    - docker-runner
+  image: python:3.12-slim
+  before_script:
+    - pip install --no-cache-dir pyyaml
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates tar
+    - curl -sSL "https://github.com/google/go-containerregistry/releases/latest/download/go-containerregistry_Linux_x86_64.tar.gz" | tar -xzf - -C /usr/local/bin crane
+    - crane auth login docker-registry.ebrains.eu -u "$DOCKER_REGISTRY_USER" -p "$DOCKER_REGISTRY_SECRET"
+  script:
+    - python3 release/release.py --dry-run
+
+# Real release: for each changed image, tag its :latest digest with the new version, register a
+# WorkflowRecipeVersion per affected recipe in the (production) KG, emit the digest-pinned bundle,
+# and write the results back into components.yaml. Then commit that write-back and publish a GitLab
+# Release whose tag points at the write-back commit, with the bundle attached.
+#
+# Trigger: Run pipeline with RELEASE=true (optionally RELEASE_TAG=release-YYYY.MM.DD; defaults to
+# today's date). Build/test jobs are excluded by their `... || $RELEASE -> when: never` guards.
+# For a pre-merge dress rehearsal, also set RELEASE_TEST=true: the same jobs run, but KG writes go
+# to PPD, prod image tags are skipped, and the write-back commit + tag + Release go to a throwaway
+# `release-test` branch (never the branch under review, so a test never pollutes the merge request).
+# Temporarily protect the branch you run the pipeline on so the protected CI variables are exposed.
+#
+# Required CI variables (masked/protected):
+#   EBRAINS_CLIENT_ID / EBRAINS_CLIENT_SECRET  service account with write access to the KG space
+#                                          and the Data Proxy bucket
+#   DOCKER_REGISTRY_USER / _SECRET         registry creds (already used by the build jobs)
+#   RELEASE_TOKEN                          project access token (write_repository) to push the
+#                                          write-back commit + let release-cli create the tag
+# The write-back commit is authored as the user who triggered the pipeline, via the predefined
+# GITLAB_USER_NAME / GITLAB_USER_EMAIL variables. The pinned bundle is uploaded to the EBRAINS
+# Data Proxy bucket (defaults.bucket) using the service account's KG token, and the GitLab Release
+# links there.
+release:
+  stage: release
+  rules:
+    - if: $RELEASE
+  tags:
+    - docker-runner
+  image: python:3.12-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git curl ca-certificates tar
+    - pip install --no-cache-dir pyyaml ruamel.yaml requests fairgraph==0.13.6 openminds==0.5.1
+    - curl -sSL "https://github.com/google/go-containerregistry/releases/latest/download/go-containerregistry_Linux_x86_64.tar.gz" | tar -xzf - -C /usr/local/bin crane
+    - crane auth login docker-registry.ebrains.eu -u "$DOCKER_REGISTRY_USER" -p "$DOCKER_REGISTRY_SECRET"
+    - git config user.name "$GITLAB_USER_NAME"
+    - git config user.email "$GITLAB_USER_EMAIL"
+  script:
+    - |
+      if [ -n "$RELEASE_TEST" ]; then
+        MODE_ARGS="--host core.kg-ppd.ebrains.eu --skip-image-tag"
+        TAG="${RELEASE_TAG:-test-$(date +%Y.%m.%d)}"
+        # push the write-back to a throwaway branch, never the branch under review, so a test
+        # run's PPD data never becomes part of the merge request
+        PUSH_SPEC="+HEAD:refs/heads/release-test"
+        echo "RELEASE_TEST: KG on PPD, prod image tags skipped; write-back -> release-test branch"
+      else
+        MODE_ARGS=""
+        TAG="${RELEASE_TAG:-release-$(date +%Y.%m.%d)}"
+        PUSH_SPEC="HEAD:${CI_COMMIT_BRANCH}"
+      fi
+    - python3 release/release.py --release --tag "$TAG" $MODE_ARGS
+    - git add components.yaml
+    - git commit -m "Release $TAG [skip ci]"
+    - git remote set-url origin "https://oauth2:${RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    - git push origin $PUSH_SPEC
+    - echo "RELEASE_TAG=$TAG" >> release.env
+    - echo "RELEASE_SHA=$(git rev-parse HEAD)" >> release.env
+    - echo "RELEASE_BUCKET_URL=$(python3 -c 'import json; print(json.load(open("released/release-record.json")).get("bucket_url") or "")')" >> release.env
+  artifacts:
+    paths:
+      - released/
+    reports:
+      dotenv: release.env
+
+publish_release:
+  stage: release
+  rules:
+    - if: $RELEASE
+  tags:
+    - docker-runner
+  needs:
+    - job: release
+      artifacts: true
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  script:
+    - echo "Publishing GitLab Release $RELEASE_TAG at $RELEASE_SHA"
+  release:
+    tag_name: "$RELEASE_TAG"
+    ref: "$RELEASE_SHA"
+    name: "$RELEASE_TAG"
+    description: "Automated release of digest-pinned, KG-registered CWL components. The pinned bundle and release-record.json are attached below."
+    assets:
+      links:
+        - name: "Pinned CWL bundle (EBRAINS Data Proxy)"
+          url: "$RELEASE_BUCKET_URL"
+        - name: "Release record (KG nodes created)"
+          url: "$RELEASE_BUCKET_URL/release-record.json"

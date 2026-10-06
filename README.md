@@ -15,9 +15,13 @@ We are just getting started!
 
 ## Documentation
 
-### Demonstrator workflow
+Full documentation lives in [`docs/`](docs/README.md):
 
-[Readme](examples/readme.md)
+- **[Users](docs/users.md)** — running the example workflows and building your own from the components.
+- **[Developers](docs/developers.md)** — adding new components and example workflows.
+- **[Maintainers](docs/maintainers.md)** — cutting releases (digest-pinning, Knowledge Graph registration, bundle publishing).
+
+The demonstrator workflow has its own quickstart: [examples/readme.md](examples/readme.md).
 
 ## License
 

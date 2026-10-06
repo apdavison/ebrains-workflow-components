@@ -11,7 +11,7 @@ stderr: stderr.txt
 
 hints:
   DockerRequirement:
-    dockerImageId: docker-registry.ebrains.eu/workflow-components/morph-tool
+    dockerPull: docker-registry.ebrains.eu/workflow-components/morph-tool:latest
 
 doc:
      - "Convert directories"

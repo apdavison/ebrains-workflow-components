@@ -20,3 +20,6 @@ env
 # Python
 __pycache__
 *.ipynb
+
+# release pinned-bundle output (published as Release assets, not committed)
+/released/
