@@ -1,0 +1,12 @@
+# Random balanced network (Brunel, 2000). The simulation time (1000 ms) is
+# read from the JSON file.
+network_file:
+  class: File
+  path: brunel_network.json
+output_dir_path: simulation_output
+
+# NEST assigns the IDs 2502 and 2503 to the two spike recorders, which follow
+# the 2000 excitatory neurons, the 500 inhibitory neurons, and the Poisson
+# generator.
+excitatory_spike_filename: spike_recorder-2502-0.dat
+inhibitory_spike_filename: spike_recorder-2503-0.dat
