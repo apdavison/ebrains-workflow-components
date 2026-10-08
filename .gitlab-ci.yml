@@ -1,139 +1,110 @@
 workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_JOB_STAGE == "test"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $RELEASE_DRY_RUN
     - if: $RELEASE
 
 stages:
   - build
-  - test
   - release
 
-build_bluepyefe_image:
+### Images ###
+
+# Images are content-addressed: each is tagged `:src-<tree>`, where <tree> is the git tree hash of
+# the tool's image/ directory, so the tag names exactly the source it was built from. A `:src-` tag
+# is pushed once and never moved; releases resolve images through it (never through `:latest`).
+#
+# Per tool, one job: if `:src-<tree>` already exists (anonymous pull), use it; otherwise build it
+# locally. Then run the tool's test inside it. On main only, and only after the test passes, push
+# `:src-<tree>` (if just built) and point `:latest` at it. Merge-request pipelines build and test
+# but never push (the registry credentials are protected, so they aren't exposed to MRs anyway).
+# There are no `changes:` rules: an image whose source is unchanged is never rebuilt, so a
+# pipeline started for any reason can't move an existing image.
+.image:
   stage: build
-  rules:
-    - if: $RELEASE_DRY_RUN || $RELEASE
-      when: never
-    - changes:
-      - tools/BluepyEfe/image/Dockerfile_pip
-      - tools/BluepyEfe/image/requirements.txt
-      - tools/BluepyEfe/image/extract_ephys_features_cli.py
   tags:
     - shell-runner
-  script:
-    - cd tools/BluepyEfe/image
-    - docker build -f Dockerfile_pip -t docker-registry.ebrains.eu/workflow-components/bluepyefe .
-    - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_SECRET docker-registry.ebrains.eu
-    - docker push docker-registry.ebrains.eu/workflow-components/bluepyefe
-
-build_elephant_image:
-  stage: build
   rules:
     - if: $RELEASE_DRY_RUN || $RELEASE
       when: never
-    - changes:
-      - tools/elephant/image/Dockerfile_pip
-      - tools/elephant/image/requirements.txt
-      - tools/elephant/image/butterworth_filter_cli.py
-  tags:
-    - shell-runner
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+  variables:
+    REGISTRY: docker-registry.ebrains.eu/workflow-components
+    DOCKERFILE: Dockerfile
+    TEST_DIR: ""      # set both to run a test (from TEST_DIR, inside the image)
+    TEST_CMD: ""
   script:
-    - cd tools/elephant/image
-    - docker build -f Dockerfile_pip -t docker-registry.ebrains.eu/workflow-components/elephant .
-    - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_SECRET docker-registry.ebrains.eu
-    - docker push docker-registry.ebrains.eu/workflow-components/elephant
+    - TREE=$(git rev-parse "HEAD:$IMAGE_DIR")
+    - SRC="$REGISTRY/$IMAGE:src-$TREE"
+    - LOCAL="ewl-ci/$IMAGE:$CI_JOB_ID"
+    - echo "$IMAGE_DIR at $CI_COMMIT_SHORT_SHA is tree $TREE"
+    - |
+      if docker pull -q "$SRC"; then
+        echo "$SRC already exists: using it"
+        BUILT=""
+        docker tag "$SRC" "$LOCAL"
+      else
+        echo "no image for this source yet: building $IMAGE_DIR/$DOCKERFILE"
+        docker build -f "$IMAGE_DIR/$DOCKERFILE" -t "$LOCAL" "$IMAGE_DIR"
+        BUILT=1
+      fi
+    - |
+      if [ -n "$TEST_CMD" ]; then
+        docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$CI_PROJECT_DIR:/work" \
+          -w "/work/$TEST_DIR" "$LOCAL" sh -c "$TEST_CMD"
+      fi
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "main" ]; then
+        docker login -u "$DOCKER_REGISTRY_USER" -p "$DOCKER_REGISTRY_SECRET" docker-registry.ebrains.eu
+        if [ -n "$BUILT" ]; then
+          docker tag "$LOCAL" "$SRC"
+          docker push "$SRC"
+        fi
+        docker tag "$LOCAL" "$REGISTRY/$IMAGE:latest"
+        docker push "$REGISTRY/$IMAGE:latest"
+      fi
+  after_script:
+    - docker rmi -f "ewl-ci/$IMAGE:$CI_JOB_ID" > /dev/null 2>&1 || true
 
-build_kg_image:
-  stage: build
-  rules:
-    - if: $RELEASE_DRY_RUN || $RELEASE
-      when: never
-    - changes:
-      - tools/kg/image/Dockerfile
-      - tools/kg/image/download_KG_datafile.py
-  tags:
-    - shell-runner
-  script:
-    - cd tools/kg/image
-    - docker build -f Dockerfile -t docker-registry.ebrains.eu/workflow-components/kg .
-    - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_SECRET docker-registry.ebrains.eu
-    - docker push docker-registry.ebrains.eu/workflow-components/kg
+image_bluepyefe:
+  extends: .image
+  variables:
+    IMAGE_DIR: tools/BluepyEfe/image
+    IMAGE: bluepyefe
+    DOCKERFILE: Dockerfile_pip
+    TEST_DIR: tools/BluepyEfe/test
+    TEST_CMD: cwltool --no-container ../extract_ephys_features.cwl extract_ephys_features.yaml
 
-build_storage_image:
-  stage: build
-  rules:
-    - if: $RELEASE_DRY_RUN || $RELEASE
-      when: never
-    - changes:
-      - tools/storage/image/Dockerfile
-      - tools/storage/image/bucket_push_file.py
-  tags:
-    - shell-runner
-  script:
-    - cd tools/storage/image
-    - docker build -f Dockerfile -t docker-registry.ebrains.eu/workflow-components/storage .
-    - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_SECRET docker-registry.ebrains.eu
-    - docker push docker-registry.ebrains.eu/workflow-components/storage
+image_elephant:
+  extends: .image
+  variables:
+    IMAGE_DIR: tools/elephant/image
+    IMAGE: elephant
+    DOCKERFILE: Dockerfile_pip
+    # no test yet: tools/elephant/test doesn't exist
 
-test_bluepyefe_components:
-  image: docker-registry.ebrains.eu/workflow-components/bluepyefe
-  tags:
-    - docker-runner
-  stage: test
-  rules:
-    - if: $RELEASE_DRY_RUN || $RELEASE
-      when: never
-    - when: on_success
-  script:
-    - cd tools/BluepyEfe/test
-    - cwltool --no-container ../extract_ephys_features.cwl extract_ephys_features.yaml
+image_kg:
+  extends: .image
+  variables:
+    IMAGE_DIR: tools/kg/image
+    IMAGE: kg
 
-##################
-### Morph-Tool ###
-##################
-### Build ###
-build_morphtool_image:
-  stage: build
-  rules:
-    - if: $RELEASE_DRY_RUN || $RELEASE
-      when: never
-    - changes:
-      - tools/morph-tool/image/Dockerfile-noesd
-      #- tools/morph-tool/image/requirements.txt
-  tags:
-    - shell-runner
-  script:
-    - cd tools/morph-tool/image
-    - docker build -f Dockerfile-noesd -t docker-registry.ebrains.eu/workflow-components/morph-tool .
-    - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_SECRET docker-registry.ebrains.eu
-    - docker push docker-registry.ebrains.eu/workflow-components/morph-tool
+image_morph_tool:
+  extends: .image
+  variables:
+    IMAGE_DIR: tools/morph-tool/image
+    IMAGE: morph-tool
+    DOCKERFILE: Dockerfile-noesd
+    TEST_DIR: tools/morph-tool/test
+    TEST_CMD: cwltool --no-container test.cwl test-same.yaml
 
-### Test ###
-
-test_morph_tool_components:
-  image: docker-registry.ebrains.eu/workflow-components/morph-tool
-  tags:
-    - docker-runner
-  stage: test
-  rules:
-    - if: $RELEASE_DRY_RUN || $RELEASE
-      when: never
-    - when: on_success
-  script:
-    - cd tools/morph-tool/test
-    - cwltool --no-container test.cwl test-same.yaml
-
-##################
-
-# test_elephant_components:
-#   image: docker-registry.ebrains.eu/workflow-components/elephant
-#   tags:
-#     - docker-runner
-#   stage: test
-#   script:
-#     - cd tools/elephant/test
-#     - cwltool --no-container ../butterworth_filter.cwl butterworth_filter.yaml
+image_storage:
+  extends: .image
+  variables:
+    IMAGE_DIR: tools/storage/image
+    IMAGE: storage
 
 
 ### Release ###
@@ -151,15 +122,15 @@ release_dry_run:
   image: python:3.12-slim
   before_script:
     - pip install --no-cache-dir pyyaml
-    - apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates tar
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git curl ca-certificates tar
     - curl -sSL "https://github.com/google/go-containerregistry/releases/latest/download/go-containerregistry_Linux_x86_64.tar.gz" | tar -xzf - -C /usr/local/bin crane
     - crane auth login docker-registry.ebrains.eu -u "$DOCKER_REGISTRY_USER" -p "$DOCKER_REGISTRY_SECRET"
   script:
     - python3 release/release.py --dry-run
 
-# Real release: for each changed image, tag its :latest digest with the new version, register a
-# WorkflowRecipeVersion per affected recipe in the (production) KG, emit the digest-pinned bundle,
-# and write the results back into components.yaml. Then commit that write-back and publish a GitLab
+# Real release: for each changed image, tag its :src-<tree> digest (the source at the commit being
+# released) with the new version, register a WorkflowRecipeVersion per affected recipe in the
+# (production) KG, emit the digest-pinned bundle, and write the results back into components.yaml. Then commit that write-back and publish a GitLab
 # Release whose tag points at the write-back commit, with the bundle attached.
 #
 # Trigger: Run pipeline with RELEASE=true (optionally RELEASE_TAG=release-YYYY.MM.DD; defaults to
