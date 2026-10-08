@@ -1,8 +1,10 @@
-FROM python:3.14-alpine
+FROM python:3.14.6-alpine
 
 WORKDIR /usr/src/app
 
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir click requests fairgraph==0.13.6
+# Install the pinned lock file (resolved from requirements.txt; see tools/relock.sh)
+COPY requirements.txt.lock requirements.txt.lock
+RUN pip install --no-cache-dir -r requirements.txt.lock
 
 COPY download_KG_datafile.py download_KG_datafile.py
 RUN chmod +x download_KG_datafile.py

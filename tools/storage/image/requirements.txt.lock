@@ -1,0 +1,11 @@
+# Lock file: every Python package installed in this image, pinned. The Dockerfile installs from
+# this file; requirements.txt lists the top-level dependencies it was resolved from.
+# Regenerate with tools/relock.sh after changing requirements.txt.
+# Initially taken from the released image docker-registry.ebrains.eu/workflow-components/storage@sha256:72f199ab788325bec1a4588789e85f908cbba34db9f46016dfbca5b03dd4dcc7
+# (minus pip/setuptools/wheel, and cwltool and its dependencies, which CI now runs outside the image).
+argparse==1.4.0
+certifi==2024.8.30
+charset-normalizer==3.4.0
+idna==3.10
+requests==2.32.3
+urllib3==2.2.3

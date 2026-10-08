@@ -59,7 +59,28 @@ tools/<tool>/
 Put your CLI script and its dependencies under `image/`. The Dockerfile should `COPY` the script in,
 make it executable, and put it on `PATH` so the CWL can call it by name. Everything under `image/`
 is the image's source: CI identifies the image by the git tree hash of that directory (see section
-3), so keep files that don't belong in the image elsewhere.
+3), so keep files that don't belong in the image elsewhere. The image needs only the tool and its
+own dependencies: tests run with a cwltool outside the image, so don't install cwltool in it.
+
+**Pin everything, so that rebuilding the image gives the same result:**
+
+- **Base image:** use an exact version in `FROM`, e.g. `python:3.11.11-slim`, not `python:3.11`.
+- **Dependencies:** keep two files.
+  - **The top-level file** lists what the tool itself needs, with version ranges where they
+    matter: `requirements.txt` for pip, or `environment.yml` for conda.
+  - **The lock file** pins every package: `requirements.txt.lock`, or `conda-linux-64.lock` for
+    conda.
+  - **The Dockerfile installs only the lock file**, e.g. `pip install --no-cache-dir -r
+    requirements.txt.lock`. Don't upgrade pip in the Dockerfile either.
+- **After changing the top-level file**, regenerate the lock, and review its diff before
+  committing:
+
+  ```bash
+  tools/relock.sh <tool>            # CONTAINER_ENGINE=podman tools/relock.sh <tool> for Podman
+  ```
+
+  The script resolves the top-level file inside the tool's own base image, for `linux/amd64`, and
+  writes the lock.
 
 While iterating, build locally:
 
@@ -118,8 +139,10 @@ What the job does, in every pipeline:
 
 1. If `:src-<tree>` already exists in the registry, use it; otherwise build the image locally. An
    image whose source hasn't changed is never rebuilt.
-2. Run the tool's test (if it has one) inside that image, with `cwltool --no-container` from the
-   tool's `test/` directory.
+2. Run the tool's test, if it has one, with a pinned cwltool (the official cwltool container image)
+   from the tool's `test/` directory. cwltool runs the tool's container just as it does for users,
+   via its `DockerRequirement`. Overrides point every `tools/<tool>/*.cwl` at the image being tested,
+   and pulling is disabled, so the test can never silently run against `:latest`.
 3. **On `main` only**, and only once the test has passed: push `:src-<tree>` if it was just built,
    and point `:latest` at it. Merge-request pipelines build and test but never push.
 
@@ -133,7 +156,7 @@ image_<tool>:
     IMAGE: <tool>                         # repository under workflow-components/
     DOCKERFILE: Dockerfile                # only needed for a variant, e.g. Dockerfile_pip
     TEST_DIR: tools/<tool>/test           # omit TEST_DIR/TEST_CMD if the tool has no test (yet)
-    TEST_CMD: cwltool --no-container test.cwl <inputs>.yaml
+    TEST_CMD: test.cwl <inputs>.yaml           # cwltool's arguments, run from TEST_DIR
 ```
 
 There are no `changes:` file lists to maintain: any change under `image/` produces a new tree and
@@ -193,12 +216,19 @@ versions, and the released bundle repoints their `run:` targets to the pinned co
 Create a Python venv and install `cwltool` (the reference `cwl-runner`).
 
 ```bash
-# run a tool's test exactly as CI does — no container, deps already present
+# run a tool's test the way CI does: cwltool runs the tool's container via its DockerRequirement
 cd tools/<tool>/test
-cwltool --no-container test.cwl <inputs>.yaml
+cwltool test.cwl <inputs>.yaml
 
-# run a tool inside its Docker image (default behaviour; uses the DockerRequirement)
-cwltool tools/<tool>/<operation>.cwl <inputs>.yaml
+# test a locally built image instead of the one the CWL names: override its DockerRequirement
+cat > overrides.yaml <<EOF
+cwltool:overrides:
+  ../<operation>.cwl:
+    requirements:
+      DockerRequirement:
+        dockerPull: <your local image tag>
+EOF
+cwltool --overrides overrides.yaml --disable-pull test.cwl <inputs>.yaml
 
 # debug a failing run
 cwltool --debug <tool>.cwl <inputs>.yaml

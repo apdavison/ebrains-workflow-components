@@ -1,0 +1,2 @@
+# the Dockerfile's sed patch to morph_tool/simplify.py targets this version
+morph-tool[all]==2.11.2

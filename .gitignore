@@ -23,3 +23,6 @@ __pycache__
 
 # release pinned-bundle output (published as Release assets, not committed)
 /released/
+
+# CI test scratch space (cwltool overrides, tmp and output dirs)
+/.cwltmp/
