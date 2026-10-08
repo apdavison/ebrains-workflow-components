@@ -10,6 +10,9 @@
 # lock), for linux/amd64 (the platform CI builds for), so the lock matches what the image build sees.
 # Uses docker by default; set CONTAINER_ENGINE=podman to use Podman.
 #
+# pip locks include setuptools/wheel when present (newer python images don't provide them, so
+# they can be real dependencies); only pip itself is left out.
+#
 # Review the diff of the lock file before committing: regenerating picks up the newest versions
 # allowed by the top-level file, and changing the lock changes the image's source tree, so the
 # tool gets a new version at the next release.
@@ -41,7 +44,7 @@ TMP=$(mktemp)
 trap 'rm -f "$TMP"' EXIT
 if [ "$LOCK" = requirements.txt.lock ]; then
   "$ENGINE" run --rm --platform linux/amd64 -e PIP_DISABLE_PIP_VERSION_CHECK=1 -v "$DIR:/src:ro" "$BASE" sh -c \
-    'pip install --no-cache-dir --quiet --root-user-action=ignore -r /src/requirements.txt >&2 && pip freeze' \
+    'pip install --no-cache-dir --quiet --root-user-action=ignore -r /src/requirements.txt >&2 && pip freeze --all | grep -v "^pip=="' \
     > "$TMP"
   HEADER="# Lock file: every Python package installed in this image, pinned. The Dockerfile installs from
 # this file; requirements.txt lists the top-level dependencies it was resolved from.

@@ -2,7 +2,8 @@
 # this file; requirements.txt lists the top-level dependencies it was resolved from.
 # Regenerate with tools/relock.sh after changing requirements.txt.
 # Initially taken from the released image docker-registry.ebrains.eu/workflow-components/morph-tool@sha256:6103c706e00621b480a8cac801e04baf569530721d796849e800a44cdf443a75
-# (minus pip/setuptools/wheel, and cwltool and its dependencies, which CI now runs outside the image).
+# (minus pip/wheel, and cwltool and its dependencies, which CI now runs outside the image; setuptools
+# is kept because python:3.13 images don't include it, and neuron, matplotlib, ipython and psutil need it).
 argcomplete==3.6.3
 asttokens==3.0.0
 attrs==25.4.0
@@ -87,6 +88,7 @@ rpds-py==0.28.0
 ruamel.yaml.clib==0.2.14
 ruamel.yaml==0.18.16
 scipy==1.16.3
+setuptools==80.8.0
 six==1.17.0
 stack-data==0.6.3
 sympy==1.13.3
