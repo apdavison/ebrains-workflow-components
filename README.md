@@ -21,7 +21,7 @@ Full documentation lives in [`docs/`](docs/README.md):
 - **[Developers](docs/developers.md)** — adding new components and example workflows.
 - **[Maintainers](docs/maintainers.md)** — cutting releases (digest-pinning, Knowledge Graph registration, bundle publishing).
 
-The demonstrator workflow has its own quickstart: [examples/readme.md](examples/readme.md).
+The example workflows have their own quickstart: [examples/readme.md](examples/readme.md).
 
 ## License
 

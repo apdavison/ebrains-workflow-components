@@ -27,7 +27,7 @@ purpose-built Docker image.** Each tool lives under `tools/<tool>/` with a consi
 
 `examples/` holds full multi-step `Workflow`s that wire several `tools/` components together via
 relative `run:` paths and `outputSource` data flow (see
-[`examples/demonstrator_workflow.cwl`](../examples/demonstrator_workflow.cwl), and
+[`examples/butterworth-wavelet/demonstrator_workflow.cwl`](../examples/butterworth-wavelet/demonstrator_workflow.cwl), and
 [users.md section 4](users.md#4-building-your-own-workflow-from-components) for a step-by-step
 explanation of how workflows are composed from the components).
 
@@ -171,10 +171,13 @@ the essentials for a new tool:
 
 ## 5. Adding an example workflow
 
-Example workflows live under `examples/` as CWL `Workflow`s that chain `tools/` components.
-[`examples/demonstrator_workflow.cwl`](../examples/demonstrator_workflow.cwl) is the reference.
+Example workflows live under `examples/` as CWL `Workflow`s that chain `tools/` components, each in
+its own subdirectory, `examples/<example>/`, listed in [`examples/readme.md`](../examples/readme.md).
+[`examples/butterworth-wavelet/demonstrator_workflow.cwl`](../examples/butterworth-wavelet/demonstrator_workflow.cwl)
+is the reference.
 
-- Reference each step's tool with a **relative `run:` path**, e.g. `run: ../tools/kg/download_KG_datafile.cwl`.
+- Reference each step's tool with a **relative `run:` path**, e.g.
+  `run: ../../tools/kg/download_KG_datafile.cwl`.
 - Connect steps with `outputSource` (a step output feeds the next step's input).
 - Expose an EBRAINS `token` input and thread it into any `kg`/`storage` steps.
 - Provide an `inputs.yaml` alongside it (never commit a real token — see §6).

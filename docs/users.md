@@ -18,11 +18,11 @@ see [maintainers.md](maintainers.md).
 
 ## 2. Running an example workflow
 
-Example workflows live under `examples/`. To run the demonstrator workflow, from the `examples/`
-directory:
+Example workflows live under `examples/`, each in its own subdirectory with its CWL workflow and an
+`inputs.yaml`. To run the demonstrator workflow, from its directory:
 
 ```bash
-cd examples
+cd examples/butterworth-wavelet
 cwl-runner --outdir results demonstrator_workflow.cwl inputs.yaml
 ```
 
@@ -34,8 +34,8 @@ cwl-runner --podman --outdir results demonstrator_workflow.cwl inputs.yaml
 
 Results are written to the directory given by `--outdir` (here, `results/`). For the demonstrator
 that includes the Butterworth-filter output, the wavelet-transform output, and the wavelet spectrum
-PDFs. See [`examples/readme.md`](../examples/readme.md) for the demonstrator's specific inputs and
-outputs.
+PDFs. See [`examples/readme.md`](../examples/readme.md) for the list of examples, and the comments in
+the demonstrator's [`inputs.yaml`](../examples/butterworth-wavelet/inputs.yaml) for its parameters.
 
 If a run fails, re-run with `--debug` for detailed logging, and check that your container engine is
 running and your `inputs.yaml` is well-formed:
@@ -118,7 +118,7 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
        out: [butterworth_output_file]
    ```
 
-   The [demonstrator workflow](../examples/demonstrator_workflow.cwl) is a complete, four-step
+   The [demonstrator workflow](../examples/butterworth-wavelet/demonstrator_workflow.cwl) is a complete, four-step
    example (download → Butterworth filter → wavelet transform → push to Bucket).
 
 3. **Choose source vs released CWLs.**

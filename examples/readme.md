@@ -1,47 +1,54 @@
-# Running the Demonstrator Workflow
+# Example Workflows
 
-> This is the quickstart for the demonstrator workflow specifically. For the general guide to
+> This page is a quickstart for the example workflows in this directory. For the general guide to
 > running examples and composing your own workflows, see [../docs/users.md](../docs/users.md).
 
-To run the workflow, follow these steps:
+Each subfolder of this directory contains a self-contained example workflow,
+consisting of a CWL workflow definition (`*.cwl`) and an `inputs.yaml` file
+with the parameters for that workflow.
 
-1. Ensure you have cwl-runner and a container management engine, such as Docker or Podman, installed.
+Available examples:
 
-2. Prepare your `inputs.yaml` file with the required parameters for the workflow.
+- [`butterworth-wavelet/`](butterworth-wavelet/) — download experimental data
+  from an EBRAINS dataset, apply a Butterworth band-pass filter and a wavelet
+  transform with Elephant, then upload the results to EBRAINS Bucket storage.
+
+## Running an example
+
+1. Ensure you have `cwl-runner` (i.e. `cwltool`) and a container management
+   engine, such as Docker or Podman, installed.
+
+2. Edit the example's `inputs.yaml` file to set the required parameters.
    In particular, you will need to provide a valid EBRAINS auth token.
-   This can be obtained from various places, such as the EBRAINS Lab or the KG Editor app.
+   This can be obtained from various places, such as the EBRAINS Lab or the
+   KG Editor app.
 
-3. Run the workflow using cwl-runner:
+3. From inside the example's folder, run the workflow with `cwl-runner`:
 
    ```bash
+   cd butterworth-wavelet
    cwl-runner --outdir results demonstrator_workflow.cwl inputs.yaml
    ```
 
-   If using podman:
+   If using Podman:
 
    ```bash
    cwl-runner --podman --outdir results demonstrator_workflow.cwl inputs.yaml
    ```
 
-4. The workflow will produce the following files in the directory specified by `--outdir`:
-    - `butterworth_output.nix`: The output file from the Butterworth filter process.
-    - `output_wavelet.npz`: The output file from the Wavelet transform process.
-    - `wavelet_spectrum_{signal_index}.pdf` files containing the spectrum
+   The results will be written to the directory given by `--outdir`.
+   See each example's own notes for a description of its outputs.
 
 ## Requirements
 
-- cwl-runner
+- `cwl-runner` (e.g. `cwltool`)
 - Docker or Podman
-- Access to EBRAINS Docker registry
-
-## Input Parameters
-
-The input parameters should be specified in an `inputs.yaml` file.
+- Access to the EBRAINS Docker registry
 
 ## Troubleshooting
 
 If you encounter issues:
 
-1. Ensure Docker is running
-2. Check your `inputs.yaml` file format
-3. Run with --debug flag for detailed logging
+1. Ensure your container engine is running.
+2. Check the format of your `inputs.yaml` file.
+3. Run with the `--debug` flag for detailed logging.
