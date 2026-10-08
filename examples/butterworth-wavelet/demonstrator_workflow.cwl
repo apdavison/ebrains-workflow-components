@@ -124,7 +124,7 @@ outputs:
 
 steps:
   download_data:
-    run: ../tools/kg/download_KG_datafile.cwl
+    run: ../../tools/kg/download_KG_datafile.cwl
     in:
       dataset_version_uuid: input_dataset
       datafile_path: input_file
@@ -132,7 +132,7 @@ steps:
     out: [downloaded_data]
 
   step_butterworth_filter:
-    run: ../tools/elephant/butterworth_filter.cwl
+    run: ../../tools/elephant/butterworth_filter.cwl
     in:
       input_file: download_data/downloaded_data
       input_format: input_format
@@ -150,7 +150,7 @@ steps:
     out: [butterworth_output_file]
 
   step_wavelet_transform:
-    run: ../tools/elephant/wavelet_transform.cwl
+    run: ../../tools/elephant/wavelet_transform.cwl
     in:
       input_file: step_butterworth_filter/butterworth_output_file
       input_format: butterworth_output_format
@@ -164,7 +164,7 @@ steps:
     out: [wavelet_transform_output_file, visualization_plots_pdf]
 
   push_bucket:
-    run: ../tools/storage/bucket_push_file.cwl
+    run: ../../tools/storage/bucket_push_file.cwl
     in:
       token: token
       bucket_id: bucket_id

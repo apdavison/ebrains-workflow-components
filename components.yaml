@@ -166,7 +166,7 @@ examples:
 
   demonstrator-workflow:
     type: workflow
-    cwl: examples/demonstrator_workflow.cwl
+    cwl: examples/butterworth-wavelet/demonstrator_workflow.cwl
     recipe_id: https://kg.ebrains.eu/api/instances/8b3b17f6-72d2-4dc4-a2a9-c250b704ad92
     current_version: "0.2"
     last_released:
