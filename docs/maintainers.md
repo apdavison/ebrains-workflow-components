@@ -244,9 +244,18 @@ Releases are triggered from the GitLab UI (**Build → Pipelines → New pipelin
 variables. The image jobs are automatically excluded from release pipelines.
 
 > **Wait for the `main` pipeline.** A release resolves each image through the `:src-<tree>` tag for
-> the source at its commit, which the `main` pipeline for that commit pushes. If it hasn't finished
-> (or failed), the dry run reports the affected images as "not built" and a release refuses to run
-> before writing anything.
+> the source at its commit, which only the `main` pipeline pushes. Until that tag exists, the dry
+> run reports the image as "not built", and a release refuses to run before writing anything.
+
+If the dry run reports "not built":
+
+| Cause | What to do |
+|---|---|
+| The `main` pipeline for the commit is still running | Wait for it to finish, then repeat the dry run. |
+| The `main` pipeline failed (a build error or a failing test; images are only pushed once their test passes) | Fix the problem on `main` with a new commit, wait for its pipeline, and release from that commit. |
+| No `main` pipeline ran for the commit (cancelled, skipped, or a runner outage) | Run a pipeline on `main` with no variables. This is safe: it builds only images whose `:src-` tag is missing and reuses the rest. |
+| The release is run from a branch other than `main`, with image source that isn't on `main` | MR and branch pipelines never push images, so that source has never been published. Merge first, then release. (This means a dress rehearsal can't exercise unmerged image changes.) |
+| A local dry run with commits not yet pushed | Push, wait for the `main` pipeline, and repeat. |
 
 > **Protected branch requirement:** the masked/protected CI variables are only exposed on protected
 > branches. Run the release pipeline on a protected branch (normally `main`; temporarily protect the
