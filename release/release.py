@@ -2,12 +2,14 @@
 """
 Release tool for the EWL CWL component library.
 
-Currently implements `--dry-run` only: it computes what a release would change and prints it,
-making NO changes (no image tags pushed, no KG nodes created, no manifest write-back, no Release).
+`--dry-run` computes what a release would change and prints it, making NO changes; `--release`
+performs it (image version tags, KG registration, pinned bundle, manifest write-back).
 
-Change detection (agreed model): the integration pipeline builds and pushes each image's `:latest`
-tag, so "has image X changed since its last release?" is decided by comparing the registry's
-current `<image>:latest` digest to `last_released.image_digest` in components.yaml.
+Images are content-addressed: CI tags each image `:src-<tree>`, where <tree> is the git tree hash
+of the tool's `image/` directory, and never moves that tag. A release resolves every image from the
+commit being released (HEAD) — never from `:latest` — so what it releases depends only on that
+commit. "Has image X changed since its last release?" compares the tree at HEAD with
+`last_released.source_tree` in components.yaml.
 
 Versioning: images are the versioning unit — components sharing an image bump together. Versions
 are MAJOR.MINOR. The next version is `defaults.next_version` ("auto" = minor bump) unless a recipe
@@ -43,6 +45,28 @@ def crane_digest(image_ref):
         return None
 
 
+def git_tree(path):
+    """Git tree hash of `path` (relative to the repo root) at HEAD, or None if it isn't tracked."""
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "rev-parse", f"HEAD:{path}"],
+                             capture_output=True, text=True, check=True)
+        return out.stdout.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return None
+
+
+def has_local_changes(path):
+    """True if `path` has uncommitted changes (which a release, resolving HEAD, would ignore)."""
+    out = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", path],
+                         capture_output=True, text=True)
+    return bool(out.stdout.strip())
+
+
+def image_dir(c):
+    """A tool's Docker build context: the `image/` directory next to its CWL."""
+    return (Path(c["cwl"]).parent / "image").as_posix()
+
+
 def next_release_version(current, next_version):
     """'auto' -> minor bump of MAJOR.MINOR; otherwise the explicit override."""
     if next_version and next_version != "auto":
@@ -60,9 +84,13 @@ def group_by_image(components):
         g = images.setdefault(
             repo,
             {"repo": repo, "members": [], "current_version": c["current_version"],
-             "next_version": None, "last_digest": lr.get("image_digest")},
+             "next_version": None, "last_digest": lr.get("image_digest"),
+             "last_tree": lr.get("source_tree"), "image_dir": image_dir(c)},
         )
         g["members"].append(key)
+        if image_dir(c) != g["image_dir"]:
+            sys.exit(f"ERROR: {key} builds from {image_dir(c)}, but image {repo} is built from "
+                     f"{g['image_dir']} — components sharing an image must share its image/ directory")
         if c.get("next_version"):
             g["next_version"] = c["next_version"]
         if c["current_version"] != g["current_version"]:
@@ -98,17 +126,23 @@ def compute_plan(manifest):
 
     image_plan = {}
     for repo, g in group_by_image(components).items():
-        latest = crane_digest(f"{repo}:latest")
+        tree = git_tree(g["image_dir"])
+        digest = crane_digest(f"{repo}:src-{tree}") if tree else None
         override = g["next_version"] or default_next
-        if latest is None:
-            status, version = "unknown", None
-        elif g["last_digest"] is None:
-            status, version = "new", g["current_version"]          # first release ships current
-        elif latest != g["last_digest"]:
-            status, version = "changed", next_release_version(g["current_version"], override)
-        else:
-            status, version = "unchanged", None
-        image_plan[repo] = {**g, "latest_digest": latest, "status": status, "release_version": version}
+        if g["last_digest"] is None:
+            status = "new"                                        # first release ships current
+        elif g["last_tree"]:
+            status = "changed" if tree != g["last_tree"] else "unchanged"
+        else:  # released before source trees were recorded: fall back to the image digest
+            status = "changed" if digest != g["last_digest"] else "unchanged"
+        if status in ("new", "changed") and digest is None:
+            status = "not built"   # no :src-<tree> image: the commit's main pipeline hasn't built it
+        version = (g["current_version"] if status == "new"
+                   else next_release_version(g["current_version"], override) if status == "changed"
+                   else None)
+        image_plan[repo] = {**g, "tree": tree, "digest": digest, "status": status,
+                            "release_version": version,
+                            "local_changes": has_local_changes(g["image_dir"])}
 
     changed_components = {m for p in image_plan.values() if p["status"] in ("new", "changed")
                           for m in p["members"]}
@@ -147,15 +181,20 @@ def print_plan(image_plan, workflow_plan, components):
     print("IMAGES (versioning unit):")
     for repo, p in image_plan.items():
         name = repo.rsplit("/", 1)[-1]
+        if p["local_changes"]:
+            print(f"  {name}: NOTE {p['image_dir']} has uncommitted changes — the plan reflects HEAD only")
         if p["status"] == "unchanged":
             print(f"  {name}: unchanged at v{p['current_version']} — no release")
-        elif p["status"] == "unknown":
-            print(f"  {name}: WARNING could not read {repo}:latest (not built, or no registry access)")
+        elif p["status"] == "not built":
+            print(f"  {name}: ERROR no image {repo}:src-{p['tree']} — {p['image_dir']} at HEAD has not "
+                  f"been built (has the main pipeline for this commit finished?)")
         else:
             verb = "first release" if p["status"] == "new" else "changed"
             print(f"  {name}: {verb} — v{p['current_version']} -> v{p['release_version']}")
+            print(f"      source tree {short(p['last_tree']) if p['last_tree'] else '(none)'} -> "
+                  f"{short(p['tree'])}  ({p['image_dir']})")
             old = short(p["last_digest"]) if p["status"] == "changed" else "(none)"
-            print(f"      image digest {old} -> {short(p['latest_digest'])}")
+            print(f"      image digest {old} -> {short(p['digest'])}")
             for key in p["members"]:
                 print(f"      recipe {key}: + WorkflowRecipeVersion v{p['release_version']} "
                       f"under {components[key]['recipe_id']}")
@@ -176,6 +215,10 @@ def print_plan(image_plan, workflow_plan, components):
             if devs:
                 print(devs)
 
+    unbuilt = [r.rsplit("/", 1)[-1] for r, p in image_plan.items() if p["status"] == "not built"]
+    if unbuilt:
+        print(f"\nERROR: no image built for the current source of: {', '.join(unbuilt)} — a release "
+              f"would refuse to run.")
     n_img = sum(p["status"] in ("new", "changed") for p in image_plan.values())
     n_wf = sum(p["status"] in ("new", "changed") for p in workflow_plan.values())
     print(f"\nWould release {n_img} image(s) and {n_wf} workflow(s).")
@@ -502,7 +545,7 @@ def write_back_manifest(released_components, released_workflows, rel_date):
         c = data["components"][key]
         c["current_version"] = DQ(info["version"])
         c["last_released"] = {"version_id": info["version_id"], "release_date": when,
-                              "image_digest": info["digest"]}
+                              "image_digest": info["digest"], "source_tree": info["tree"]}
         c.pop("next_version", None)
     for key, info in released_workflows.items():
         e = data["examples"][key]
@@ -619,7 +662,7 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
     for repo, p in image_plan.items():
         if p["status"] not in ("new", "changed"):
             continue
-        version, digest = p["release_version"], p["latest_digest"]
+        version, digest = p["release_version"], p["digest"]
         name = repo.rsplit("/", 1)[-1]
         if tag_images:
             print(f"image {name}: tag {short(digest)} as {version}")
@@ -632,7 +675,8 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
             rec = register_version(ctx, c["recipe_id"], key, version, prev, c["cwl"], c.get("type", "tool"))
             run_record.append(rec)
             vid = rec["version_id"]
-            released_components[key] = {"version": version, "version_id": vid, "digest": digest}
+            released_components[key] = {"version": version, "version_id": vid, "digest": digest,
+                                        "tree": p["tree"]}
             print(f"  recipe {key}: WorkflowRecipeVersion {version} -> {vid}")
 
     released_workflows = {}
@@ -699,6 +743,11 @@ def main():
 
     if not args.tag:
         ap.error("--release requires --tag")
+    unbuilt = {r: p for r, p in image_plan.items() if p["status"] == "not built"}
+    if unbuilt:
+        sys.exit("ERROR: no image built for the source at HEAD of: "
+                 + ", ".join(f"{r}:src-{p['tree']}" for r, p in unbuilt.items())
+                 + " — wait for (or fix) the main pipeline for this commit; nothing has been written")
     defaults = manifest.get("defaults", {})
     host = args.host or defaults.get("kg_host")
     space = defaults.get("kg_space", "computation")

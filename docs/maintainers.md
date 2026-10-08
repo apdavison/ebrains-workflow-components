@@ -19,8 +19,9 @@ durable record of *what exactly ran*.
 A **release** turns the current state of the library into a durable, reproducible, and citable
 artifact. For each recipe that has changed since its last release, the release:
 
-1. **Pins the image by digest** — tags the image's current `:latest` digest with the new version and
-   rewrites the released CWL to `dockerPull: <image>@sha256:<digest>`.
+1. **Pins the image by digest** — resolves the image built from the source at the commit being
+   released (its `:src-<tree>` tag, see below), tags that digest with the new version, and rewrites
+   the released CWL to `dockerPull: <image>@sha256:<digest>`.
 2. **Registers a `WorkflowRecipeVersion`** node in the EBRAINS Knowledge Graph (KG), linked to a
    stable parent `WorkflowRecipe`.
 3. **Publishes a digest-pinned bundle** of all the CWLs to an EBRAINS Data Proxy bucket.
@@ -36,9 +37,14 @@ Key principles:
   overall "library version".
 - **Source CWLs are never digest-pinned in git.** Digests, `s:identifier`, `s:version`, and
   `s:dateCreated` exist only in the released bundle, never in `tools/*.cwl`.
-- **Change detection is digest-based.** A recipe is considered changed when its image's current
-  `:latest` digest in the registry differs from the `image_digest` recorded in `components.yaml`.
-  Type `workflow` recipes have no image; they are re-released when explicitly included.
+- **Releases are deterministic.** What a release contains depends only on the commit being
+  released — not on the project's history, nor on whatever `:latest` points at. CI tags every image
+  `:src-<tree>`, where `<tree>` is the git tree hash of the tool's `image/` directory, and never
+  moves that tag (see [developers.md section 3](developers.md#3-wiring-the-tool-into-ci)). The
+  release computes each tool's tree at its commit and pins the digest of the matching `:src-` tag.
+- **Change detection is source-based.** A recipe is considered changed when its tool's tree at the
+  commit differs from the `source_tree` recorded in `components.yaml`. Type `workflow` recipes have
+  no image; they are re-released when a component they run is.
 
 ---
 
@@ -71,7 +77,7 @@ has a `defaults` block and two recipe sections, `components` (reusable building 
 | `recipe_id` | Stable `WorkflowRecipe` `@id` (the parent), shared across all versions of this recipe. |
 | `current_version` | This recipe's independent version, `MAJOR.MINOR`. **Quote it** (`"0.1"`) so YAML doesn't read it as a float. |
 | `next_version` | *(optional)* Version for this recipe's next release; omit to inherit `defaults.next_version`. Set an explicit quoted value (e.g. `"1.0"`) to override for the next release only. |
-| `last_released` | The last released state: `version_id`, `release_date`, and (for tools) `image_digest`; `null` if never released through the pipeline. `release_date` is reused to date-stamp unchanged recipes in a bundle. |
+| `last_released` | The last released state: `version_id`, `release_date`, and (for tools) `image_digest` and `source_tree` (the tree hash of the `image/` directory that image was built from); `null` if never released through the pipeline. `release_date` is reused to date-stamp unchanged recipes in a bundle. |
 
 When you want to force a specific version (e.g. a `1.0`), set that recipe's `next_version` before
 triggering the release. Otherwise `auto` bumps the minor component.
@@ -200,8 +206,8 @@ pre-existing component versions a workflow lists in `has_parts`, and the host or
 them. The check also notes any author for whom no KG `Person` is found (one will be created). Then,
 per changed recipe:
 
-1. **Re-tag the image** — tag its current `:latest` digest with the new version (skipped under
-   `--skip-image-tag`).
+1. **Re-tag the image** — tag the digest of its `:src-<tree>` image with the new version (skipped
+   under `--skip-image-tag`).
 2. **Register a new `WorkflowRecipeVersion`** in the KG — only for recipes whose image digest has
    changed or that have never been released, so only versions not yet in the KG are created (see
    below for unchanged recipes). The version carries openMINDS metadata:
@@ -235,7 +241,12 @@ consistent.
 ## 5. Running a release through CI
 
 Releases are triggered from the GitLab UI (**Build → Pipelines → New pipeline**) by setting pipeline
-variables. The `build_*`/`test_*` jobs are automatically excluded from release pipelines.
+variables. The image jobs are automatically excluded from release pipelines.
+
+> **Wait for the `main` pipeline.** A release resolves each image through the `:src-<tree>` tag for
+> the source at its commit, which the `main` pipeline for that commit pushes. If it hasn't finished
+> (or failed), the dry run reports the affected images as "not built" and a release refuses to run
+> before writing anything.
 
 > **Protected branch requirement:** the masked/protected CI variables are only exposed on protected
 > branches. Run the release pipeline on a protected branch (normally `main`; temporarily protect the
@@ -338,4 +349,4 @@ After a release (or dress rehearsal):
   `last_released` for the changed recipes only.
 - **GitLab Release** — the tag, notes, and asset links exist, and the bucket links download
   anonymously (the bucket is public — see §3.4).
-- **Idempotency** — re-running a release with no image changes mints **no** new versions.
+- **Idempotency** — re-running a release with no source changes mints **no** new versions.

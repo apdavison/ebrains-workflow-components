@@ -57,14 +57,25 @@ tools/<tool>/
 ### 2.2 Write the image
 
 Put your CLI script and its dependencies under `image/`. The Dockerfile should `COPY` the script in,
-make it executable, and put it on `PATH` so the CWL can call it by name. Build and push manually
-while iterating during development (CI normally does this — see section 3):
+make it executable, and put it on `PATH` so the CWL can call it by name. Everything under `image/`
+is the image's source: CI identifies the image by the git tree hash of that directory (see section
+3), so keep files that don't belong in the image elsewhere.
+
+While iterating, build locally:
 
 ```bash
 cd tools/<tool>/image
 docker build -f <Dockerfile-variant> -t docker-registry.ebrains.eu/workflow-components/<tool> .
-docker push docker-registry.ebrains.eu/workflow-components/<tool>
 ```
+
+When local testing isn't enough (e.g. testing on the EBRAINS dashboard or another machine), you can
+push the image. Pushing `:latest` by hand is fine, but note that every source CWL on `main` uses
+`:latest`, so anyone running them gets your image until the next `main` pipeline points `:latest`
+back at `main`'s source. To avoid that, push a personal tag instead (e.g. `:dev-<name>`) and point
+your copy of the CWL at it.
+
+**Never push a `:src-*` tag by hand.** A `:src-<tree>` tag asserts that the image was built by CI
+from exactly that source tree; releases pin it as such, and CI never overwrites an existing one.
 
 ### 2.3 Write the CWL
 
@@ -89,70 +100,45 @@ Model it on an existing tool such as
 ### 2.4 Add a test
 
 Provide a `test/` with a small CWL `Workflow`, an inputs YAML, and tiny sample data, runnable exactly
-as CI runs it (see §4).
+as CI runs it (see §6).
 
 ---
 
 ## 3. Wiring the tool into CI
 
-CI (GitLab, `.gitlab-ci.yml`) has `build`, `test`, and `release` stages. Image builds are
-**change-gated**: a tool's image is only rebuilt when one of the files explicitly listed in its build
-job changes. There is no catch-all rule, so when you **add** a tool you **must** add specific entries
-for it to `.gitlab-ci.yml`, or CI will silently skip it. Changing an existing tool's files needs no CI
-edit, unless you add or rename a file that goes into the image — that file must then be added to the
-job's `changes:` list.
+CI (GitLab, `.gitlab-ci.yml`) has `build` and `release` stages. Each tool has one job in the `build`
+stage, defined from the shared `.image` template. Images are **content-addressed**: the job tags
+each image `:src-<tree>`, where `<tree>` is the git tree hash of the tool's `image/` directory
+(`git rev-parse HEAD:tools/<tool>/image`). The tag therefore names exactly the source the image was
+built from, and identical source always maps to the same tag. A `:src-` tag is pushed once and
+never moved, and releases resolve images only through these tags, never through `:latest` (see
+[maintainers.md](maintainers.md)).
 
-Add two jobs, modelled on the existing `build_kg_image` / `test_*` jobs:
+What the job does, in every pipeline:
 
-- **`build_<tool>_image`** (stage `build`) — builds and pushes the image. Its `changes:` rule must
-  list the **specific** Dockerfile/requirements/CLI files that should trigger a rebuild, and it must
-  carry the release guard so it doesn't run during release pipelines. The guard is needed because
-  `changes:` only filters pipelines started by a push or merge request; for pipelines started
-  manually with **Run pipeline** — which is how releases are triggered — GitLab treats every
-  `changes:` rule as matched. Without the guard, a release pipeline would rebuild and push every
-  image, moving the `:latest` digests that the release is in the middle of reading and pinning:
+1. If `:src-<tree>` already exists in the registry, use it; otherwise build the image locally. An
+   image whose source hasn't changed is never rebuilt.
+2. Run the tool's test (if it has one) inside that image, with `cwltool --no-container` from the
+   tool's `test/` directory.
+3. **On `main` only**, and only once the test has passed: push `:src-<tree>` if it was just built,
+   and point `:latest` at it. Merge-request pipelines build and test but never push.
 
-  ```yaml
-  build_<tool>_image:
-    stage: build
-    rules:
-      - if: $RELEASE_DRY_RUN || $RELEASE
-        when: never
-      - changes:
-        - tools/<tool>/image/Dockerfile
-        - tools/<tool>/image/requirements.txt
-        - tools/<tool>/image/<cli>.py
-    tags:
-      - shell-runner
-    script:
-      - cd tools/<tool>/image
-      - docker build -f Dockerfile -t docker-registry.ebrains.eu/workflow-components/<tool> .
-      - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_SECRET docker-registry.ebrains.eu
-      - docker push docker-registry.ebrains.eu/workflow-components/<tool>
-  ```
+To add a tool, add a job that extends the template:
 
-- **`test_<tool>_components`** (stage `test`) — runs the tool's CWL inside the freshly built image
-  with `cwltool --no-container` (the deps are already present in the image), also guarded against
-  release pipelines:
+```yaml
+image_<tool>:
+  extends: .image
+  variables:
+    IMAGE_DIR: tools/<tool>/image
+    IMAGE: <tool>                         # repository under workflow-components/
+    DOCKERFILE: Dockerfile                # only needed for a variant, e.g. Dockerfile_pip
+    TEST_DIR: tools/<tool>/test           # omit TEST_DIR/TEST_CMD if the tool has no test (yet)
+    TEST_CMD: cwltool --no-container test.cwl <inputs>.yaml
+```
 
-  ```yaml
-  test_<tool>_components:
-    image: docker-registry.ebrains.eu/workflow-components/<tool>
-    tags:
-      - docker-runner
-    stage: test
-    rules:
-      - if: $RELEASE_DRY_RUN || $RELEASE
-        when: never
-      - when: on_success
-    script:
-      - cd tools/<tool>/test
-      - cwltool --no-container test.cwl <inputs>.yaml
-  ```
-
-> **If you forget the `changes:` rule, CI never rebuilds your image** — tests then run against a
-> stale (or missing) image. Keep the file list in the rule in sync with what actually affects the
-> image.
+There are no `changes:` file lists to maintain: any change under `image/` produces a new tree and
+so a new image, and nothing else does. The template excludes these jobs from release pipelines
+(`RELEASE_DRY_RUN` / `RELEASE`), which only read images.
 
 ---
 
@@ -241,8 +227,9 @@ Never commit a real token in an `inputs.yaml`. Result/data files (`*.json`, `*.n
 ## 8. CI at a glance
 
 - **Canonical CI is EBRAINS GitLab** (`gitlab.ebrains.eu/workflows/components`).
-- **Merge requests** run only the `test` stage.
-- **Push to a build-relevant path** rebuilds just the affected image (change-gating).
-- **Release pipelines** (`RELEASE_DRY_RUN` / `RELEASE`) run only the `release` stage; `build_*` and
-  `test_*` jobs are excluded by their `$RELEASE_DRY_RUN || $RELEASE → when: never` guards. See
-  [maintainers.md](maintainers.md) for the release side.
+- **Merge requests** build (if their source is new) and test every tool's image, but push nothing.
+- **Pushes to `main`** build any image whose source is new, test it, push it as `:src-<tree>`, and
+  point `:latest` at `main`'s source. Images whose source is unchanged are reused, not rebuilt.
+- **Release pipelines** (`RELEASE_DRY_RUN` / `RELEASE`) run only the `release` stage; the image jobs
+  are excluded. A release needs the `main` pipeline for its commit to have finished, so that every
+  image's `:src-<tree>` exists. See [maintainers.md](maintainers.md) for the release side.

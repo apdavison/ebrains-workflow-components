@@ -24,7 +24,8 @@
 #                     defaults.next_version ("auto" = pipeline picks a minor bump). Set an explicit
 #                     quoted value (e.g. "1.0") to override for the next release only.
 #   last_released   : the last released version — version_id and release_date, plus image_digest
-#                     for type: tool recipes; null where nothing has been released through the
+#                     and source_tree (the git tree hash of the tool's image/ directory it was built
+#                     from) for type: tool recipes; null where nothing has been released through the
 #                     pipeline. release_date is reused to date-stamp unchanged recipes in a bundle.
 
 defaults:
@@ -53,6 +54,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/86758441-d891-4c7f-9d5a-3d04d1e3aab0
       release_date: "2026-10-06"
       image_digest: sha256:a4db4fb6da8f0e25fd22e70ee69588b2f23e63c6f386b23112fa864897db4bc8
+      source_tree: cc67c0c621394573484c28a91ef95c037ace66bf
   elephant-butterworth-filter:
     type: tool
     cwl: tools/elephant/butterworth_filter.cwl
@@ -63,6 +65,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/ded7f2cc-9479-491d-b1d7-7bdfc4148345
       release_date: "2024-12-10"
       image_digest: sha256:319c262d91f1a8d0ea1b9be70f6c705f85d9d61828d486d91de1fbf784d5cf36
+      source_tree: 8910ab0cafe52982fb8da7f75bc642c59cae1ffa
 
   elephant-wavelet-transform:
     type: tool
@@ -74,6 +77,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/2f3c47fb-c267-43d0-afa1-b4e04898f8f2
       release_date: "2024-12-10"
       image_digest: sha256:319c262d91f1a8d0ea1b9be70f6c705f85d9d61828d486d91de1fbf784d5cf36
+      source_tree: 8910ab0cafe52982fb8da7f75bc642c59cae1ffa
 
   kg-download-datafile:
     type: tool
@@ -85,6 +89,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/6d67dfa8-8e99-4ee6-9688-2fadc3e49188
       release_date: "2026-10-06"
       image_digest: sha256:e475c03a3c5245e9755312eefbfab3fd6e7d496a9a3ccc41226bc76a6843f87d
+      source_tree: 518b6a45b242d2ffd306afd2abdbda7fdbb421f2
   morph-tool-convert-file:
     type: tool
     cwl: tools/morph-tool/convert-file.cwl
@@ -96,6 +101,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/1f4cc0ee-8c6d-44b3-af44-2428426a6a2d
       release_date: "2026-10-06"
       image_digest: sha256:6103c706e00621b480a8cac801e04baf569530721d796849e800a44cdf443a75
+      source_tree: cc55854e449866d935e95f85f60fa32d450aaf21
   morph-tool-convert-folder:
     type: tool
     cwl: tools/morph-tool/convert-folder.cwl
@@ -107,6 +113,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/4ee4e72a-e8ba-4147-805f-78c8824ad64f
       release_date: "2026-10-06"
       image_digest: sha256:6103c706e00621b480a8cac801e04baf569530721d796849e800a44cdf443a75
+      source_tree: cc55854e449866d935e95f85f60fa32d450aaf21
   morph-tool-diff:
     type: tool
     cwl: tools/morph-tool/diff.cwl
@@ -118,6 +125,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/7d64eb2d-c110-43a7-a730-e3ebc48444f8
       release_date: "2026-10-06"
       image_digest: sha256:6103c706e00621b480a8cac801e04baf569530721d796849e800a44cdf443a75
+      source_tree: cc55854e449866d935e95f85f60fa32d450aaf21
   morph-tool-simplify:
     type: tool
     cwl: tools/morph-tool/simplify.cwl
@@ -129,6 +137,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/553dc4ca-04ea-4bb9-9305-192c8cf08898
       release_date: "2026-10-06"
       image_digest: sha256:6103c706e00621b480a8cac801e04baf569530721d796849e800a44cdf443a75
+      source_tree: cc55854e449866d935e95f85f60fa32d450aaf21
   morph-tool-soma-surface:
     type: tool
     cwl: tools/morph-tool/soma-surface.cwl
@@ -140,6 +149,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/12a7f45e-fe10-4cf1-a265-389365c95db2
       release_date: "2026-10-06"
       image_digest: sha256:6103c706e00621b480a8cac801e04baf569530721d796849e800a44cdf443a75
+      source_tree: cc55854e449866d935e95f85f60fa32d450aaf21
   storage-bucket-push-file:
     type: tool
     cwl: tools/storage/bucket_push_file.cwl
@@ -150,6 +160,7 @@ components:
       version_id: https://kg.ebrains.eu/api/instances/459b415b-9b4a-4306-a69d-50b336d2510e
       release_date: "2024-12-10"
       image_digest: sha256:72f199ab788325bec1a4588789e85f908cbba34db9f46016dfbca5b03dd4dcc7
+      source_tree: 882e87ab6ddcbef2a458248b3ae110fdd49a4cc9
 
 examples:
 
