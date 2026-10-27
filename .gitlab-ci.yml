@@ -36,7 +36,8 @@ check_cwl_images:
 # is pushed once and never moved; releases resolve images through it (never through `:latest`).
 #
 # Per tool, one job: if `:src-<tree>` already exists (anonymous pull), use it; otherwise build it
-# locally. Then run the tool's test with an external cwltool (the pinned official cwltool image),
+# locally. Then run the tool's unit tests (pytest, in tools/<tool>/test/unit/, if any) inside the
+# image, and its workflow test with an external cwltool (the pinned official cwltool image),
 # which runs the tool's container exactly as users do; overrides point every tool CWL's
 # DockerRequirement at the candidate image, and --disable-pull makes the test fail rather than fall
 # back to `:latest`. On main only, and only after the test passes, push
@@ -57,6 +58,8 @@ check_cwl_images:
     REGISTRY: docker-registry.ebrains.eu/workflow-components
     DOCKERFILE: Dockerfile
     CWLTOOL_IMAGE: quay.io/commonwl/cwltool:3.3.20260925135507
+    PYTEST_VERSION: "9.1.1"
+    APP_DIR: /usr/src/app   # where the image keeps the tool's code (put on PYTHONPATH for unit tests)
     TEST_DIR: ""      # set both to run a test: TEST_CMD is the cwltool arguments, run from TEST_DIR
     TEST_CMD: ""
   script:
@@ -73,6 +76,19 @@ check_cwl_images:
         echo "no image for this source yet: building $IMAGE_DIR/$DOCKERFILE"
         docker build -f "$IMAGE_DIR/$DOCKERFILE" -t "$LOCAL" "$IMAGE_DIR"
         BUILT=1
+      fi
+    # Unit tests (pytest), if the tool has a test/unit/ directory: run inside the image, so they test
+    # the code as packaged, with the tests mounted read-only. pytest (and any test-only packages in
+    # test/unit/requirements.txt) is installed into the throwaway container, not the image.
+    - |
+      UNIT_DIR="$CI_PROJECT_DIR/$(dirname "$IMAGE_DIR")/test/unit"
+      if [ -d "$UNIT_DIR" ]; then
+        docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+          -e PYTHONPATH="$APP_DIR" -e PIP_DISABLE_PIP_VERSION_CHECK=1 -v "$UNIT_DIR:/unit:ro" \
+          -w /tmp --entrypoint sh "$LOCAL" -c \
+          'python -m pip install --quiet --user --no-cache-dir "pytest==$0" \
+             $( [ -f /unit/requirements.txt ] && echo -r /unit/requirements.txt ) \
+           && python -m pytest -p no:cacheprovider /unit' "$PYTEST_VERSION"
       fi
     - |
       if [ -n "$TEST_CMD" ]; then
@@ -151,6 +167,7 @@ image_storage:
   variables:
     IMAGE_DIR: tools/storage/image
     IMAGE: storage
+    APP_DIR: /home/tool
 
 
 ### Release ###

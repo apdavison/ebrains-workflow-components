@@ -1,6 +1,4 @@
 import unittest
-import sys
-import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -14,13 +12,8 @@ import quantities as pq
 import neo
 from elephant.spike_train_generation import StationaryPoissonProcess
 
-# Get the current script directory
-current_dir = os.path.dirname(os.path.abspath(__file__))
-# Get the parent directory
-parent_dir = os.path.dirname(current_dir)
-# Add the parent directory to sys.path
-sys.path.append(parent_dir)
-
+# `utils` is the module from the elephant image (tools/elephant/image/utils.py). CI runs these tests
+# inside the image, with its app directory on PYTHONPATH, so they test the code as packaged.
 from utils import load_data, select_data, prepare_data, save_data
 
 
