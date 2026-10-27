@@ -9,6 +9,26 @@ stages:
   - build
   - release
 
+### Checks ###
+
+# Every tool CWL must reference its image as exactly `<image>:latest`, the string the release pins
+# to a digest. During development a CWL may point at another tag (e.g. `:dev-<name>`), so this is a
+# separate job: the image jobs still build and test, and this one stays red until the CWL is back to
+# `:latest`.
+check_cwl_images:
+  stage: build
+  tags:
+    - docker-runner
+  image: python:3.12-slim
+  rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - pip install --no-cache-dir --quiet --root-user-action=ignore pyyaml==6.0.3
+    - python release/check_cwl_images.py
+
 ### Images ###
 
 # Images are content-addressed: each is tagged `:src-<tree>`, where <tree> is the git tree hash of
