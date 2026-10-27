@@ -133,18 +133,29 @@ as CI runs it (see §6).
 
 You can also add **unit tests** for the tool's code, with pytest, in `test/unit/`. They are kept
 outside `image/` on purpose: changing a test doesn't change the image's source tree, so it doesn't
-cause a new release. CI runs them inside the tool's image, with the tests mounted read-only and the
-image's code directory on `PYTHONPATH` (`/usr/src/app` in most images), so tests import the tool's
-modules directly (e.g., `from utils import load_data`) and test the code as packaged. pytest is
-installed for the test run only, not in the image. Put any extra test-only packages in
-`test/unit/requirements.txt`. Tests can't write to their own directory, so use a temporary directory
-for output files. To run them locally against an image you've built:
+cause a new release.
+
+- **Where they run:** CI runs them inside the tool's image, so they test the code as packaged.
+  The image's code directory (`/usr/src/app` in most images) is on `PYTHONPATH`, so tests import
+  the tool's modules directly (e.g., `from utils import load_data`). Keep scripts importable:
+  argument parsing and side effects belong under `if __name__ == "__main__":`.
+- **Fixtures:** the tool's whole `test/` directory is mounted read-only, so unit tests can reuse
+  the workflow test's sample data, e.g., `Path(__file__).resolve().parent.parent / "<file>"`.
+  Write any output to a temporary directory (pytest's `tmp_path`).
+- **Dependencies:** pytest is installed for the test run only, not in the image. Put any extra
+  test-only packages in `test/unit/requirements.txt`.
+- **No network:** don't rely on network access or tokens. Replace external services with fakes,
+  using pytest's `monkeypatch`; `tools/kg/test/unit/` and `tools/storage/test/unit/` are examples.
+
+To run them locally against an image you've built:
 
 ```bash
-docker run --rm -e PYTHONPATH=/usr/src/app -v "$PWD/tools/<tool>/test/unit:/unit:ro" -w /tmp \
+docker run --rm -e PYTHONPATH=/usr/src/app -v "$PWD/tools/<tool>/test:/test:ro" -w /tmp \
   --entrypoint sh docker-registry.ebrains.eu/workflow-components/<tool>:<tag> \
-  -c 'pip install --quiet pytest && python -m pytest -p no:cacheprovider /unit'
+  -c 'pip install --quiet pytest && python -m pytest -p no:cacheprovider /test/unit'
 ```
+
+(Images without pip, such as nest's, need `python -m ensurepip` before installing pytest.)
 
 ---
 
