@@ -1,0 +1,5 @@
+click
+requests
+fairgraph==0.13.6
+# fairgraph 0.13.6 fails to import with openminds 0.6 or later
+openminds>=0.5.1,<0.6

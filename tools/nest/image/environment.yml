@@ -1,0 +1,7 @@
+# Top-level dependencies of the NEST image. The Dockerfile installs the pinned lock file
+# conda-linux-64.lock, which tools/relock.sh resolves from this file.
+name: nest
+channels:
+  - conda-forge
+dependencies:
+  - nest-simulator==3.10

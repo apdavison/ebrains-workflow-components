@@ -9,6 +9,26 @@ stages:
   - build
   - release
 
+### Checks ###
+
+# Every tool CWL must reference its image as exactly `<image>:latest`, the string the release pins
+# to a digest. During development a CWL may point at another tag (e.g. `:dev-<name>`), so this is a
+# separate job: the image jobs still build and test, and this one stays red until the CWL is back to
+# `:latest`.
+check_cwl_images:
+  stage: build
+  tags:
+    - docker-runner
+  image: python:3.12-slim
+  rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - pip install --no-cache-dir --quiet --root-user-action=ignore pyyaml==6.0.3
+    - python release/check_cwl_images.py
+
 ### Images ###
 
 # Images are content-addressed: each is tagged `:src-<tree>`, where <tree> is the git tree hash of
@@ -16,7 +36,10 @@ stages:
 # is pushed once and never moved; releases resolve images through it (never through `:latest`).
 #
 # Per tool, one job: if `:src-<tree>` already exists (anonymous pull), use it; otherwise build it
-# locally. Then run the tool's test inside it. On main only, and only after the test passes, push
+# locally. Then run the tool's test with an external cwltool (the pinned official cwltool image),
+# which runs the tool's container exactly as users do; overrides point every tool CWL's
+# DockerRequirement at the candidate image, and --disable-pull makes the test fail rather than fall
+# back to `:latest`. On main only, and only after the test passes, push
 # `:src-<tree>` (if just built) and point `:latest` at it. Merge-request pipelines build and test
 # but never push (the registry credentials are protected, so they aren't exposed to MRs anyway).
 # There are no `changes:` rules: an image whose source is unchanged is never rebuilt, so a
@@ -33,7 +56,8 @@ stages:
   variables:
     REGISTRY: docker-registry.ebrains.eu/workflow-components
     DOCKERFILE: Dockerfile
-    TEST_DIR: ""      # set both to run a test (from TEST_DIR, inside the image)
+    CWLTOOL_IMAGE: quay.io/commonwl/cwltool:3.3.20260925135507
+    TEST_DIR: ""      # set both to run a test: TEST_CMD is the cwltool arguments, run from TEST_DIR
     TEST_CMD: ""
   script:
     - TREE=$(git rev-parse "HEAD:$IMAGE_DIR")
@@ -52,8 +76,22 @@ stages:
       fi
     - |
       if [ -n "$TEST_CMD" ]; then
-        docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$CI_PROJECT_DIR:/work" \
-          -w "/work/$TEST_DIR" "$LOCAL" sh -c "$TEST_CMD"
+        WORK="$CI_PROJECT_DIR/.cwltmp"
+        mkdir -p "$WORK"
+        {
+          echo "cwltool:overrides:"
+          for f in "$CI_PROJECT_DIR/$(dirname "$IMAGE_DIR")"/*.cwl; do
+            printf '  %s:\n    requirements:\n      DockerRequirement:\n        dockerPull: %s\n' "$f" "$LOCAL"
+          done
+        } > "$WORK/overrides.yaml"
+        # cwltool runs as the runner's user (so its outputs can be cleaned up) and starts the tool's
+        # container on the host via the Docker socket; the checkout is mounted at the same path so
+        # both containers see the same files
+        docker run --rm -u "$(id -u):$(id -g)" --group-add "$(stat -c %g /var/run/docker.sock)" \
+          -e HOME=/tmp -v /var/run/docker.sock:/var/run/docker.sock \
+          -v "$CI_PROJECT_DIR:$CI_PROJECT_DIR" -w "$CI_PROJECT_DIR/$TEST_DIR" "$CWLTOOL_IMAGE" \
+          --disable-pull --overrides "$WORK/overrides.yaml" --tmpdir-prefix "$WORK/" \
+          --tmp-outdir-prefix "$WORK/" --outdir "$WORK/out" $TEST_CMD
       fi
     - |
       if [ "$CI_COMMIT_BRANCH" = "main" ]; then
@@ -75,7 +113,7 @@ image_bluepyefe:
     IMAGE: bluepyefe
     DOCKERFILE: Dockerfile_pip
     TEST_DIR: tools/BluepyEfe/test
-    TEST_CMD: cwltool --no-container ../extract_ephys_features.cwl extract_ephys_features.yaml
+    TEST_CMD: ../extract_ephys_features.cwl extract_ephys_features.yaml
 
 image_elephant:
   extends: .image
@@ -98,7 +136,7 @@ image_morph_tool:
     IMAGE: morph-tool
     DOCKERFILE: Dockerfile-noesd
     TEST_DIR: tools/morph-tool/test
-    TEST_CMD: cwltool --no-container test.cwl test-same.yaml
+    TEST_CMD: test.cwl test-same.yaml
 
 image_nest:
   extends: .image
@@ -106,7 +144,7 @@ image_nest:
     IMAGE_DIR: tools/nest/image
     IMAGE: nest
     TEST_DIR: tools/nest/test
-    TEST_CMD: cwltool --no-container test.cwl inputs.yaml
+    TEST_CMD: test.cwl inputs.yaml
 
 image_storage:
   extends: .image

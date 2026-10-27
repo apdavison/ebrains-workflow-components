@@ -67,6 +67,29 @@ def image_dir(c):
     return (Path(c["cwl"]).parent / "image").as_posix()
 
 
+DOCKER_PULL = re.compile(r"^([ \t]*dockerPull:[ \t]*)(\S+)[ \t]*$", re.M)
+
+
+def check_cwl_image_ref(cwl_rel, image):
+    """A tool CWL must reference its own image as exactly `<image>:latest`: the release rewrites that
+    string to the pinned digest. Returns None if it does, else a problem message. (While developing,
+    a CWL may point at another tag; it must be back to `:latest` before the change reaches main.)"""
+    text = (ROOT / cwl_rel).read_text()
+    expected = f"{image}:latest"
+    found = [r[1] for r in DOCKER_PULL.findall(text)]
+    if found == [expected]:
+        return None
+    if len(found) != 1:
+        return f"{cwl_rel}: expected one `dockerPull: {expected}`, found {len(found)}"
+    return f"{cwl_rel}: dockerPull is {found[0]}, expected {expected}"
+
+
+def cwl_image_problems(components):
+    """check_cwl_image_ref for every tool recipe in the manifest (all are pinned into the bundle)."""
+    problems = (check_cwl_image_ref(c["cwl"], c["image"]) for c in components.values() if c.get("image"))
+    return [p for p in problems if p]
+
+
 def next_release_version(current, next_version):
     """'auto' -> minor bump of MAJOR.MINOR; otherwise the explicit override."""
     if next_version and next_version != "auto":
@@ -471,7 +494,9 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
 def pin_cwl_text(text, image_repo, digest, version_id, version, rel_date):
     """Digest-pin the image ref and set s:identifier/s:version/s:dateCreated in a CWL's text."""
     if image_repo:
-        text = re.sub(re.escape(image_repo) + r":latest", f"{image_repo}@{digest}", text)
+        text, n = re.subn(re.escape(image_repo) + r":latest", f"{image_repo}@{digest}", text)
+        if n != 1:  # never publish a CWL whose image reference wasn't pinned
+            raise ValueError(f"expected exactly one {image_repo}:latest to pin, found {n}")
     fields = {"s:identifier": version_id, "s:version": f'"{version}"', "s:dateCreated": f'"{rel_date}"'}
     to_insert = []
     for field, value in fields.items():
@@ -737,12 +762,19 @@ def main():
     manifest = yaml.safe_load(MANIFEST.read_text())
     image_plan, workflow_plan, components = compute_plan(manifest)
 
+    ref_problems = cwl_image_problems(components)
     if args.dry_run:
         print_plan(image_plan, workflow_plan, components)
+        if ref_problems:
+            print("\nERROR: tool CWLs not referencing their image as :latest — a release would refuse "
+                  "to run:\n  " + "\n  ".join(ref_problems))
         return
 
     if not args.tag:
         ap.error("--release requires --tag")
+    if ref_problems:
+        sys.exit("ERROR: tool CWLs must reference their image as :latest; nothing has been written:\n  "
+                 + "\n  ".join(ref_problems))
     unbuilt = {r: p for r, p in image_plan.items() if p["status"] == "not built"}
     if unbuilt:
         sys.exit("ERROR: no image built for the source at HEAD of: "

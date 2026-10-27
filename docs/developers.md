@@ -11,7 +11,7 @@ see [maintainers.md](maintainers.md).
 The core abstraction is: **a CWL `CommandLineTool` wraps a CLI program that runs inside a
 purpose-built Docker image.** Each tool lives under `tools/<tool>/` with a consistent layout:
 
-- **`*.cwl`** — one `CommandLineTool` per operation (e.g. `simplify.cwl`, `convert-file.cwl`). Each:
+- **`*.cwl`** — one `CommandLineTool` per operation (e.g., `simplify.cwl`, `convert-file.cwl`). Each:
   - declares a `DockerRequirement` pointing at an image under
     `docker-registry.ebrains.eu/workflow-components/<tool>`;
   - maps `inputs` to command-line positions/prefixes via `inputBinding`;
@@ -59,20 +59,40 @@ tools/<tool>/
 Put your CLI script and its dependencies under `image/`. The Dockerfile should `COPY` the script in,
 make it executable, and put it on `PATH` so the CWL can call it by name. Everything under `image/`
 is the image's source: CI identifies the image by the git tree hash of that directory (see section
-3), so keep files that don't belong in the image elsewhere.
+3), so keep files that don't belong in the image elsewhere. The image needs only the tool and its
+own dependencies: tests run with a cwltool outside the image, so don't install cwltool in it.
 
-While iterating, build locally:
+**Pin everything, so that rebuilding the image gives the same result:**
+
+- **Base image:** use an exact version in `FROM`, e.g., `python:3.11.11-slim`, not `python:3.11`.
+- **Dependencies:** keep two files.
+  - **The top-level file** lists what the tool itself needs, with version ranges where they
+    matter: `requirements.txt` for pip, or `environment.yml` for conda.
+  - **The lock file** pins every package: `requirements.txt.lock`, or `conda-linux-64.lock` for
+    conda.
+  - **The Dockerfile installs only the lock file**, e.g., `pip install --no-cache-dir -r
+    requirements.txt.lock`. Don't upgrade pip in the Dockerfile either.
+- **After changing the top-level file**, regenerate the lock, and review its diff before
+  committing:
+
+  ```bash
+  tools/relock.sh <tool>            # CONTAINER_ENGINE=podman tools/relock.sh <tool> for Podman
+  ```
+
+  The script resolves the top-level file inside the tool's own base image, for `linux/amd64`, and
+  writes the lock. It doesn't build the image, and it's only needed after changing
+  dependencies. It needs Docker or Podman, a POSIX shell and network access, but not Python.
+
+While iterating, build locally using any Docker tag, and point the CWL's `dockerPull` at it:
 
 ```bash
 cd tools/<tool>/image
-docker build -f <Dockerfile-variant> -t docker-registry.ebrains.eu/workflow-components/<tool> .
+docker build -f <Dockerfile-variant> -t docker-registry.ebrains.eu/workflow-components/<tool>:<tag> .
+# in tools/<tool>/<operation>.cwl, while developing:
+#   dockerPull: docker-registry.ebrains.eu/workflow-components/<tool>:<tag>
 ```
 
-When local testing isn't enough (e.g. testing on the EBRAINS dashboard or another machine), you can
-push the image. Pushing `:latest` by hand is fine, but note that every source CWL on `main` uses
-`:latest`, so anyone running them gets your image until the next `main` pipeline points `:latest`
-back at `main`'s source. To avoid that, push a personal tag instead (e.g. `:dev-<name>`) and point
-your copy of the CWL at it.
+When you're ready to create a merge request, set the Docker tag to `:latest` (see section 2.3).
 
 **Never push a `:src-*` tag by hand.** A `:src-<tree>` tag asserts that the image was built by CI
 from exactly that source tree; releases pin it as such, and CI never overwrites an existing one.
@@ -82,9 +102,12 @@ from exactly that source tree; releases pin it as such, and CI never overwrites 
 Model it on an existing tool such as
 [`tools/kg/download_KG_datafile.cwl`](../tools/kg/download_KG_datafile.cwl). Requirements:
 
-- **Reference the image by tag**, e.g.
-  `dockerPull: docker-registry.ebrains.eu/workflow-components/<tool>:latest`. Source CWLs are always
-  tag-based; the release process rewrites this to a `@sha256:` digest in the released copy.
+- **Reference the tool's image as `:latest`**:
+  `dockerPull: docker-registry.ebrains.eu/workflow-components/<tool>:latest`. The release rewrites
+  exactly this string to a `@sha256:` digest in the released copy. While developing you can point it
+  at another tag (section 2.2), but it must be `:latest` by the time the change is merged. The
+  `check_cwl_images` CI job fails until it is, and a release refuses to run rather than publish a
+  CWL it can't pin.
 - **Do not** add top-level `s:identifier`, `s:version`, or `s:dateCreated`. Those are identity fields
   injected **only** into released, digest-pinned copies. Keeping the source CWLs identity-free avoids
   confusion about which version a working-tree file represents.
@@ -118,8 +141,10 @@ What the job does, in every pipeline:
 
 1. If `:src-<tree>` already exists in the registry, use it; otherwise build the image locally. An
    image whose source hasn't changed is never rebuilt.
-2. Run the tool's test (if it has one) inside that image, with `cwltool --no-container` from the
-   tool's `test/` directory.
+2. Run the tool's test, if it has one, with a pinned cwltool (the official cwltool container image)
+   from the tool's `test/` directory. cwltool runs the tool's container just as it does for users,
+   via its `DockerRequirement`. Overrides point every `tools/<tool>/*.cwl` at the image being tested,
+   and pulling is disabled, so the test can never silently run against `:latest`.
 3. **On `main` only**, and only once the test has passed: push `:src-<tree>` if it was just built,
    and point `:latest` at it. Merge-request pipelines build and test but never push.
 
@@ -131,9 +156,9 @@ image_<tool>:
   variables:
     IMAGE_DIR: tools/<tool>/image
     IMAGE: <tool>                         # repository under workflow-components/
-    DOCKERFILE: Dockerfile                # only needed for a variant, e.g. Dockerfile_pip
+    DOCKERFILE: Dockerfile                # only needed for a variant, e.g., Dockerfile_pip
     TEST_DIR: tools/<tool>/test           # omit TEST_DIR/TEST_CMD if the tool has no test (yet)
-    TEST_CMD: cwltool --no-container test.cwl <inputs>.yaml
+    TEST_CMD: test.cwl <inputs>.yaml           # cwltool's arguments, run from TEST_DIR
 ```
 
 There are no `changes:` file lists to maintain: any change under `image/` produces a new tree and
@@ -176,7 +201,7 @@ its own subdirectory, `examples/<example>/`, listed in [`examples/readme.md`](..
 [`examples/butterworth-wavelet/demonstrator_workflow.cwl`](../examples/butterworth-wavelet/demonstrator_workflow.cwl)
 is the reference.
 
-- Reference each step's tool with a **relative `run:` path**, e.g.
+- Reference each step's tool with a **relative `run:` path**, e.g.,
   `run: ../../tools/kg/download_KG_datafile.cwl`.
 - Connect steps with `outputSource` (a step output feeds the next step's input).
 - Expose an EBRAINS `token` input and thread it into any `kg`/`storage` steps.
@@ -193,12 +218,11 @@ versions, and the released bundle repoints their `run:` targets to the pinned co
 Create a Python venv and install `cwltool` (the reference `cwl-runner`).
 
 ```bash
-# run a tool's test exactly as CI does — no container, deps already present
+# run a tool's test the way CI does: cwltool runs the tool's container via its DockerRequirement
 cd tools/<tool>/test
-cwltool --no-container test.cwl <inputs>.yaml
+cwltool test.cwl <inputs>.yaml
 
-# run a tool inside its Docker image (default behaviour; uses the DockerRequirement)
-cwltool tools/<tool>/<operation>.cwl <inputs>.yaml
+# (to test a locally built image, point the CWL's dockerPull at its tag; see section 2.2)
 
 # debug a failing run
 cwltool --debug <tool>.cwl <inputs>.yaml
@@ -212,7 +236,7 @@ See [users.md](users.md) for running full example workflows.
 
 Because EBRAINS tokens appear throughout as plain workflow inputs, a `detect-secrets` pre-commit
 hook guards against accidentally committing a real one. `pre-commit` installs its own copy of
-`detect-secrets` for the hook, but running `detect-secrets` directly (e.g. to update the baseline)
+`detect-secrets` for the hook, but running `detect-secrets` directly (e.g., to update the baseline)
 needs it in your environment too (keep the version in step with the `rev` in
 `.pre-commit-config.yaml`). Per clone:
 
@@ -231,6 +255,7 @@ Never commit a real token in an `inputs.yaml`. Result/data files (`*.json`, `*.n
 
 - **Canonical CI is EBRAINS GitLab** (`gitlab.ebrains.eu/workflows/components`).
 - **Merge requests** build (if their source is new) and test every tool's image, but push nothing.
+  The `check_cwl_images` job checks that every tool CWL references its image as `:latest`.
 - **Pushes to `main`** build any image whose source is new, test it, push it as `:src-<tree>`, and
   point `:latest` at `main`'s source. Images whose source is unchanged are reused, not rebuilt.
 - **Release pipelines** (`RELEASE_DRY_RUN` / `RELEASE`) run only the `release` stage; the image jobs

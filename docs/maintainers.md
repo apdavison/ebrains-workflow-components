@@ -203,8 +203,9 @@ Flags:
 the release will link to: each parent `WorkflowRecipe`, each recipe's previous version, the
 pre-existing component versions a workflow lists in `has_parts`, and the host organization
 (`defaults.host_org_id`). If any is missing, the release stops before writing anything and lists
-them. The check also notes any author for whom no KG `Person` is found (one will be created). Then,
-per changed recipe:
+them. It also refuses to run if any tool CWL doesn't reference its image as exactly
+`<image>:latest`, the string it pins (the dry run reports this as an error). The check also notes
+any author for whom no KG `Person` is found (one will be created). Then, per changed recipe:
 
 1. **Re-tag the image** — tag the digest of its `:src-<tree>` image with the new version (skipped
    under `--skip-image-tag`).
