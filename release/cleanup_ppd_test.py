@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Delete the KG nodes created by a release run, using its release-record.json.
 
-`release.py --release` writes <bundle>/release-record.json listing every node it created (each
+`release.py --release` writes released/releases/<tag>/release-record.json listing every node it created (each
 WorkflowRecipeVersion plus its WebResource and FileRepository, and any Person/ORCID nodes newly
 created for developer attribution). This script deletes exactly those, unlinking each version from
 its parent recipe's has_versions first, and removing the run-created Person/ORCID nodes after the
@@ -86,8 +86,9 @@ def unlink_from_recipe(client, recipe_id, version_id):
 
 def main():
     ap = argparse.ArgumentParser(description="Delete the KG nodes created by a release run")
-    ap.add_argument("--record", default="released/release-record.json",
-                    help="release-record.json to consume (default: released/release-record.json)")
+    ap.add_argument("--record", default=None,
+                    help="release-record.json to consume (default: the one under released/releases/<tag>/, "
+                         "if there is exactly one)")
     ap.add_argument("--version-id", action="append", default=[], metavar="ID",
                     help="clean these version @ids instead of a record (repeatable)")
     ap.add_argument("--host", default=None, help="KG host (default: record's host, else PPD)")
@@ -99,7 +100,14 @@ def main():
     if args.version_id:
         entries = [{"version_id": v} for v in args.version_id]
     else:
-        rec = json.loads(Path(args.record).read_text())
+        record = args.record
+        if record is None:
+            found = sorted(Path("released/releases").glob("*/release-record.json"))
+            if len(found) != 1:
+                ap.error("pass --record: expected exactly one released/releases/<tag>/release-record.json, "
+                         f"found {len(found)}")
+            record = found[0]
+        rec = json.loads(Path(record).read_text())
         entries = rec.get("created", [])
         persons = rec.get("created_persons", [])
         host = host or rec.get("host")

@@ -55,6 +55,12 @@ def git_tree(path):
         return None
 
 
+def git_blob(path):
+    """Git blob id of the file `path` (relative to the repo root) at HEAD, or None if it isn't
+    tracked. Used to notice a changed CWL even when its image source is unchanged."""
+    return git_tree(path)  # `git rev-parse HEAD:<path>` names blobs and trees alike
+
+
 def has_local_changes(path):
     """True if `path` has uncommitted changes (which a release, resolving HEAD, would ignore)."""
     out = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", path],
@@ -108,9 +114,10 @@ def group_by_image(components):
             repo,
             {"repo": repo, "members": [], "current_version": c["current_version"],
              "next_version": None, "last_digest": lr.get("image_digest"),
-             "last_tree": lr.get("source_tree"), "image_dir": image_dir(c)},
+             "last_tree": lr.get("source_tree"), "image_dir": image_dir(c), "last_cwl_blobs": {}},
         )
         g["members"].append(key)
+        g["last_cwl_blobs"][key] = lr.get("cwl_blob")
         if image_dir(c) != g["image_dir"]:
             sys.exit(f"ERROR: {key} builds from {image_dir(c)}, but image {repo} is built from "
                      f"{g['image_dir']} — components sharing an image must share its image/ directory")
@@ -152,19 +159,31 @@ def compute_plan(manifest):
         tree = git_tree(g["image_dir"])
         digest = crane_digest(f"{repo}:src-{tree}") if tree else None
         override = g["next_version"] or default_next
+        cwl_blobs = {k: git_blob(components[k]["cwl"]) for k in g["members"]}
+        reasons = []
         if g["last_digest"] is None:
             status = "new"                                        # first release ships current
-        elif g["last_tree"]:
-            status = "changed" if tree != g["last_tree"] else "unchanged"
-        else:  # released before source trees were recorded: fall back to the image digest
-            status = "changed" if digest != g["last_digest"] else "unchanged"
+        else:
+            if g["last_tree"]:
+                if tree != g["last_tree"]:
+                    reasons.append("image source changed")
+            elif digest != g["last_digest"]:  # released before source trees were recorded
+                reasons.append("image changed")
+            # A published version is immutable, so a changed CWL needs a new version too. The image
+            # is the versioning unit, so any member's CWL change bumps the whole group. (Recipes
+            # released before CWL blobs were recorded can't be compared, and don't bump.)
+            changed_cwls = [k for k in g["members"]
+                            if g["last_cwl_blobs"].get(k) and g["last_cwl_blobs"][k] != cwl_blobs[k]]
+            if changed_cwls:
+                reasons.append("CWL changed: " + ", ".join(changed_cwls))
+            status = "changed" if reasons else "unchanged"
         if status in ("new", "changed") and digest is None:
             status = "not built"   # no :src-<tree> image: the commit's main pipeline hasn't built it
         version = (g["current_version"] if status == "new"
                    else next_release_version(g["current_version"], override) if status == "changed"
                    else None)
         image_plan[repo] = {**g, "tree": tree, "digest": digest, "status": status,
-                            "release_version": version,
+                            "release_version": version, "cwl_blobs": cwl_blobs, "reasons": reasons,
                             "local_changes": has_local_changes(g["image_dir"])}
 
     changed_components = {m for p in image_plan.values() if p["status"] in ("new", "changed")
@@ -174,15 +193,19 @@ def compute_plan(manifest):
     for key, e in manifest.get("examples", {}).items():
         triggers = sorted(workflow_component_refs(ROOT / e["cwl"], components) & changed_components)
         override = e.get("next_version") or default_next
+        cwl_blob = git_blob(e["cwl"])
+        last_blob = (e.get("last_released") or {}).get("cwl_blob")
+        cwl_changed = bool(last_blob) and last_blob != cwl_blob
         if e.get("last_released") is None:
             status, version = "new", e["current_version"]
-        elif triggers:
+        elif triggers or cwl_changed:
             status, version = "changed", next_release_version(e["current_version"], override)
         else:
             status, version = "unchanged", None
         workflow_plan[key] = {"recipe_id": e["recipe_id"], "status": status, "cwl": e["cwl"],
                               "current_version": e["current_version"], "release_version": version,
-                              "triggered_by": triggers}
+                              "triggered_by": triggers, "cwl_changed": cwl_changed,
+                              "cwl_blob": cwl_blob}
     return image_plan, workflow_plan, components
 
 
@@ -213,7 +236,8 @@ def print_plan(image_plan, workflow_plan, components):
                   f"been built (has the main pipeline for this commit finished?)")
         else:
             verb = "first release" if p["status"] == "new" else "changed"
-            print(f"  {name}: {verb} — v{p['current_version']} -> v{p['release_version']}")
+            why = f" ({'; '.join(p['reasons'])})" if p["reasons"] else ""
+            print(f"  {name}: {verb} — v{p['current_version']} -> v{p['release_version']}{why}")
             print(f"      source tree {short(p['last_tree']) if p['last_tree'] else '(none)'} -> "
                   f"{short(p['tree'])}  ({p['image_dir']})")
             old = short(p["last_digest"]) if p["status"] == "changed" else "(none)"
@@ -231,7 +255,9 @@ def print_plan(image_plan, workflow_plan, components):
             print(f"  {key}: unchanged at v{p['current_version']} — no release")
         else:
             verb = "first release" if p["status"] == "new" else "changed"
-            why = f" (triggered by {', '.join(p['triggered_by'])})" if p["triggered_by"] else ""
+            whys = ([f"triggered by {', '.join(p['triggered_by'])}"] if p["triggered_by"] else []) \
+                + (["CWL changed"] if p["cwl_changed"] else [])
+            why = f" ({'; '.join(whys)})" if whys else ""
             print(f"  {key}: {verb} — v{p['current_version']} -> v{p['release_version']}{why}")
             print(f"      + WorkflowRecipeVersion v{p['release_version']} under {p['recipe_id']}")
             devs = authors_line(p["cwl"])
@@ -393,24 +419,65 @@ def resolve_developers(ctx, cwl_rel):
     return devs or None
 
 
+class PublishURLs:
+    """Where a release publishes, under `<bucket>/<prefix>/` (prefix `ewl` for real releases; a
+    rehearsal uses its own throwaway prefix, so it never touches the permanent paths):
+
+        <prefix>/components/<recipe-key>/<version>/<file>.cwl   one permanent path per component
+                                                                 version, never overwritten
+        <prefix>/releases/<tag>/                                 the release's index: its examples
+                                                                 (run: targets rewritten to the
+                                                                 component URLs), README.md and
+                                                                 release-record.json
+    """
+
+    def __init__(self, bucket, prefix, tag):
+        self.bucket = bucket
+        self.prefix = prefix.strip("/")
+        self.tag = tag
+        base = f"{DATA_PROXY}/{bucket}/{self.prefix}" if bucket else None
+        self.base = base
+        self.components_base = f"{base}/components" if base else None
+        self.release_base = f"{base}/releases/{tag}" if base else None
+
+    def listing(self, rel_dir):
+        """API listing of a folder (a folder path itself is not an object, so it 404s): used as a
+        FileRepository IRI."""
+        return f"{DATA_PROXY}/{self.bucket}?prefix={self.prefix}/{rel_dir}" if self.bucket else None
+
+    def browse(self, rel_dir):
+        """The Data Proxy web page for a folder (for people)."""
+        return f"{DATA_PROXY_UI}/{self.bucket}?prefix={self.prefix}/{rel_dir}" if self.bucket else None
+
+
+def component_path(key, version, cwl_rel):
+    """A component version's path under the publish prefix."""
+    return f"components/{key}/{version}/{Path(cwl_rel).name}"
+
+
+def example_path(tag, cwl_rel):
+    """An example's path under the publish prefix (in the release's tag folder)."""
+    return f"releases/{tag}/{cwl_rel}"
+
+
 class ReleaseContext:
     """Shared state for a release run: client, target space, repo URL + tag, date, resolved terms,
     and the Data Proxy bucket the pinned bundle is uploaded to."""
 
-    def __init__(self, client, space, repo_url, tag, rel_date, bucket, host_org_id=None):
+    def __init__(self, client, space, repo_url, tag, rel_date, bucket, host_org_id=None,
+                 publish_prefix="ewl"):
         self.client = client
         self.space = space
         self.repo_url = repo_url.rstrip("/")
         self.tag = tag
         self.rel_date = rel_date
         self.bucket = bucket
-        # where the pinned bundle for this release lives in the bucket: the API base that individual
-        # files hang off, the API listing of the folder (the recipe's FileRepository iri; the bare
-        # folder path is not an object, so it 404s), and the web page browsing it (GitLab Release link)
-        prefix = f"ewl/releases/{tag}/"
-        self.release_base = f"{DATA_PROXY}/{bucket}/ewl/releases/{tag}" if bucket else None
-        self.release_listing = f"{DATA_PROXY}/{bucket}?prefix={prefix}" if bucket else None
-        self.release_browse = f"{DATA_PROXY_UI}/{bucket}?prefix={prefix}" if bucket else None
+        urls = PublishURLs(bucket, publish_prefix, tag)
+        self.urls = urls
+        # the release's tag folder: the API base its files hang off (and the release record's
+        # bucket_url) and the web page browsing it (the GitLab Release link)
+        self.release_base = urls.release_base
+        self.release_browse = urls.browse(f"releases/{tag}/")
         self.host_org = resolve_host_org(client, host_org_id)
         self.person_cache = {}      # identifier -> resolved/created Person (deduped across recipes)
         self.created_persons = {}   # identifier -> {person_id, orcid_id} for nodes created this run
@@ -445,14 +512,15 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
     prev = WorkflowRecipeVersion.from_id(prev_id, client, release_status="any") if prev_id else None
 
     # full_documentation/homepage point at the GitLab source at the tag; the repository points at the
-    # durable, digest-pinned bundle uploaded to the Data Proxy bucket (falling back to the repo tree).
+    # version's own published folder in the Data Proxy bucket (falling back to the repo tree): a
+    # component version's permanent folder, or an example's folder in the release's tag folder.
     blob_url = f"{ctx.repo_url}/-/blob/{ctx.tag}/{cwl_rel}"
-    repo_iri = ctx.release_listing or f"{ctx.repo_url}/-/tree/{ctx.tag}"
+    published = (example_path(ctx.tag, cwl_rel) if kind == "workflow"
+                 else component_path(key, version, cwl_rel))
+    repo_iri = ctx.urls.listing(Path(published).parent.as_posix() + "/") \
+        or f"{ctx.repo_url}/-/tree/{ctx.tag}"
     docs = WebResource(iri=IRI(blob_url), content_description=f"CWL recipe source for {key}")
-    # one bundle per release, so every version in the run shares this node (same iri): name it after
-    # the release, not the recipe
-    repository = FileRepository(iri=IRI(repo_iri), name=f"EWL release bundle {ctx.tag}",
-                                hosted_by=ctx.host_org)
+    repository = FileRepository(iri=IRI(repo_iri), name=f"{key} {version}", hosted_by=ctx.host_org)
     docs.save(client, space=ctx.space, recursive=False)
     repository.save(client, space=ctx.space, recursive=False)
 
@@ -512,9 +580,38 @@ def pin_cwl_text(text, image_repo, digest, version_id, version, rel_date):
     return text
 
 
-def _write_pinned(src, dest, image_repo, digest, version_id, version, rel_date):
+def _write_pinned(src, dest, image_repo, digest, version_id, version, rel_date, transform=None):
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(pin_cwl_text(src.read_text(), image_repo, digest, version_id, version, rel_date))
+    text = pin_cwl_text(src.read_text(), image_repo, digest, version_id, version, rel_date)
+    dest.write_text(transform(text) if transform else text)
+
+
+RUN_LINE = re.compile(r"^([ \t]*run:[ \t]*)(\S+)[ \t]*$", re.M)
+
+
+def rewrite_run_targets(text, cwl_rel, components, versions, components_base):
+    """Rewrite a workflow's relative `run:` targets to the URLs of the component versions they
+    reference: <components_base>/<key>/<version>/<file>.cwl. Resolution is the same as in
+    workflow_component_refs(). A `run:` that is already a URL, or an inline process definition, is
+    left alone; any other target must be a released component (examples only call published
+    components)."""
+    cwl_to_key = {c["cwl"]: k for k, c in components.items()}
+    base_dir = (ROOT / cwl_rel).parent
+
+    def to_url(m):
+        target = m.group(2).strip("'\"")
+        if "://" in target or target.startswith("{"):
+            return m.group(0)
+        try:
+            rel = (base_dir / target).resolve().relative_to(ROOT).as_posix()
+        except ValueError:
+            rel = None
+        key = cwl_to_key.get(rel)
+        if key is None or key not in versions:
+            raise ValueError(f"{cwl_rel}: run: {target} is not a released component")
+        return m.group(1) + f"{components_base}/{component_path(key, versions[key], rel)[len('components/'):]}"
+
+    return RUN_LINE.sub(to_url, text)
 
 
 def _tracked_files(rel_dir):
@@ -525,7 +622,7 @@ def _tracked_files(rel_dir):
     return [f for f in out.split("\0") if f]
 
 
-def _copy_example_files(cwl_rel, out_dir):
+def _copy_example_files(cwl_rel, dest_root):
     """Copy the files that accompany an example workflow (e.g. inputs.yaml, a README, sample data)
     into the bundle, unchanged, next to its pinned CWL. Each example lives in its own directory,
     examples/<example>/; CWL files are skipped, as only pinned copies may be published."""
@@ -534,19 +631,31 @@ def _copy_example_files(cwl_rel, out_dir):
         return  # not in its own directory: there is nothing that belongs only to this example
     for rel in _tracked_files(example_dir.as_posix()):
         if not rel.endswith(".cwl"):
-            dest = out_dir / rel
+            dest = dest_root / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, dest)
 
 
-def write_bundle(components, manifest, released_components, released_workflows, out_dir, rel_date):
-    """Emit a complete digest-pinned snapshot: every released component + every released workflow.
-    Recipes released this run use their freshly-minted identity; the rest use their last_released.
-    Each example workflow is accompanied by the other files in its directory (e.g. inputs.yaml),
-    and the bundle includes the examples' index, examples/readme.md."""
+def write_bundle(components, manifest, released_components, released_workflows, out_dir, rel_date,
+                 urls):
+    """Write everything the release publishes into out_dir, mirroring the bucket under the publish
+    prefix (see PublishURLs):
+
+        components/<key>/<version>/<file>.cwl   every component version in the release, pinned:
+                                                those released this run with their new identity, the
+                                                others with their last_released one (so their bytes
+                                                are identical to what was published before)
+        releases/<tag>/examples/...             every released example, pinned, with its run: targets
+                                                rewritten to the component URLs, plus the other files
+                                                in its directory (e.g. inputs.yaml) and the examples'
+                                                index, examples/readme.md
+
+    Returns {"components": {key: {version, path}}, "examples": {key: {version, path}}}, paths
+    relative to the publish prefix; README.md and release-record.json are written later."""
     if out_dir.exists():
         shutil.rmtree(out_dir)
-    pinned = set()
+    published = {"components": {}, "examples": {}}
+    versions = {}
     for key, c in components.items():
         if key in released_components:
             r = released_components[key]
@@ -557,9 +666,12 @@ def write_bundle(components, manifest, released_components, released_workflows, 
             when = lr.get("release_date") or rel_date
             if not (digest and version_id):
                 continue  # never released — can't pin
-        _write_pinned(ROOT / c["cwl"], out_dir / c["cwl"], c["image"], digest, version_id, version, when)
-        pinned.add(key)
+        rel = component_path(key, version, c["cwl"])
+        _write_pinned(ROOT / c["cwl"], out_dir / rel, c["image"], digest, version_id, version, when)
+        versions[key] = version
+        published["components"][key] = {"version": version, "path": rel}
 
+    tag_dir = out_dir / "releases" / urls.tag
     for key, e in manifest.get("examples", {}).items():
         if key in released_workflows:
             r = released_workflows[key]
@@ -569,13 +681,35 @@ def write_bundle(components, manifest, released_components, released_workflows, 
             if not lr:
                 continue  # never released
             version_id, version, when = lr["version_id"], e["current_version"], lr.get("release_date") or rel_date
-        missing = sorted(workflow_component_refs(ROOT / e["cwl"], components) - pinned)
+        missing = sorted(workflow_component_refs(ROOT / e["cwl"], components) - set(versions))
         if missing:
             sys.exit(f"ERROR: workflow {key} references component(s) with no released pin: {missing}")
-        _write_pinned(ROOT / e["cwl"], out_dir / e["cwl"], None, None, version_id, version, when)
-        _copy_example_files(e["cwl"], out_dir)
+        rel = example_path(urls.tag, e["cwl"])
+        _write_pinned(ROOT / e["cwl"], out_dir / rel, None, None, version_id, version, when,
+                      transform=lambda text, cwl=e["cwl"]: rewrite_run_targets(
+                          text, cwl, components, versions, urls.components_base))
+        _copy_example_files(e["cwl"], tag_dir)
         if (ROOT / "examples/readme.md").exists():
-            shutil.copy2(ROOT / "examples/readme.md", out_dir / "examples/readme.md")
+            shutil.copy2(ROOT / "examples/readme.md", tag_dir / "examples/readme.md")
+        published["examples"][key] = {"version": version, "path": rel}
+    return published
+
+
+def write_release_index(out_dir, urls, published, rel_date):
+    """README.md in the tag folder: the URL of every component and example version in the release."""
+    lines = [f"# EWL release {urls.tag}", "",
+             f"Released {rel_date.isoformat()}. Reference a component from your own workflow by its "
+             "URL, e.g. `run: <URL>`; the examples show the pattern.", "",
+             "## Components", "", "| Component | Version | URL |", "|---|---|---|"]
+    lines += [f"| {k} | {v['version']} | {urls.base}/{v['path']} |"
+              for k, v in sorted(published["components"].items())]
+    lines += ["", "## Examples", "", "| Example | Version | URL |", "|---|---|---|"]
+    lines += [f"| {k} | {v['version']} | {urls.base}/{v['path']} |"
+              for k, v in sorted(published["examples"].items())]
+    path = out_dir / "releases" / urls.tag / "README.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n")
+    return path
 
 
 def write_back_manifest(released_components, released_workflows, rel_date):
@@ -597,45 +731,94 @@ def write_back_manifest(released_components, released_workflows, rel_date):
         c = data["components"][key]
         c["current_version"] = DQ(info["version"])
         c["last_released"] = {"version_id": info["version_id"], "release_date": when,
-                              "image_digest": info["digest"], "source_tree": info["tree"]}
+                              "image_digest": info["digest"], "source_tree": info["tree"],
+                              "cwl_blob": info["cwl_blob"]}
         c.pop("next_version", None)
     for key, info in released_workflows.items():
         e = data["examples"][key]
         e["current_version"] = DQ(info["version"])
-        e["last_released"] = {"version_id": info["version_id"], "release_date": when}
+        e["last_released"] = {"version_id": info["version_id"], "release_date": when,
+                              "cwl_blob": info["cwl_blob"]}
         e.pop("next_version", None)
     with MANIFEST.open("w") as fp:
         yaml_rt.dump(data, fp)
 
 
-def upload_bundle_to_bucket(out_dir, bucket, tag, token):
-    """Upload every file in the bundle to the Data Proxy under ewl/releases/<tag>/<relpath>, reusing
-    the two-step PUT (ask the proxy for a signed URL, then PUT the bytes). Returns the folder URL."""
+def fetch_public(url):
+    """Anonymously GET a published file: its bytes, or None if it doesn't exist."""
     import requests
-    base = f"{DATA_PROXY}/{bucket}/ewl/releases/{tag}"
+    r = requests.get(url, timeout=60)
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    return r.content
+
+
+def upload_bundle_to_bucket(out_dir, urls, token):
+    """Upload the bundle, mirroring out_dir under the publish prefix, with the Data Proxy's two-step
+    PUT (ask for a signed URL, then PUT the bytes). Components go first, so that example URLs resolve
+    as soon as the examples appear. Component versions are immutable: a file that already exists with
+    identical bytes is skipped, and one with different bytes stops the upload (never overwritten)."""
+    import requests
     headers = {"Authorization": f"Bearer {token}"}
-    for path in sorted(p for p in out_dir.rglob("*") if p.is_file()):
-        rel = path.relative_to(out_dir).as_posix()
-        remote = f"{base}/{rel}"
-        r = requests.put(remote, headers=headers)
+
+    def put(rel, data):
+        r = requests.put(f"{urls.base}/{rel}", headers=headers)
         r.raise_for_status()
-        upload_url = r.json()["url"]
-        resp = requests.put(upload_url, data=path.read_bytes())
+        resp = requests.put(r.json()["url"], data=data)
         resp.raise_for_status()
+
+    # check every component before uploading any, so a conflict leaves nothing half-published
+    to_upload, conflicts = [], []
+    for path in sorted(p for p in (out_dir / "components").rglob("*") if p.is_file()):
+        rel = path.relative_to(out_dir).as_posix()
+        data = path.read_bytes()
+        existing = fetch_public(f"{urls.base}/{rel}")
+        if existing == data:
+            print(f"  already published {rel}")
+        elif existing is not None:
+            conflicts.append(f"{urls.base}/{rel}")
+        else:
+            to_upload.append((rel, data))
+    if conflicts:
+        sys.exit("ERROR: already published with different content (a component version is never "
+                 "overwritten; does this recipe need a new version?); nothing has been uploaded:\n  "
+                 + "\n  ".join(conflicts))
+    for rel, data in to_upload:
+        put(rel, data)
         print(f"  uploaded {rel}")
-    return base
+    for path in sorted(p for p in (out_dir / "releases").rglob("*") if p.is_file()):
+        rel = path.relative_to(out_dir).as_posix()
+        put(rel, path.read_bytes())
+        print(f"  uploaded {rel}")
+
+
+def check_published_examples(urls, published):
+    """Validate each published example from its URL, anonymously, as a user's runner would: this
+    fetches the example and every component URL it references."""
+    for key, info in sorted(published["examples"].items()):
+        url = f"{urls.base}/{info['path']}"
+        try:
+            out = subprocess.run(["cwltool", "--validate", url], capture_output=True, text=True)
+        except FileNotFoundError:
+            sys.exit("ERROR: cwltool is needed to check the published examples (pip install cwltool)")
+        if out.returncode != 0:
+            sys.exit(f"ERROR: published example {key} does not validate from {url}:\n"
+                     + (out.stderr or out.stdout)[-2000:])
+        print(f"  validated {key} from {url}")
 
 
 def write_release_record(out_dir, tag, host, space, rel_date, created, bucket_url=None,
-                         created_persons=None, browse_url=None):
+                         created_persons=None, browse_url=None, published=None, components_browse_url=None):
     """Write a machine-readable record of every KG node created this run, into the bundle. Cleanup
     consumes this for exact, run-scoped deletion (never rediscovering from has_versions, which also
     holds pre-existing versions). `created_persons` are Person/ORCID nodes newly created for
     developer attribution (resolved, pre-existing Persons are not recorded). Returns the record path."""
     out_dir.mkdir(parents=True, exist_ok=True)
     record = {"tag": tag, "host": host, "space": space,
-              "release_date": rel_date.isoformat(), "bucket_url": bucket_url, "browse_url": browse_url, "created": created,
-              "created_persons": created_persons or []}
+              "release_date": rel_date.isoformat(), "bucket_url": bucket_url, "browse_url": browse_url,
+              "components_browse_url": components_browse_url, "published": published or {},
+              "created": created, "created_persons": created_persons or []}
     path = out_dir / "release-record.json"
     path.write_text(json.dumps(record, indent=2) + "\n")
     return path
@@ -653,7 +836,7 @@ def workflow_part_ids(e, components, released_components):
     return part_ids
 
 
-def preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id):
+def preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id, check_paths=True):
     """Check, read-only, everything the release will link to before anything is written: each parent
     WorkflowRecipe, each previous version (is_new_version_of), each pre-existing has_parts version, and
     the host organization. Exits with the full list of problems if any is missing, so a release never
@@ -699,6 +882,15 @@ def preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id)
                           f"will create one in '{ctx.space}'")
                 else:
                     ctx.person_cache[ident] = person
+    # a new component version's permanent path must still be free: published versions are never
+    # overwritten, so a taken path means something already published this version
+    if check_paths and ctx.urls.base:
+        for p in image_plan.values():
+            if p["status"] in ("new", "changed"):
+                for key in p["members"]:
+                    rel = component_path(key, p["release_version"], components[key]["cwl"])
+                    if fetch_public(f"{ctx.urls.base}/{rel}") is not None:
+                        problems.append(f"{key}: {ctx.urls.base}/{rel} is already published")
     if problems:
         sys.exit("ERROR: pre-flight check failed; nothing has been written:\n  "
                  + "\n  ".join(problems))
@@ -706,9 +898,11 @@ def preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id)
 
 
 def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, out_dir, client, space,
-               repo_url, host, bucket, host_org_id=None, tag_images=True, upload_bundle=True):
-    ctx = ReleaseContext(client, space, repo_url, tag, rel_date, bucket, host_org_id)
-    preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id)
+               repo_url, host, bucket, host_org_id=None, tag_images=True, upload_bundle=True,
+               publish_prefix="ewl"):
+    ctx = ReleaseContext(client, space, repo_url, tag, rel_date, bucket, host_org_id, publish_prefix)
+    do_upload = upload_bundle and bool(ctx.bucket)
+    preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id, check_paths=do_upload)
     run_record = []  # every KG node created this run, for exact cleanup/rollback
     released_components = {}
     for repo, p in image_plan.items():
@@ -728,7 +922,7 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
             run_record.append(rec)
             vid = rec["version_id"]
             released_components[key] = {"version": version, "version_id": vid, "digest": digest,
-                                        "tree": p["tree"]}
+                                        "tree": p["tree"], "cwl_blob": p["cwl_blobs"][key]}
             print(f"  recipe {key}: WorkflowRecipeVersion {version} -> {vid}")
 
     released_workflows = {}
@@ -743,21 +937,25 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
                                e.get("type", "workflow"), has_part_ids=part_ids or None)
         run_record.append(rec)
         vid = rec["version_id"]
-        released_workflows[key] = {"version": version, "version_id": vid}
+        released_workflows[key] = {"version": version, "version_id": vid, "cwl_blob": p["cwl_blob"]}
         print(f"workflow {key}: WorkflowRecipeVersion {version} -> {vid}")
 
-    write_bundle(components, manifest, released_components, released_workflows, out_dir, rel_date)
-    do_upload = upload_bundle and bool(ctx.bucket)
-    bucket_url = ctx.release_base if do_upload else None
-    record_path = write_release_record(out_dir, tag, host, space, rel_date, run_record, bucket_url,
-                                       created_persons=list(ctx.created_persons.values()),
-                                       browse_url=ctx.release_browse if do_upload else None)
+    published = write_bundle(components, manifest, released_components, released_workflows, out_dir,
+                             rel_date, ctx.urls)
+    write_release_index(out_dir, ctx.urls, published, rel_date)
+    record_path = write_release_record(
+        out_dir / "releases" / tag, tag, host, space, rel_date, run_record,
+        ctx.release_base if do_upload else None, created_persons=list(ctx.created_persons.values()),
+        browse_url=ctx.release_browse if do_upload else None, published=published,
+        components_browse_url=ctx.urls.browse("components/") if do_upload else None)
     if do_upload:
-        print(f"\nUploading bundle to bucket '{ctx.bucket}' at ewl/releases/{tag}/ ...")
-        upload_bundle_to_bucket(out_dir, ctx.bucket, tag, client.token)
-        print(f"Bundle: {ctx.release_browse}")
+        print(f"\nPublishing to bucket '{ctx.bucket}' under {ctx.urls.prefix}/ ...")
+        upload_bundle_to_bucket(out_dir, ctx.urls, client.token)
+        print(f"Release index: {ctx.release_browse}")
+        print("\nChecking the published examples resolve ...")
+        check_published_examples(ctx.urls, published)
     elif ctx.bucket:
-        print(f"\n(skipping bucket upload; FileRepository still points at {ctx.release_listing})")
+        print(f"\n(skipping bucket upload; the bundle is in {out_dir})")
     write_back_manifest(released_components, released_workflows, rel_date)
     n = len(released_components) + len(released_workflows)
     print(f"\nReleased {n} recipe version(s). Pinned bundle: {out_dir}. Manifest updated.")
@@ -781,6 +979,9 @@ def main():
     ap.add_argument("--skip-image-tag", action="store_true",
                     help="don't tag images in the registry (registry writes are production even when "
                          "--host is PPD); use for KG/bundle/manifest validation against PPD")
+    ap.add_argument("--publish-prefix", default="ewl",
+                    help="folder in the bucket to publish under (default: ewl). A dress rehearsal uses "
+                         "its own throwaway prefix, so it never touches the permanent component paths")
     ap.add_argument("--skip-bucket-upload", action="store_true",
                     help="don't upload the bundle to the Data Proxy bucket (the bucket is production); "
                          "use for KG/bundle/manifest validation against PPD")
@@ -820,7 +1021,8 @@ def main():
     client = make_client(host)
     do_release(image_plan, workflow_plan, components, manifest, args.tag, date.today(), out_dir, client,
                space, repo_url, host, bucket, host_org_id=host_org_id,
-               tag_images=not args.skip_image_tag, upload_bundle=not args.skip_bucket_upload)
+               tag_images=not args.skip_image_tag, upload_bundle=not args.skip_bucket_upload,
+               publish_prefix=args.publish_prefix)
 
 
 if __name__ == "__main__":
