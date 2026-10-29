@@ -226,7 +226,9 @@ any author for whom no KG `Person` is found (one will be created). Then, per cha
 3. **Link the version into the parent recipe's `has_versions`.**
 4. **Write the digest-pinned bundle** to `released/` — every released CWL with its image pinned by
    digest and top-level `s:identifier`/`s:version`/`s:dateCreated` injected. Workflow `run:` targets
-   resolve to the pinned copies within the bundle.
+   resolve to the pinned copies within the bundle. Each example also brings the other files git
+   tracks in its directory (e.g. `inputs.yaml`), unchanged, and the bundle includes the examples'
+   index, `examples/readme.md`.
 5. **Upload the bundle** to the Data Proxy at `ewl/releases/<tag>/` (skipped under
    `--skip-bucket-upload`).
 6. **Write back** the new `current_version` and `last_released` into `components.yaml`.
@@ -352,9 +354,9 @@ After a release (or dress rehearsal):
 - **Dry run matched reality** — the recipes and versions the dry run predicted are what got created.
 - **KG** — each expected `WorkflowRecipeVersion` exists, is linked from its parent recipe's
   `has_versions`, and has `full_documentation`/`repository` pointing at the tag and bucket.
-- **Bundle** — `released/` contains a digest-pinned copy of every recipe's CWL; workflow `run:`
-  targets resolve within the bundle; the same files are present under `ewl/releases/<tag>/` in the
-  bucket.
+- **Bundle** — `released/` contains a digest-pinned copy of every recipe's CWL, and each example's
+  `inputs.yaml`; workflow `run:` targets resolve within the bundle; the same files are present under
+  `ewl/releases/<tag>/` in the bucket.
 - **Manifest** — `components.yaml` write-back shows the bumped `current_version` and updated
   `last_released` for the changed recipes only.
 - **GitLab Release** — the tag, notes, and asset links exist, and the bucket links download

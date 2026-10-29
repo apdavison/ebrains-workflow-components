@@ -517,9 +517,33 @@ def _write_pinned(src, dest, image_repo, digest, version_id, version, rel_date):
     dest.write_text(pin_cwl_text(src.read_text(), image_repo, digest, version_id, version, rel_date))
 
 
+def _tracked_files(rel_dir):
+    """Files git tracks under rel_dir (relative to the repo root), so that local, untracked files
+    (e.g. results from a test run) never reach the bundle."""
+    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "--", rel_dir],
+                         capture_output=True, text=True, check=True).stdout
+    return [f for f in out.split("\0") if f]
+
+
+def _copy_example_files(cwl_rel, out_dir):
+    """Copy the files that accompany an example workflow (e.g. inputs.yaml, a README, sample data)
+    into the bundle, unchanged, next to its pinned CWL. Each example lives in its own directory,
+    examples/<example>/; CWL files are skipped, as only pinned copies may be published."""
+    example_dir = Path(cwl_rel).parent
+    if example_dir.parent != Path("examples"):
+        return  # not in its own directory: there is nothing that belongs only to this example
+    for rel in _tracked_files(example_dir.as_posix()):
+        if not rel.endswith(".cwl"):
+            dest = out_dir / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, dest)
+
+
 def write_bundle(components, manifest, released_components, released_workflows, out_dir, rel_date):
     """Emit a complete digest-pinned snapshot: every released component + every released workflow.
-    Recipes released this run use their freshly-minted identity; the rest use their last_released."""
+    Recipes released this run use their freshly-minted identity; the rest use their last_released.
+    Each example workflow is accompanied by the other files in its directory (e.g. inputs.yaml),
+    and the bundle includes the examples' index, examples/readme.md."""
     if out_dir.exists():
         shutil.rmtree(out_dir)
     pinned = set()
@@ -549,6 +573,9 @@ def write_bundle(components, manifest, released_components, released_workflows, 
         if missing:
             sys.exit(f"ERROR: workflow {key} references component(s) with no released pin: {missing}")
         _write_pinned(ROOT / e["cwl"], out_dir / e["cwl"], None, None, version_id, version, when)
+        _copy_example_files(e["cwl"], out_dir)
+        if (ROOT / "examples/readme.md").exists():
+            shutil.copy2(ROOT / "examples/readme.md", out_dir / "examples/readme.md")
 
 
 def write_back_manifest(released_components, released_workflows, rel_date):
