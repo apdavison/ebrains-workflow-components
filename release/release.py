@@ -35,8 +35,9 @@ MANIFEST = ROOT / "components.yaml"
 DATA_PROXY = "https://data-proxy.ebrains.eu/api/v1/buckets"  # EBRAINS Data Proxy endpoint
 DATA_PROXY_UI = "https://data-proxy.ebrains.eu"                # Data Proxy web page (bucket browser)
 # The object store behind the Data Proxy. Published files are referenced here, not via the Data
-# Proxy: its file URLs answer with a redirect to this store, and cwltool indexes a fetched document
-# under the redirected URL, so a `run:` pointing at the Data Proxy fails as an undefined reference.
+# Proxy: its file URLs reject HEAD requests (405), which cwltool (schema-salad's check_exists) uses
+# to check that a `run:` target exists, so a `run:` pointing at the Data Proxy fails as an
+# undefined reference.
 OBJECT_STORE = "https://rgw.cscs.ch/ebrains:"
 
 

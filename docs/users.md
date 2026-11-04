@@ -140,8 +140,9 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
    The URL has the form
    `https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/<component>/<version>/<file>.cwl`,
    on the object store behind the Data Proxy. Don't use the Data Proxy's own file URL
-   (`https://data-proxy.ebrains.eu/api/v1/buckets/...`) in `run:`: it redirects to the object store,
-   and cwltool then fails to find the step's tool ("undefined reference"). No download or EBRAINS token is needed: cwltool, and the EBRAINS workflow runners, fetch the file
+   (`https://data-proxy.ebrains.eu/api/v1/buckets/...`) in `run:`: it rejects the `HEAD` request
+   cwltool uses to check that the file exists, so validation fails with "undefined reference". No
+   download or EBRAINS token is needed: cwltool, and the EBRAINS workflow runners, fetch the file
    themselves. To find a component's URL:
    - each release's tag folder, `ewl/releases/<tag>/`, has a `README.md` listing the URL of every
      component and example version in that release (it's linked from the corresponding
