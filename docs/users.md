@@ -122,7 +122,7 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
    example (download → Butterworth filter → wavelet transform → push to Bucket).
 
 3. **Choose source vs released CWLs.**
-   - **Released CWLs** are published at permanent URLs on the EBRAINS Data Proxy, one per component
+   - **Released CWLs** are published at permanent URLs in the EBRAINS Data Proxy bucket, one per component
      version. They pin their image by `@sha256:` digest and carry a version identity registered in
      the Knowledge Graph, and a published version never changes. Use these for your own workflows:
      they give a **reproducible, citable** record of what ran, and the same file runs anywhere.
@@ -134,12 +134,14 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
 
    ```yaml
        download:
-         run: https://data-proxy.ebrains.eu/api/v1/buckets/ebrains-workflows/ewl/components/kg-download-datafile/0.3/download_KG_datafile.cwl
+         run: https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/kg-download-datafile/0.3/download_KG_datafile.cwl
    ```
 
    The URL has the form
-   `https://data-proxy.ebrains.eu/api/v1/buckets/ebrains-workflows/ewl/components/<component>/<version>/<file>.cwl`.
-   No download or EBRAINS token is needed: cwltool, and the EBRAINS workflow runners, fetch the file
+   `https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/<component>/<version>/<file>.cwl`,
+   on the object store behind the Data Proxy. Don't use the Data Proxy's own file URL
+   (`https://data-proxy.ebrains.eu/api/v1/buckets/...`) in `run:`: it redirects to the object store,
+   and cwltool then fails to find the step's tool ("undefined reference"). No download or EBRAINS token is needed: cwltool, and the EBRAINS workflow runners, fetch the file
    themselves. To find a component's URL:
    - each release's tag folder, `ewl/releases/<tag>/`, has a `README.md` listing the URL of every
      component and example version in that release (it's linked from the corresponding
