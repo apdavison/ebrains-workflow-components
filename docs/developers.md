@@ -23,7 +23,9 @@ purpose-built Docker image.** Each tool lives under `tools/<tool>/` with a consi
   put on `PATH`; the CWL's `baseCommand` invokes it by name. Some tools ship **multiple Dockerfile
   variants** (`Dockerfile`, `Dockerfile_pip`, `Dockerfile-noesd`, …) — check `.gitlab-ci.yml` to see
   which one CI actually builds.
-- **`test/`** — a CWL test `Workflow` plus `*.yaml` input files and small sample data, run by CI.
+- **`test/`** — a CWL test `Workflow` plus `*.yaml` input files and small sample data, run by CI,
+  and optionally `test/unit/` with pytest unit tests. Tests live outside `image/`, so changing them
+  doesn't change the image's source tree, and doesn't trigger a new release.
 
 `examples/` holds full multi-step `Workflow`s that wire several `tools/` components together via
 relative `run:` paths and `outputSource` data flow (see
@@ -47,11 +49,15 @@ tools/<tool>/
   image/
     Dockerfile           # or a named variant
     <cli>.py             # the CLI the CWL invokes
-    requirements.txt     # (if pip-based)
+    requirements.txt     # top-level dependencies (if pip-based; see 2.2)
+    requirements.txt.lock
   test/
     test.cwl             # a test Workflow
     <inputs>.yaml        # inputs for the test
     <sample data>        # small fixtures
+    unit/                # optional pytest unit tests
+      test_<module>.py
+      requirements.txt   # optional test-only packages
 ```
 
 ### 2.2 Write the image
@@ -125,6 +131,32 @@ Model it on an existing tool such as
 Provide a `test/` with a small CWL `Workflow`, an inputs YAML, and tiny sample data, runnable exactly
 as CI runs it (see §6).
 
+You can also add **unit tests** for the tool's code, with pytest, in `test/unit/`. They are kept
+outside `image/` on purpose: changing a test doesn't change the image's source tree, so it doesn't
+cause a new release.
+
+- **Where they run:** CI runs them inside the tool's image, so they test the code as packaged.
+  The image's code directory (`/usr/src/app` in most images) is on `PYTHONPATH`, so tests import
+  the tool's modules directly (e.g., `from utils import load_data`). Keep scripts importable:
+  argument parsing and side effects belong under `if __name__ == "__main__":`.
+- **Fixtures:** the tool's whole `test/` directory is mounted read-only, so unit tests can reuse
+  the workflow test's sample data, e.g., `Path(__file__).resolve().parent.parent / "<file>"`.
+  Write any output to a temporary directory (pytest's `tmp_path`).
+- **Dependencies:** pytest is installed for the test run only, not in the image. Put any extra
+  test-only packages in `test/unit/requirements.txt`.
+- **No network:** don't rely on network access or tokens. Replace external services with fakes,
+  using pytest's `monkeypatch`; `tools/kg/test/unit/` and `tools/storage/test/unit/` are examples.
+
+To run them locally against an image you've built:
+
+```bash
+docker run --rm -e PYTHONPATH=/usr/src/app -v "$PWD/tools/<tool>/test:/test:ro" -w /tmp \
+  --entrypoint sh docker-registry.ebrains.eu/workflow-components/<tool>:<tag> \
+  -c 'pip install --quiet pytest && python -m pytest -p no:cacheprovider /test/unit'
+```
+
+(Images without pip, such as nest's, need `python -m ensurepip` before installing pytest.)
+
 ---
 
 ## 3. Wiring the tool into CI
@@ -141,11 +173,13 @@ What the job does, in every pipeline:
 
 1. If `:src-<tree>` already exists in the registry, use it; otherwise build the image locally. An
    image whose source hasn't changed is never rebuilt.
-2. Run the tool's test, if it has one, with a pinned cwltool (the official cwltool container image)
+2. Run the tool's unit tests, if it has a `test/unit/` directory, inside the image with pytest
+   (see §2.4).
+3. Run the tool's test, if it has one, with a pinned cwltool (the official cwltool container image)
    from the tool's `test/` directory. cwltool runs the tool's container just as it does for users,
    via its `DockerRequirement`. Overrides point every `tools/<tool>/*.cwl` at the image being tested,
    and pulling is disabled, so the test can never silently run against `:latest`.
-3. **On `main` only**, and only once the test has passed: push `:src-<tree>` if it was just built,
+4. **On `main` only**, and only once the tests have passed: push `:src-<tree>` if it was just built,
    and point `:latest` at it. Merge-request pipelines build and test but never push.
 
 To add a tool, add a job that extends the template:
@@ -159,6 +193,7 @@ image_<tool>:
     DOCKERFILE: Dockerfile                # only needed for a variant, e.g., Dockerfile_pip
     TEST_DIR: tools/<tool>/test           # omit TEST_DIR/TEST_CMD if the tool has no test (yet)
     TEST_CMD: test.cwl <inputs>.yaml           # cwltool's arguments, run from TEST_DIR
+    APP_DIR: /usr/src/app                 # only if the image keeps its code elsewhere (unit tests)
 ```
 
 There are no `changes:` file lists to maintain: any change under `image/` produces a new tree and
