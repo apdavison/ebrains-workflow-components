@@ -34,6 +34,10 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "components.yaml"
 DATA_PROXY = "https://data-proxy.ebrains.eu/api/v1/buckets"  # EBRAINS Data Proxy endpoint
 DATA_PROXY_UI = "https://data-proxy.ebrains.eu"                # Data Proxy web page (bucket browser)
+# The object store behind the Data Proxy. Published files are referenced here, not via the Data
+# Proxy: its file URLs answer with a redirect to this store, and cwltool indexes a fetched document
+# under the redirected URL, so a `run:` pointing at the Data Proxy fails as an undefined reference.
+OBJECT_STORE = "https://rgw.cscs.ch/ebrains:"
 
 
 def crane_digest(image_ref):
@@ -429,13 +433,17 @@ class PublishURLs:
                                                                  (run: targets rewritten to the
                                                                  component URLs), README.md and
                                                                  release-record.json
+
+    `base` is the public URL that published files are referenced and fetched by (the object store;
+    see OBJECT_STORE); `api` is the Data Proxy API they are uploaded through.
     """
 
     def __init__(self, bucket, prefix, tag):
         self.bucket = bucket
         self.prefix = prefix.strip("/")
         self.tag = tag
-        base = f"{DATA_PROXY}/{bucket}/{self.prefix}" if bucket else None
+        self.api = f"{DATA_PROXY}/{bucket}/{self.prefix}" if bucket else None
+        base = f"{OBJECT_STORE}{bucket}/{self.prefix}" if bucket else None
         self.base = base
         self.components_base = f"{base}/components" if base else None
         self.release_base = f"{base}/releases/{tag}" if base else None
@@ -763,7 +771,7 @@ def upload_bundle_to_bucket(out_dir, urls, token):
     headers = {"Authorization": f"Bearer {token}"}
 
     def put(rel, data):
-        r = requests.put(f"{urls.base}/{rel}", headers=headers)
+        r = requests.put(f"{urls.api}/{rel}", headers=headers)
         r.raise_for_status()
         resp = requests.put(r.json()["url"], data=data)
         resp.raise_for_status()
