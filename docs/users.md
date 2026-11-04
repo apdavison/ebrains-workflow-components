@@ -122,32 +122,40 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
    example (download → Butterworth filter → wavelet transform → push to Bucket).
 
 3. **Choose source vs released CWLs.**
-   - **Source CWLs** (in `tools/`) refer to their Docker image by a **mutable tag**
-     (`...:latest`). They always track the latest build — convenient for development, but not a fixed
-     record of what ran.
-   - **Released CWLs** (published in a release bundle on the EBRAINS Data Proxy) pin their image by
-     `@sha256:` digest and carry a version identity registered in the Knowledge Graph. Use these when
-     you need a **reproducible, citable** workflow.
+   - **Released CWLs** are published at permanent URLs on the EBRAINS Data Proxy, one per component
+     version. They pin their image by `@sha256:` digest and carry a version identity registered in
+     the Knowledge Graph, and a published version never changes. Use these for your own workflows:
+     they give a **reproducible, citable** record of what ran, and the same file runs anywhere.
+   - **Source CWLs** (in `tools/` in a clone of this repository) refer to their Docker image by a
+     **mutable tag** (`...:latest`). They always track the latest build: convenient when you're
+     developing the components themselves, but not a fixed record of what ran.
 
-   The choice is made in each step's `run:` line. To use a source CWL, give a path relative to your
-   workflow file:
+   The choice is made in each step's `run:` line. To use a released component, give its URL:
 
    ```yaml
        download:
-         run: ../tools/kg/download_KG_datafile.cwl
+         run: https://data-proxy.ebrains.eu/api/v1/buckets/ebrains-workflows/ewl/components/kg-download-datafile/0.3/download_KG_datafile.cwl
    ```
 
-   To use a released CWL, download the pinned files for the release tag you want. Each release's
-   bundle is published on the EBRAINS Data Proxy, browsable at
-   `https://data-proxy.ebrains.eu/ebrains-workflows?prefix=ewl/releases/<tag>/`, with the same
-   `tools/`/`examples/` layout as this repository, and is linked from the corresponding
-   [GitLab Release](https://gitlab.ebrains.eu/workflows/components/-/releases). Keep that directory
-   layout when you download (released workflows reference their components by relative path), then
-   point `run:` at the pinned copy:
+   The URL has the form
+   `https://data-proxy.ebrains.eu/api/v1/buckets/ebrains-workflows/ewl/components/<component>/<version>/<file>.cwl`.
+   No download or EBRAINS token is needed: cwltool, and the EBRAINS workflow runners, fetch the file
+   themselves. To find a component's URL:
+   - each release's tag folder, `ewl/releases/<tag>/`, has a `README.md` listing the URL of every
+     component and example version in that release (it's linked from the corresponding
+     [GitLab Release](https://gitlab.ebrains.eu/workflows/components/-/releases));
+   - or browse all published versions at
+     `https://data-proxy.ebrains.eu/ebrains-workflows?prefix=ewl/components/`.
+
+   Each release's examples, in the same tag folder, are published in exactly this form, with their
+   `inputs.yaml`: copy one as the starting point for your own workflow.
+
+   Inside a clone of this repository, you can instead give a path relative to your workflow file to
+   use a source CWL (this is what the examples do in the repository itself):
 
    ```yaml
        download:
-         run: releases/<tag>/tools/kg/download_KG_datafile.cwl
+         run: ../../tools/kg/download_KG_datafile.cwl
    ```
 
    See [maintainers.md](maintainers.md) for how releases are produced.

@@ -225,7 +225,7 @@ release:
   image: python:3.12-slim
   before_script:
     - apt-get update -qq && apt-get install -y -qq --no-install-recommends git curl ca-certificates tar
-    - pip install --no-cache-dir pyyaml ruamel.yaml requests fairgraph==0.13.6 openminds==0.5.1
+    - pip install --no-cache-dir pyyaml ruamel.yaml requests fairgraph==0.13.6 openminds==0.5.1 cwltool==3.3.20260925135507
     - curl -sSL "https://github.com/google/go-containerregistry/releases/latest/download/go-containerregistry_Linux_x86_64.tar.gz" | tar -xzf - -C /usr/local/bin crane
     - crane auth login docker-registry.ebrains.eu -u "$DOCKER_REGISTRY_USER" -p "$DOCKER_REGISTRY_SECRET"
     - git config user.name "$GITLAB_USER_NAME"
@@ -233,8 +233,9 @@ release:
   script:
     - |
       if [ -n "$RELEASE_TEST" ]; then
-        MODE_ARGS="--host core.kg-ppd.ebrains.eu --skip-image-tag"
         TAG="${RELEASE_TAG:-test-$(date +%Y.%m.%d)}"
+        # publish under the rehearsal's own throwaway folder, never the permanent component paths
+        MODE_ARGS="--host core.kg-ppd.ebrains.eu --skip-image-tag --publish-prefix ewl/releases/$TAG/rehearsal"
         # push the write-back to a throwaway branch, never the branch under review, so a test
         # run's PPD data never becomes part of the merge request
         PUSH_SPEC="+HEAD:refs/heads/release-test"
@@ -251,8 +252,10 @@ release:
     - git push origin $PUSH_SPEC
     - echo "RELEASE_TAG=$TAG" >> release.env
     - echo "RELEASE_SHA=$(git rev-parse HEAD)" >> release.env
-    - echo "RELEASE_BUCKET_URL=$(python3 -c 'import json; print(json.load(open("released/release-record.json")).get("bucket_url") or "")')" >> release.env
-    - echo "RELEASE_BROWSE_URL=$(python3 -c 'import json; print(json.load(open("released/release-record.json")).get("browse_url") or "")')" >> release.env
+    - RECORD="released/releases/$TAG/release-record.json"
+    - echo "RELEASE_BUCKET_URL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("bucket_url") or "")' "$RECORD")" >> release.env
+    - echo "RELEASE_BROWSE_URL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("browse_url") or "")' "$RECORD")" >> release.env
+    - echo "RELEASE_COMPONENTS_URL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("components_browse_url") or "")' "$RECORD")" >> release.env
   artifacts:
     paths:
       - released/
@@ -278,7 +281,9 @@ publish_release:
     description: "Automated release of digest-pinned, KG-registered CWL components. The pinned bundle and release-record.json are attached below."
     assets:
       links:
-        - name: "Pinned CWL bundle (EBRAINS Data Proxy)"
+        - name: "Release index and examples (EBRAINS Data Proxy)"
           url: "$RELEASE_BROWSE_URL"
+        - name: "Component versions (EBRAINS Data Proxy)"
+          url: "$RELEASE_COMPONENTS_URL"
         - name: "Release record (KG nodes created)"
           url: "$RELEASE_BUCKET_URL/release-record.json"

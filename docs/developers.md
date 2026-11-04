@@ -237,14 +237,17 @@ its own subdirectory, `examples/<example>/`, listed in [`examples/readme.md`](..
 is the reference.
 
 - Reference each step's tool with a **relative `run:` path**, e.g.,
-  `run: ../../tools/kg/download_KG_datafile.cwl`.
+  `run: ../../tools/kg/download_KG_datafile.cwl`. The release rewrites these to the published
+  component-version URLs in the copy it publishes, so the example shows users the pattern to follow;
+  keep relative paths in the repository, so that running an example locally or in CI tests the
+  components you're changing.
 - Connect steps with `outputSource` (a step output feeds the next step's input).
 - Expose an EBRAINS `token` input and thread it into any `kg`/`storage` steps.
 - Provide an `inputs.yaml` alongside it (never commit a real token — see §6).
 
 To register the example for release, add it under the `examples:` section of `components.yaml` with
 `type: workflow` (no `image`). Workflow recipes carry `has_parts` referencing their component
-versions, and the released bundle repoints their `run:` targets to the pinned component copies.
+versions, and the published example's `run:` targets point at those component versions' URLs.
 
 ---
 

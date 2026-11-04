@@ -24,7 +24,10 @@ artifact. For each recipe that has changed since its last release, the release:
    the released CWL to `dockerPull: <image>@sha256:<digest>`.
 2. **Registers a `WorkflowRecipeVersion`** node in the EBRAINS Knowledge Graph (KG), linked to a
    stable parent `WorkflowRecipe`.
-3. **Publishes a digest-pinned bundle** of all the CWLs to an EBRAINS Data Proxy bucket.
+3. **Publishes** to the public EBRAINS Data Proxy bucket: each new component version at its
+   permanent URL, `ewl/components/<recipe>/<version>/<file>.cwl` (never overwritten), and the
+   release's examples in its tag folder, `ewl/releases/<tag>/`, referencing the components by those
+   URLs, exactly as a user's own workflow should.
 4. **Writes the results back** into `components.yaml` and emits a `release-record.json`.
 5. **Creates a GitLab Release** (git tag + release notes + asset links to the bucket).
 
@@ -36,14 +39,17 @@ Key principles:
 - **Versions are independent per recipe**, `MAJOR.MINOR` (no patch component), decoupled from any
   overall "library version".
 - **Source CWLs are never digest-pinned in git.** Digests, `s:identifier`, `s:version`, and
-  `s:dateCreated` exist only in the released bundle, never in `tools/*.cwl`.
+  `s:dateCreated` exist only in the published CWLs, never in `tools/*.cwl`.
 - **Releases are deterministic.** What a release contains depends only on the commit being
   released — not on the project's history, nor on whatever `:latest` points at. CI tags every image
   `:src-<tree>`, where `<tree>` is the git tree hash of the tool's `image/` directory, and never
   moves that tag (see [developers.md section 3](developers.md#3-wiring-the-tool-into-ci)). The
   release computes each tool's tree at its commit and pins the digest of the matching `:src-` tag.
 - **Change detection is source-based.** A recipe is considered changed when its tool's tree at the
-  commit differs from the `source_tree` recorded in `components.yaml`. Type `workflow` recipes have
+  commit differs from the `source_tree` recorded in `components.yaml`, or when its CWL differs from
+  the recorded `cwl_blob` (a published version is never changed, so an edited CWL needs a new
+  version). Recipes sharing an image share a version, so a change to any of their CWLs releases them
+  all. Type `workflow` recipes have
   no image; they are re-released when a component they run is.
 
 ---
@@ -63,8 +69,8 @@ has a `defaults` block and two recipe sections, `components` (reusable building 
 | `repo_url` | Source repo; release builds homepage/documentation/repository URLs at the release tag from this. |
 | `kg_host` | KG host — `core.kg.ebrains.eu` (production). Override with `--host` (e.g. PPD) for tests. |
 | `kg_space` | fairgraph space for the recipe/version nodes: `computation`. |
-| `bucket` | EBRAINS Data Proxy bucket the pinned bundle is uploaded to: `ebrains-workflows`. |
-| `host_org_id` | `@id` of the KG `Organization` that hosts the bundle (EBRAINS AISBL), set as each `FileRepository`'s `hosted_by`. |
+| `bucket` | EBRAINS Data Proxy bucket the release publishes to: `ebrains-workflows`. |
+| `host_org_id` | `@id` of the KG `Organization` that hosts the published files (EBRAINS AISBL), set as each `FileRepository`'s `hosted_by`. |
 | `next_version` | Default next-release version policy: `auto` = minor bump. |
 
 ### Per-recipe fields
@@ -77,7 +83,7 @@ has a `defaults` block and two recipe sections, `components` (reusable building 
 | `recipe_id` | Stable `WorkflowRecipe` `@id` (the parent), shared across all versions of this recipe. |
 | `current_version` | This recipe's independent version, `MAJOR.MINOR`. **Quote it** (`"0.1"`) so YAML doesn't read it as a float. |
 | `next_version` | *(optional)* Version for this recipe's next release; omit to inherit `defaults.next_version`. Set an explicit quoted value (e.g. `"1.0"`) to override for the next release only. |
-| `last_released` | The last released state: `version_id`, `release_date`, and (for tools) `image_digest` and `source_tree` (the tree hash of the `image/` directory that image was built from); `null` if never released through the pipeline. `release_date` is reused to date-stamp unchanged recipes in a bundle. |
+| `last_released` | The last released state: `version_id`, `release_date`, and (for tools) `image_digest` and `source_tree` (the tree hash of the `image/` directory that image was built from); `cwl_blob`, the git blob id of the CWL that was published; `null` if never released through the pipeline. `release_date` is reused to date-stamp unchanged recipes in a bundle. |
 
 When you want to force a specific version (e.g. a `1.0`), set that recipe's `next_version` before
 triggering the release. Otherwise `auto` bumps the minor component.
@@ -172,9 +178,9 @@ parent before the next release:
 
 ### 3.4 Bucket visibility
 
-The `ebrains-workflows` bucket is **public**, so the GitLab Release's asset links to the bundle and
-`release-record.json` are anonymously downloadable — no EBRAINS token needed to fetch a released
-CWL. (Uploading the bundle still requires the service account's credentials; only reads are open.)
+The `ebrains-workflows` bucket is **public**, so every published CWL, and the GitLab Release's asset
+links, are anonymously downloadable: no EBRAINS token is needed to fetch or run a released CWL.
+(Publishing still requires the service account's credentials; only reads are open.)
 
 ---
 
@@ -195,16 +201,18 @@ Flags:
 | `--dry-run` / `--release` | Mutually exclusive; one is required. |
 | `--tag <TAG>` | Release tag, e.g. `release-2026.06.30` (required with `--release`). |
 | `--host <HOST>` | KG host override (default: `defaults.kg_host`). Use `core.kg-ppd.ebrains.eu` for tests. |
-| `--out-dir <DIR>` | Pinned-bundle output directory (default: `<repo>/released`). |
+| `--out-dir <DIR>` | Output directory for the files to publish (default: `<repo>/released`). |
 | `--skip-image-tag` | Don't re-tag images in the registry (used by the dress rehearsal). |
-| `--skip-bucket-upload` | Don't upload the bundle to the Data Proxy. |
+| `--publish-prefix <PREFIX>` | Folder in the bucket to publish under (default: `ewl`). The dress rehearsal uses its own throwaway prefix. |
+| `--skip-bucket-upload` | Don't upload to the Data Proxy. |
 
 **What `--release` does, end to end.** First, a read-only **pre-flight check** resolves everything
 the release will link to: each parent `WorkflowRecipe`, each recipe's previous version, the
 pre-existing component versions a workflow lists in `has_parts`, and the host organization
 (`defaults.host_org_id`). If any is missing, the release stops before writing anything and lists
 them. It also refuses to run if any tool CWL doesn't reference its image as exactly
-`<image>:latest`, the string it pins (the dry run reports this as an error). The check also notes
+`<image>:latest`, the string it pins (the dry run reports this as an error), or if a new
+component version's permanent path is already taken in the bucket. The check also notes
 any author for whom no KG `Person` is found (one will be created). Then, per changed recipe:
 
 1. **Re-tag the image** — tag the digest of its `:src-<tree>` image with the new version (skipped
@@ -215,8 +223,10 @@ any author for whom no KG `Person` is found (one will be created). Then, per cha
    - `accessibility` = free access;
    - `format` = the CWL command-line-tool or workflow content type;
    - `full_documentation` / `homepage` = the GitLab blob of the CWL at the release tag;
-   - `repository` = a `FileRepository` whose `iri` is the Data Proxy API listing of the release
-     folder (`…/buckets/ebrains-workflows?prefix=ewl/releases/<tag>/`), hosted by EBRAINS;
+   - `repository` = the version's own `FileRepository`, hosted by EBRAINS, whose `iri` is the Data
+     Proxy API listing of the folder it's published in: a component version's permanent folder
+     (`…/buckets/ebrains-workflows?prefix=ewl/components/<recipe>/<version>/`), or an example's
+     folder in the release's tag folder;
    - `has_parts` = the component versions, for workflow recipes;
    - `version_innovation`, `short_name`, `version_identifier`, `release_date`;
    - `developers` = the CWL's `s:author` entries, resolved to existing KG `Person` nodes by ORCID or
@@ -224,20 +234,26 @@ any author for whom no KG `Person` is found (one will be created). Then, per cha
      identifier) created in the release space (`kg_space`, default `computation`); a recipe with no
      `s:author` simply has no `developers`.
 3. **Link the version into the parent recipe's `has_versions`.**
-4. **Write the digest-pinned bundle** to `released/` — every released CWL with its image pinned by
-   digest and top-level `s:identifier`/`s:version`/`s:dateCreated` injected. Workflow `run:` targets
-   resolve to the pinned copies within the bundle. Each example also brings the other files git
-   tracks in its directory (e.g. `inputs.yaml`), unchanged, and the bundle includes the examples'
-   index, `examples/readme.md`.
-5. **Upload the bundle** to the Data Proxy at `ewl/releases/<tag>/` (skipped under
-   `--skip-bucket-upload`).
-6. **Write back** the new `current_version` and `last_released` into `components.yaml`.
-7. **Emit `released/release-record.json`** — a record of exactly which KG nodes this run created
-   (used for cleanup, see section 6).
+4. **Write what to publish** to `released/`, mirroring the bucket under `ewl/`:
+   - `components/<recipe>/<version>/<file>.cwl` — every component version in the release, with its
+     image pinned by digest and top-level `s:identifier`/`s:version`/`s:dateCreated` injected;
+   - `releases/<tag>/examples/<example>/` — each example, pinned, with its `run:` targets rewritten
+     to the component URLs (source CWLs keep relative paths), plus the other files git tracks in its
+     directory (e.g. `inputs.yaml`), unchanged, and the examples' index, `examples/readme.md`;
+   - `releases/<tag>/README.md` — the URL of every component and example version in the release.
+5. **Publish** to the Data Proxy (skipped under `--skip-bucket-upload`): components first, then the
+   tag folder. Component versions are immutable: a file already published with identical content is
+   skipped, and one with different content stops the release before anything is uploaded.
+6. **Check the published examples** — `cwltool --validate` on each example's URL, anonymously,
+   which fetches every component URL it references, as a user's runner would.
+7. **Write back** the new `current_version` and `last_released` into `components.yaml`.
+8. **Emit `released/releases/<tag>/release-record.json`** (also published in the tag folder) — the
+   URL of every published version (`published`), and a record of exactly which KG nodes this run
+   created (used for cleanup, see section 6).
 
-Unchanged recipes get no new KG nodes: they are carried into the bundle with their existing
-`last_released` digest, version, and `release_date`, so a bundle is always internally complete and
-consistent.
+Unchanged recipes get no new KG nodes: their components are written with their existing
+`last_released` digest, version and `release_date`, so their files are identical to the ones
+already published, and are skipped on upload.
 
 ---
 
@@ -296,7 +312,9 @@ Run a pipeline with:
 - **Production image tags are skipped** (`--skip-image-tag`).
 - **The write-back commit, git tag, and GitLab Release go to a throwaway `release-test` branch**.
 
-The bucket upload is real (it targets the same bucket). Everything else — dependency install, in-CI
+The bucket upload is real (it targets the same bucket), but everything goes under the rehearsal's
+own throwaway folder, `ewl/releases/<tag>/rehearsal/` (`--publish-prefix`), never the permanent
+component paths, and the examples it publishes reference the rehearsal's own copies. Everything else — dependency install, in-CI
 registry auth, KG registration, dotenv threading, release-cli — runs exactly as in a real release,
 so this exercises the whole pipeline.
 
@@ -327,7 +345,7 @@ the bumped versions/digests, and the new `WorkflowRecipeVersion` nodes are prese
 
 ## 6. Cleaning up a test run
 
-A `--release` run writes `released/release-record.json` listing every node it created (each
+A `--release` run writes `released/releases/<tag>/release-record.json` listing every node it created (each
 `WorkflowRecipeVersion` plus its `WebResource` and `FileRepository` children, and any `Person`/`ORCID`
 nodes newly created for developer attribution). `release/cleanup_ppd_test.py` consumes that record and
 deletes **exactly** those nodes, unlinking each version from its parent recipe's `has_versions` first,
@@ -340,8 +358,9 @@ python3 release/cleanup_ppd_test.py --commit              # actually delete
 python3 release/cleanup_ppd_test.py --version-id <ID> ... # clean specific versions with no record
 ```
 
-- `--record <path>` — the `release-record.json` to consume (default
-  `released/release-record.json`).
+- `--record <path>` — the `release-record.json` to consume (default: the one under
+  `released/releases/<tag>/`, if there is exactly one). A rehearsal's record is also in its job
+  artifacts and in its tag folder in the bucket.
 - `--host <host>` — KG host (default: the record's host, else PPD).
 - `--commit` — actually delete (default is a dry run).
 
@@ -353,12 +372,14 @@ After a release (or dress rehearsal):
 
 - **Dry run matched reality** — the recipes and versions the dry run predicted are what got created.
 - **KG** — each expected `WorkflowRecipeVersion` exists, is linked from its parent recipe's
-  `has_versions`, and has `full_documentation`/`repository` pointing at the tag and bucket.
-- **Bundle** — `released/` contains a digest-pinned copy of every recipe's CWL, and each example's
-  `inputs.yaml`; workflow `run:` targets resolve within the bundle; the same files are present under
-  `ewl/releases/<tag>/` in the bucket.
+  `has_versions`, and has `full_documentation` pointing at the tag, and its own `repository` pointing
+  at the folder it's published in.
+- **Published files** — each new component version is under `ewl/components/<recipe>/<version>/`;
+  the tag folder `ewl/releases/<tag>/` has the examples (with their `inputs.yaml`), `README.md` and
+  `release-record.json`; every `run:` URL in a published example resolves (the release checks this
+  with `cwltool --validate` after uploading).
 - **Manifest** — `components.yaml` write-back shows the bumped `current_version` and updated
   `last_released` for the changed recipes only.
-- **GitLab Release** — the tag, notes, and asset links exist, and the bucket links download
-  anonymously (the bucket is public — see §3.4).
+- **GitLab Release** — the tag, notes, and asset links (release index, component versions, release
+  record) exist, and the bucket links download anonymously (the bucket is public — see §3.4).
 - **Idempotency** — re-running a release with no source changes mints **no** new versions.
