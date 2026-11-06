@@ -10,9 +10,9 @@ import os
 import re
 import json
 import subprocess
+import time
 from pprint import pprint
 from datetime import datetime
-from itertools import chain
 from rdflib import Graph, RDF, URIRef
 from rdflib.namespace import FOAF, PROV, RDFS
 import requests
@@ -130,6 +130,14 @@ def uuid_from_uri(uri):
         return uri.split("/")[-1]
     else:
         return uri
+
+
+def uuid_from_urn(node):
+    """The UUID of a CWLProv node identified as "urn:uuid:<uuid>", or None."""
+    node = str(node)
+    if node.startswith("urn:uuid:"):
+        return node[len("urn:uuid:"):]
+    return None
 
 
 hash_alg_lookup = {
@@ -368,7 +376,8 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
         if "contents" in item:
             for file_obj in item["contents"]:
                 inputs.append({
-                    "description": item["role"],
+                    # no description: the file is one node, shared by the stages that use it,
+                    # and described where it is produced; the role is the stage's, not the file's
                     "file_name": file_obj["file_name"],
                     "format": guess_content_type(file_obj["file_name"]),
                     "hash": file_obj.get("hash", None),
@@ -407,7 +416,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
                 inputs_json[key] = item["value"]
         elif "file_name" in item:
             inputs.append({
-                "description": item["role"],
+                # no description (see above)
                 "file_name": item["file_name"],
                 "format": guess_content_type(item["file_name"]),
                 "hash": item.get("hash", None),
@@ -489,7 +498,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
         _handle_output_item(item)
 
     # command-line arguments
-    arg_prefixes = {}
+    arg_bindings = {}
     expected_args = []
     for input in sorted([item for item in plan_implementation["inputs"] if "inputBinding" in item],
                         key=lambda item: item["inputBinding"].get("position", 0)):
@@ -497,8 +506,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
         # see https://www.commonwl.org/user_guide/topics/inputs.html#essential-input-parameters
         arg_name = input["id"].split("/")[-1]
         expected_args.append(arg_name)
-        if "prefix" in input["inputBinding"]:
-            arg_prefixes[arg_name] = input["inputBinding"]["prefix"]
+        arg_bindings[arg_name] = input["inputBinding"]
     provided_args = inputs_json
     if "token" in provided_args:
         provided_args["token"] = "<MASKED SECRET>"
@@ -514,12 +522,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
         else:
             if arg is None:
                 continue  # an optional input that wasn't given: not on the command line
-            if arg_name in arg_prefixes:
-                arg = f"{arg_prefixes[arg_name]} {arg}"
-            if isinstance(arg, list):
-                args.extend(arg)
-            else:
-                args.append(arg)
+            args.extend(command_line_arguments(arg, arg_bindings[arg_name]))
 
     # execution environment
     docker_requirement = [
@@ -553,6 +556,9 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
     }
 
     return {
+        # the ID of the step's run in the CWLProv record, so that uploading the same run again is
+        # rejected (400) rather than creating a duplicate
+        "id": uuid_from_urn(stage.node),
         "description": plan_implementation.get("label", "no description provided"),  # could also have label from workflow.cwl, which might be more informative
         "end_time": stage.end_time.isoformat(),
         "environment": env,
@@ -577,6 +583,28 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
     }
 
 
+def command_line_arguments(value, binding):
+    """
+    The command-line arguments for an input `value` with CWL `inputBinding` `binding`, each as a
+    separate string, as the program receives them (e.g. ["--order", "4"], not ["--order 4"]).
+    See https://www.commonwl.org/v1.2/CommandLineTool.html#CommandLineBinding
+    """
+    prefix = binding.get("prefix")
+    if isinstance(value, list) and not value:
+        return []  # an empty array adds nothing, not even its prefix
+    if isinstance(value, bool):
+        # a boolean adds its prefix if true, nothing if false
+        return [prefix] if (value and prefix) else []
+    values = [str(item) for item in value] if isinstance(value, list) else [str(value)]
+    if isinstance(value, list) and "itemSeparator" in binding:
+        values = [binding["itemSeparator"].join(values)]
+    if not prefix:
+        return values
+    if binding.get("separate", True):
+        return [prefix] + values
+    return [prefix + values[0]] + values[1:]
+
+
 def get_workflow_step(workflow_prospective, step_id):
     for workflow_step in workflow_prospective["steps"]:
         if workflow_step["id"] == step_id:
@@ -584,28 +612,64 @@ def get_workflow_step(workflow_prospective, step_id):
     return None
 
 
-def upload_to_kg(filename, space):
+DEFAULT_PROV_API = "https://prov-api.apps.ebrains.eu"
+
+
+def upload_to_kg(filename, space, base_url=DEFAULT_PROV_API, file_linking=None, timeout=600, interval=5):
+    """
+    Upload a converted record, then wait until it has been saved.
+
+    The Prov API replies to `POST /workflows/` before saving the record, so the record is read back
+    until all its stages are there. Returns True if the record is (or already was) in the KG.
+    """
     token = os.environ["EBRAINS_AUTH_TOKEN"]
     auth = {
         "Authorization": f"Bearer {token}"
     }
-    url = f"https://prov-api.apps.ebrains.eu/workflows/?space={space}"
+    base_url = base_url.rstrip("/")
+    params = {"space": space}
+    if file_linking:
+        params["file_linking"] = file_linking
 
     with open(filename) as fp:
         data = json.load(fp)
 
-    response = requests.post(url, json=data, headers=auth)
-    if response.status_code == 201:
-        print(f"Success. Workflow execution created with id {response.json()['id']}")
-    else:
-        print(f"Upload failed: {response.text}")
+    response = requests.post(f"{base_url}/workflows/", params=params, json=data, headers=auth)
+    if response.status_code == 400 and "already exists" in response.text:
+        # the record's ID is that of the CWL run, so this run has been uploaded before
+        print(f"Already uploaded: workflow execution {data.get('id')} exists.")
+        return True
+    if response.status_code == 422:
+        print(f"Upload rejected, the record is not valid for this Prov API ({base_url}): {response.text}\n"
+              "Note that referenced recipes, files and datasets must exist in the Knowledge Graph used "
+              "by this deployment (production and test KGs hold different nodes).")
+        return False
+    if response.status_code != 201:
+        print(f"Upload failed ({response.status_code}): {response.text}")
+        return False
+
+    workflow_id = response.json()["id"]
+    print(f"Accepted: workflow execution {workflow_id}. Waiting for it to be saved...")
+    expected = len(data.get("stages", []))
+    start = time.time()
+    while time.time() - start < timeout:
+        r = requests.get(f"{base_url}/workflows/{workflow_id}", headers=auth)
+        if r.status_code == 200 and len(r.json().get("stages", [])) >= expected:
+            print(f"Success. Workflow execution {workflow_id} saved, with {expected} stages "
+                  f"({time.time() - start:.0f} s).")
+            return True
+        time.sleep(interval)
+    print(f"Workflow execution {workflow_id} was accepted, but is not readable with all its stages "
+          f"after {timeout} s: the save may have failed (see the Prov API logs).")
+    return False
 
 
 # We load the following data from the CWL provenance record:
 #   - primary provenance document in JSON-LD format (as an rdflib RDF document)
 #   - workflow job parameters (as JSON)
 #   - workflow packed CWL file (as JSON)
-def main(prov_dir, container_engine, upload_workspace, output_file=None):
+def main(prov_dir, container_engine, upload_workspace, output_file=None, prov_api=DEFAULT_PROV_API,
+         file_linking=None):
 
     g = Graph()
     g.parse(f"{prov_dir}/metadata/provenance/primary.cwlprov.jsonld")
@@ -621,6 +685,7 @@ def main(prov_dir, container_engine, upload_workspace, output_file=None):
 
     workflow_stages_retrospective = g.subjects(RDF.type, URIRef("http://purl.org/wf4ever/wfprov#ProcessRun"))
     wf_engine = list(g.subjects(RDF.type, URIRef("http://purl.org/wf4ever/wfprov#WorkflowEngine")))[0]
+    workflow_runs = list(g.subjects(RDF.type, URIRef("http://purl.org/wf4ever/wfprov#WorkflowRun")))
 
     # the following is fine for simple workflows, will need to be rewritten for nested workflows
     if "$graph" in packed_workflow:
@@ -637,6 +702,8 @@ def main(prov_dir, container_engine, upload_workspace, output_file=None):
 
     #breakpoint()
     prov_report = {
+        # the ID of the workflow run in the CWLProv record (see the stage IDs)
+        "id": uuid_from_urn(workflow_runs[0]) if workflow_runs else None,
         "configuration": job_config,
         "recipe_id": uuid_from_uri(
             workflow_prospective.get("https://schema.org/identifier", None)
@@ -665,7 +732,7 @@ def main(prov_dir, container_engine, upload_workspace, output_file=None):
         fp.write("\n")
 
     if upload_workspace:
-        upload_to_kg(output_file, upload_workspace)
+        upload_to_kg(output_file, upload_workspace, base_url=prov_api, file_linking=file_linking)
 
 
 if __name__ == "__main__":
@@ -674,10 +741,16 @@ if __name__ == "__main__":
         description="Upload workflow provenance metadata to EBRAINS",
     )
     parser.add_argument("--container-engine", default=DEFAULT_CONTAINER_ENGINE)
-    parser.add_argument("--upload", default=None)
+    parser.add_argument("--upload", default=None, metavar="SPACE",
+                        help="upload the record to this KG space (e.g. myspace), with the token in $EBRAINS_AUTH_TOKEN")
+    parser.add_argument("--prov-api", default=DEFAULT_PROV_API,
+                        help=f"base URL of the Prov API to upload to (default: {DEFAULT_PROV_API})")
+    parser.add_argument("--file-linking", default=None, choices=["deferred", "immediate", "none"],
+                        help="how the Prov API links posted files to files already in the KG "
+                             "(default: the API's default, deferred)")
     parser.add_argument("--output", default=None,
                         help="output JSON file (default: <prov_dir>_ebrains_prov.json, next to prov_dir)")
     parser.add_argument("prov_dir")
 
     args = parser.parse_args()
-    main(args.prov_dir, args.container_engine, args.upload, args.output)
+    main(args.prov_dir, args.container_engine, args.upload, args.output, args.prov_api, args.file_linking)
