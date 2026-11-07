@@ -533,8 +533,8 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
     docs.save(client, space=ctx.space, recursive=False)
     repository.save(client, space=ctx.space, recursive=False)
 
-    innovation = ("This is the first version of this workflow recipe."
-                  if prev is None else f"Released as part of {ctx.tag}.")
+    innovation = (f"The first version of this workflow recipe, part of the EBRAINS Workflow Library {ctx.tag}."
+                  if prev is None else f"Part of the EBRAINS Workflow Library {ctx.tag}.")
     has_parts = None
     if has_part_ids:
         has_parts = [WorkflowRecipeVersion.from_id(i, client, release_status="any") for i in has_part_ids]
