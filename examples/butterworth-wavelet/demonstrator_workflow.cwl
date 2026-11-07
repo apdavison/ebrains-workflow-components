@@ -129,7 +129,7 @@ steps:
       dataset_version_uuid: input_dataset
       datafile_path: input_file
       token: token
-    out: [downloaded_data]
+    out: [downloaded_data, downloaded_data_file_id]
 
   step_butterworth_filter:
     run: ../../tools/elephant/butterworth_filter.cwl

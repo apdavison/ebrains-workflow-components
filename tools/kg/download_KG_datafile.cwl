@@ -26,6 +26,13 @@ outputs:
     type: File
     outputBinding:
       glob: $('downloads/' + inputs.datafile_path)
+  downloaded_data_file_id:
+    type: string
+    label: "The ID of the downloaded file in the KG"
+    outputBinding:
+      glob: datafile_id.txt
+      loadContents: true
+      outputEval: $(self[0].contents.trim())
 
 
 s:keywords: ["data transfer"]

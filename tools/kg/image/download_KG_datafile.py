@@ -30,30 +30,21 @@ from fairgraph.openminds.core import DatasetVersion
     default="downloads",
     help="The directory into which data will be downloaded.",
 )
-def main(uuid, file_path, token, download_dir):
+@click.option(
+    "--id-file",
+    default="datafile_id.txt",
+    help="File to write the downloaded file's ID in the KG to.",
+)
+def main(uuid, file_path, token, download_dir, id_file):
     client = KGClient(token=token, host="core.kg.ebrains.eu")
     dataset_version = DatasetVersion.from_id(uuid, client, scope="any", follow_links={"repository": {"files": {}}})
     for file_ in dataset_version.repository.files:
         if file_path in str(file_.iri):
             file_.download(Path(download_dir) / Path(file_path), client, accept_terms_of_use=True)
+            # the file's KG ID, so that the workflow's provenance record can reference the
+            # registered file directly
+            Path(id_file).write_text(str(file_.uuid) + "\n")
             break
-
-    # archive_path, repository_uri = dataset_version.download(
-    #     download_dir, client, accept_terms_of_use=True
-    # )
-    # resolved_repo_uri = repository_uri.replace("?prefix=", "/")
-
-    # with zipfile.ZipFile(archive_path, "r") as archive:
-    #     archive.extractall(path=os.path.dirname(archive_path))
-    #     file_paths = archive.namelist()
-    # os.remove(archive_path)
-    # with open(os.path.join(download_dir, "kg_download_manifest.json"), "w") as fp:
-    #     json.dump(
-    #         {file_path: f"{resolved_repo_uri}/{file_path}" for file_path in file_paths},
-    #         fp,
-    #         indent=2,
-    #     )
-    # # todo: add error handling
 
 
 if __name__ == "__main__":
