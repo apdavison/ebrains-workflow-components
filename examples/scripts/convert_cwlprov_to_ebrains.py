@@ -94,6 +94,16 @@ def get_container_system_info(container_engine=DEFAULT_CONTAINER_ENGINE):
     return data
 
 
+def get_image_architecture(image, container_engine=DEFAULT_CONTAINER_ENGINE):
+    """The architecture an image was built for, which can differ from the host's when the container
+    engine runs it under emulation (e.g. an amd64 image on an arm64 Podman machine)."""
+    cmd = [container_engine, "image", "inspect", "--format", "{{.Architecture}}", str(image)]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip() or None
+
+
 def get_python_dependencies(image, container_engine=DEFAULT_CONTAINER_ENGINE):
     cmd = [container_engine, "run", str(image), "pip", "freeze"]
     proc = subprocess.run(cmd, capture_output=True, text=True)
@@ -114,30 +124,12 @@ def as_cmdline_string(obj):
         return str(obj)
 
 def uuid_from_uri(uri):
+    if uri is None:
+        return None  # e.g. a source (unreleased) CWL, which has no KG identifier
     if uri.startswith("http"):
         return uri.split("/")[-1]
     else:
         return uri
-
-
-def add_file_locations(stages, prov_dir):
-    location_map = {}
-    for stage in stages:
-        for item in chain(stage["input"], stage["output"]):
-            if "kg_download_manifest.json" in item.get("file_name", ""):
-                hash_val = item["hash"]["value"]
-                prov_copy_path = f"{prov_dir}/data/{hash_val[:2]}/{hash_val}"
-                with open(prov_copy_path) as fp:
-                    location_map.update(json.load(fp))
-
-    # now look for file names that match the location map
-    for stage in stages:
-        for item in chain(stage["input"], stage["output"]):
-            if "file_name" in item:
-                for name, location in location_map.items():
-                    if item["file_name"] == name:
-                        assert item["location"] is None
-                        item["location"] = location
 
 
 hash_alg_lookup = {
@@ -235,7 +227,7 @@ class Dictionary:
         self.g = graph
         self.role = role
 
-    def to_json(self):
+    def to_json(self, prov_dir=None):
         data = {}
         for _ref in self.g.objects(self.node, PROV.hadDictionaryMember):
             pairent = list(self.g.objects(_ref, PROV.pairEntity))[0]
@@ -355,6 +347,17 @@ class Stage:
 
 
 def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=DEFAULT_CONTAINER_ENGINE):
+    stage_outputs = stage.outputs
+    # A string output named <x>_file_id (as produced by the kg component's download step) is the KG ID
+    # of the registered file that the stage's File output <x> is a local copy of. The stage's input is
+    # then recorded as a reference to that file (by ID, see the Prov API's FileReference), rather than
+    # being an output itself.
+    file_ids = {}
+    for item in stage_outputs:
+        key = item["role"].split("/")[-1]
+        if key.endswith("_file_id") and isinstance(item.get("value"), str):
+            file_ids[key[:-len("_file_id")]] = item["value"]
+
     inputs = []
     inputs_json = {}
     def _handle_input_item(item):
@@ -378,6 +381,10 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
             # todo: check if the value is a UUID
             if "model" in key:
                 inputs.append({"model_version_id": item["value"]})
+                inputs_json[key] = item["value"]
+            elif key == "dataset_version_uuid" and file_ids:
+                # the KG IDs of the downloaded files identify them exactly
+                inputs.extend({"file_id": file_id} for file_id in file_ids.values())
                 inputs_json[key] = item["value"]
             elif key == "dataset_version_uuid":
                 path_key = None
@@ -475,7 +482,10 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
                 outputs_json[key] = item["value"]
             else:
                 raise NotImplementedError
-    for item in stage.outputs:
+    for item in stage_outputs:
+        key = item["role"].split("/")[-1]
+        if key.endswith("_file_id") and key[:-len("_file_id")] in file_ids:
+            continue  # already recorded as the stage's input
         _handle_output_item(item)
 
     # command-line arguments
@@ -502,6 +512,8 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
         except KeyError:
             pass  # for now
         else:
+            if arg is None:
+                continue  # an optional input that wasn't given: not on the command line
             if arg_name in arg_prefixes:
                 arg = f"{arg_prefixes[arg_name]} {arg}"
             if isinstance(arg, list):
@@ -525,13 +537,17 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
             "software_name": name,
             "software_version": ver
         })
+    configuration = {
+        key: docker_info[key]
+        for key in ("KernelVersion", "OperatingSystem", "OSType", "Architecture", "NCPU", "MemTotal")
+    }
+    # the container ran with the image's architecture, which may differ from the host's (emulation)
+    configuration["Architecture"] = (get_image_architecture(docker_image, container_engine)
+                                     or configuration["Architecture"])
     env = {
         "name": docker_image,
         "hardware": "generic",
-        "configuration": {
-            key: docker_info[key]
-            for key in ("KernelVersion", "OperatingSystem", "OSType", "Architecture", "NCPU", "MemTotal")
-        },
+        "configuration": configuration,
         "software": software,
         "description": "Docker container"
     }
@@ -573,7 +589,7 @@ def upload_to_kg(filename, space):
     auth = {
         "Authorization": f"Bearer {token}"
     }
-    url = f"https://prov-api.apps.tc.humanbrainproject.eu/workflows/?space={space}"
+    url = f"https://prov-api.apps.ebrains.eu/workflows/?space={space}"
 
     with open(filename) as fp:
         data = json.load(fp)
@@ -589,7 +605,7 @@ def upload_to_kg(filename, space):
 #   - primary provenance document in JSON-LD format (as an rdflib RDF document)
 #   - workflow job parameters (as JSON)
 #   - workflow packed CWL file (as JSON)
-def main(prov_dir, container_engine, upload_workspace):
+def main(prov_dir, container_engine, upload_workspace, output_file=None):
 
     g = Graph()
     g.parse(f"{prov_dir}/metadata/provenance/primary.cwlprov.jsonld")
@@ -638,11 +654,12 @@ def main(prov_dir, container_engine, upload_workspace):
         prov_for_stage = get_prov_for_stage(stage, workflow_step, plan, container_engine)
         prov_report["stages"].append(prov_for_stage)
 
-    add_file_locations(prov_report["stages"], prov_dir)
     prov_report["stages"] = sorted(prov_report["stages"], key=lambda s: s["start_time"])
 
 
-    output_file = os.path.join(prov_dir, "ebrains_prov_generated.json")
+    # written next to the research object, not inside it, so the RO still matches its manifests
+    if output_file is None:
+        output_file = os.path.normpath(prov_dir) + "_ebrains_prov.json"
     with open(output_file, "w") as fp:
         json.dump(prov_report, fp, indent=2)
         fp.write("\n")
@@ -658,7 +675,9 @@ if __name__ == "__main__":
     )
     parser.add_argument("--container-engine", default=DEFAULT_CONTAINER_ENGINE)
     parser.add_argument("--upload", default=None)
+    parser.add_argument("--output", default=None,
+                        help="output JSON file (default: <prov_dir>_ebrains_prov.json, next to prov_dir)")
     parser.add_argument("prov_dir")
 
     args = parser.parse_args()
-    main(args.prov_dir, args.container_engine, args.upload)
+    main(args.prov_dir, args.container_engine, args.upload, args.output)
