@@ -610,7 +610,8 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
                     })
                 outputs_json[key] = item["value"]
             else:
-                raise NotImplementedError
+                # a record (see Dictionary) that isn't a remote file, e.g. {"name": ..., "note": None}
+                outputs_json[key] = {k: v for k, v in item.items() if k != "role"}
     for item in stage_outputs:
         key = item["role"].split("/")[-1]
         if key.endswith("_file_id") and key[:-len("_file_id")] in file_ids:
