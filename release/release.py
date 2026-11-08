@@ -546,7 +546,7 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
 
     version_node = WorkflowRecipeVersion(
         full_name=full_name,
-        short_name=key,
+        short_name=f"{key}-{version}",  # e.g. storage-bucket-push-file-0.2; the parent's is just the key
         description=cwl_doc_text(cwl_rel),
         version_identifier=version,
         version_innovation=innovation,
