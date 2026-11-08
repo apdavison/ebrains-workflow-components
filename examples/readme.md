@@ -12,6 +12,10 @@ Available examples:
 - [`butterworth-wavelet/`](butterworth-wavelet/) — download experimental data
   from an EBRAINS dataset, apply a Butterworth band-pass filter and a wavelet
   transform with Elephant, then upload the results to EBRAINS Bucket storage.
+- [`morphology-processing/`](morphology-processing/) — download a neuron
+  morphology from NeuroMorpho.org, convert it to H5 and back, simplify it, compare
+  the results with the original and compute its soma surface area with morph-tool,
+  then upload the results to EBRAINS Bucket storage.
 
 ## Running an example
 
