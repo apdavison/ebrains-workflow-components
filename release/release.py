@@ -321,13 +321,37 @@ def resolve_host_org(client, host_org_id=None):
     return org
 
 
+LIST_ITEM = re.compile(r"(\d+\.|[-*]) ")
+
+
+def unwrap_paragraphs(text):
+    """
+    `text` with the lines of each paragraph joined, as a CWL `doc` wraps them in the source:
+    paragraphs stay separated by a blank line, and each list item (a line starting "1. ", "- " or
+    "* ") starts a new line, e.g. "Two\\nlines.\\n\\n1. an item,\\n   continued" gives
+    "Two lines.\\n\\n1. an item, continued".
+    """
+    paragraphs = []
+    for paragraph in re.split(r"\n\s*\n", text.strip()):
+        lines = []
+        for line in paragraph.splitlines():
+            line = line.strip()
+            if lines and not LIST_ITEM.match(line):
+                lines[-1] += " " + line
+            else:
+                lines.append(line)
+        paragraphs.append("\n".join(lines))
+    return "\n\n".join(paragraphs)
+
+
 def cwl_doc_text(cwl_rel):
     """
     Description of a CWL, for its KG version: its `doc`, falling back to its `label`
     (None if unreadable/absent).
 
-    In CWL, `doc` is a string (possibly multi-line) or a list of strings, which are concatenated,
-    one per line; `label` is a short title, which is often just the recipe's key.
+    In CWL, `doc` is a string (possibly multi-line), whose paragraphs are unwrapped (see
+    unwrap_paragraphs), or a list of strings, which are concatenated, one per line; `label` is a
+    short title, which is often just the recipe's key.
     """
     try:
         doc = yaml.safe_load((ROOT / cwl_rel).read_text())
@@ -338,7 +362,10 @@ def cwl_doc_text(cwl_rel):
     for key in ("doc", "label"):
         text = doc.get(key)
         if isinstance(text, list):
+            # one line per item, as written
             text = "\n".join(item.strip() for item in text if isinstance(item, str))
+        elif isinstance(text, str):
+            text = unwrap_paragraphs(text)
         if isinstance(text, str) and text.strip():
             return text.strip()
     return None
