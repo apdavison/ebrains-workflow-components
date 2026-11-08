@@ -13,9 +13,11 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/morph-tool:latest
 
-doc:
-     - "Get soma surface as computed by NEURON."
-     - "Detailed documentation: https://morph-tool.readthedocs.io/en/stable/index.html#soma-intricacies"
+doc: |
+  Computes the surface area of a neuron morphology's soma as NEURON computes it, using
+  morph-tool, and writes it to standard output.
+
+  Documentation: https://morph-tool.readthedocs.io/en/stable/index.html#soma-intricacies
 
 label: morph-tool-soma-surface
 

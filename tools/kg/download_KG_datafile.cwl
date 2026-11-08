@@ -2,6 +2,11 @@ cwlVersion: v1.0
 class: CommandLineTool
 baseCommand: download_KG_datafile.py
 label: "Downloads a single file from a dataset identified by an EBRAINS KnowledgeGraph UUID."
+doc: |
+  Downloads one file from a dataset version in the EBRAINS Knowledge Graph, given the dataset
+  version's UUID and the file's path within the dataset. It needs an EBRAINS token that gives
+  access to the dataset; downloading means accepting the EBRAINS terms of use. It also outputs
+  the file's ID in the Knowledge Graph, which provenance records can use to reference it.
 hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/kg:latest

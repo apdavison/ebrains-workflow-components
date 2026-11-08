@@ -11,10 +11,14 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/bluepyefe:latest
 
-doc:
-     - "Extract batches of electrical features of experimental or simulated electrophysiology recordings using BluePyEfe and the eFel library."
-     - "Functionality is provided via a command line interface to BluePyEfe."
-     - "Detailed documentation: https://bluepyefe.readthedocs.io/en/latest/_autosummary/bluepyefe.extract.html"
+doc: |
+  Extracts electrophysiological features (eFEL features, such as the spike count or action
+  potential amplitude) from a single-cell intracellular recording, using BluePyEfe. The recording
+  is given as two files, one with the injected current and one with the recorded voltage; the
+  features to extract are given as a comma-separated list of eFEL feature names. The features
+  extracted for the named protocol are saved as a JSON file.
+
+  Documentation: https://bluepyefe.readthedocs.io/en/latest/_autosummary/bluepyefe.extract.html
 
 label: bluepyefe-extract-ephys-features
 

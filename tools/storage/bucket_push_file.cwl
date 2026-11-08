@@ -4,6 +4,10 @@ cwlVersion: v1.2
 class: CommandLineTool
 baseCommand: bucket_push_file.py
 label: "Push a folder to an EBRAINS Collaboratory Bucket"
+doc: |
+  Uploads one or more files to a folder in an EBRAINS Collaboratory Bucket, through the EBRAINS
+  Data Proxy. It needs an EBRAINS token with write access to the bucket. For each uploaded file it
+  outputs its location (URL) and checksum.
 requirements:
   NetworkAccess:
      networkAccess: true
