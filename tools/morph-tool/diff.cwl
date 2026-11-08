@@ -13,10 +13,19 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/morph-tool:latest
 
-doc:
-     - "Compare two morphologies"
-     - "0 if morphologies are the same, else 1."
-     - "Detailed documentation: https://morph-tool.readthedocs.io/en/latest/#morphology-diffing"
+requirements:
+  InlineJavascriptRequirement: {}
+
+# morph-tool diff exits with 1 when the morphologies differ: that is an answer, not a failure
+successCodes: [0, 1]
+
+doc: |
+  Compares two neuron morphology files, using morph-tool, within given relative and absolute
+  tolerances. It outputs whether the morphologies are the same (`identical`), and describes how
+  they differ on standard error. It fails only if morph-tool itself fails, e.g. on a file it
+  can't read.
+
+  Documentation: https://morph-tool.readthedocs.io/en/latest/#morphology-diffing
 
 label: morph-tool-diff
 
@@ -63,6 +72,20 @@ inputs:
       position: 7
       
 outputs:
+  identical:
+    type: boolean
+    label: "Whether the two morphologies are the same, within the tolerances"
+    outputBinding:
+      # morph-tool also exits with 1 if it fails (e.g. an unreadable file), so a difference is only
+      # reported if morph-tool says so; anything else fails the step
+      glob: stderr.txt
+      loadContents: true
+      outputEval: |
+        ${
+          if (runtime.exitCode == 0) { return true; }
+          if (self[0].contents.indexOf("Morphologies not identical") >= 0) { return false; }
+          throw "morph-tool diff failed: " + self[0].contents.slice(-1000);
+        }
   output_stdout:
     type: stdout
   output_stderr:
