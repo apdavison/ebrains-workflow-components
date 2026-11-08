@@ -17,4 +17,6 @@ repos:
     rev: v1.5.0
     hooks:
       - id: detect-secrets
-        args: ['--baseline', '.secrets.baseline']
+        # the git and image hashes that the release records in components.yaml aren't secrets
+        args: ['--baseline', '.secrets.baseline',
+               '--exclude-lines', '^\s*(cwl_blob|source_tree|image_digest): ']

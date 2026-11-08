@@ -170,7 +170,9 @@ parent before the next release:
    (`https://kg.ebrains.eu/api/instances/<uuid>`).
 4. **Set `current_version`** to the version the first release should carry (normally `"0.1"`) and
    `last_released: null`. The first release registers exactly that version (no bump) and writes its
-   identity back into `last_released`.
+   identity back into `last_released`. A new tool that shares an image with recipes already
+   released is the exception: the image is the versioning unit, so set its `current_version` to
+   theirs, and it is released with them, at their next version.
 5. **Before a dress rehearsal, check that the parent exists on PPD.** A dress rehearsal
    (section 5.2) looks up the same `recipe_id` on PPD. PPD is supposed to be synchronised from
    production regularly, but this should be checked: if the parent is missing on PPD, copy it over
