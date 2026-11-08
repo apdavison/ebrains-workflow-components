@@ -322,14 +322,24 @@ def resolve_host_org(client, host_org_id=None):
 
 
 def cwl_doc_text(cwl_rel):
-    """Best-effort short description from a CWL's `label`/`doc` (None if unreadable/absent)."""
+    """
+    Description of a CWL, for its KG version: its `doc`, falling back to its `label`
+    (None if unreadable/absent).
+
+    In CWL, `doc` is a string (possibly multi-line) or a list of strings, which are concatenated,
+    one per line; `label` is a short title, which is often just the recipe's key.
+    """
     try:
         doc = yaml.safe_load((ROOT / cwl_rel).read_text())
     except Exception:
         return None
-    if isinstance(doc, dict):
-        text = doc.get("label") or doc.get("doc")
-        if isinstance(text, str):
+    if not isinstance(doc, dict):
+        return None
+    for key in ("doc", "label"):
+        text = doc.get(key)
+        if isinstance(text, list):
+            text = "\n".join(item.strip() for item in text if isinstance(item, str))
+        if isinstance(text, str) and text.strip():
             return text.strip()
     return None
 
