@@ -322,14 +322,24 @@ def resolve_host_org(client, host_org_id=None):
 
 
 def cwl_doc_text(cwl_rel):
-    """Best-effort short description from a CWL's `label`/`doc` (None if unreadable/absent)."""
+    """
+    Description of a CWL, for its KG version: its `doc`, falling back to its `label`
+    (None if unreadable/absent).
+
+    In CWL, `doc` is a string (possibly multi-line) or a list of strings, which are concatenated,
+    one per line; `label` is a short title, which is often just the recipe's key.
+    """
     try:
         doc = yaml.safe_load((ROOT / cwl_rel).read_text())
     except Exception:
         return None
-    if isinstance(doc, dict):
-        text = doc.get("label") or doc.get("doc")
-        if isinstance(text, str):
+    if not isinstance(doc, dict):
+        return None
+    for key in ("doc", "label"):
+        text = doc.get(key)
+        if isinstance(text, list):
+            text = "\n".join(item.strip() for item in text if isinstance(item, str))
+        if isinstance(text, str) and text.strip():
             return text.strip()
     return None
 
@@ -533,8 +543,8 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
     docs.save(client, space=ctx.space, recursive=False)
     repository.save(client, space=ctx.space, recursive=False)
 
-    innovation = ("This is the first version of this workflow recipe."
-                  if prev is None else f"Released as part of {ctx.tag}.")
+    innovation = (f"The first version of this workflow recipe, part of the EBRAINS Workflow Library {ctx.tag}."
+                  if prev is None else f"Part of the EBRAINS Workflow Library {ctx.tag}.")
     has_parts = None
     if has_part_ids:
         has_parts = [WorkflowRecipeVersion.from_id(i, client, release_status="any") for i in has_part_ids]
@@ -546,7 +556,7 @@ def register_version(ctx, recipe_id, key, version, prev_id, cwl_rel, kind, has_p
 
     version_node = WorkflowRecipeVersion(
         full_name=full_name,
-        short_name=key,
+        short_name=f"{key}-{version}",  # e.g. storage-bucket-push-file-0.2; the parent's is just the key
         description=cwl_doc_text(cwl_rel),
         version_identifier=version,
         version_innovation=innovation,

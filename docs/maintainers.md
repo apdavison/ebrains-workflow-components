@@ -228,7 +228,9 @@ any author for whom no KG `Person` is found (one will be created). Then, per cha
      (`…/buckets/ebrains-workflows?prefix=ewl/components/<recipe>/<version>/`), or an example's
      folder in the release's tag folder;
    - `has_parts` = the component versions, for workflow recipes;
-   - `version_innovation`, `short_name`, `version_identifier`, `release_date`;
+   - `short_name` = the recipe's key and version (e.g. `storage-bucket-push-file-0.2`), while the
+     parent's is just the key;
+   - `version_innovation`, `version_identifier`, `release_date`;
    - `developers` = the CWL's `s:author` entries, resolved to existing KG `Person` nodes by ORCID or
      by KG `@id`. An author not already in the KG gets a new `Person` (plus an `ORCID`, for an ORCID
      identifier) created in the release space (`kg_space`, default `computation`); a recipe with no
