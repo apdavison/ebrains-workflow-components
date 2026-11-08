@@ -1,0 +1,302 @@
+{
+    "@context": [
+        {
+            "@base": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/metadata/"
+        },
+        "https://w3id.org/bundle/context"
+    ],
+    "id": "/",
+    "conformsTo": "https://w3id.org/cwl/prov/0.6.0",
+    "manifest": "manifest.json",
+    "createdOn": "2026-11-08T22:16:07.256759",
+    "createdBy": {
+        "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+        "name": "cwltool 3.2.20260413085819"
+    },
+    "authoredBy": null,
+    "aggregates": [
+        {
+            "uri": "urn:hash::sha1:f17b09b7217a4588f0b67457ccc6c884933336a3",
+            "bundledAs": {
+                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/f1/f17b09b7217a4588f0b67457ccc6c884933336a3",
+                "folder": "/data/f1/",
+                "filename": "f17b09b7217a4588f0b67457ccc6c884933336a3"
+            },
+            "mediatype": "text/plain; charset='UTF-8'"
+        },
+        {
+            "uri": "urn:hash::sha1:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e",
+            "bundledAs": {
+                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/2f/2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e",
+                "folder": "/data/2f/",
+                "filename": "2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e"
+            },
+            "mediatype": "text/plain; charset='UTF-8'"
+        },
+        {
+            "uri": "urn:hash::sha1:84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe",
+            "bundledAs": {
+                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/84/84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe",
+                "folder": "/data/84/",
+                "filename": "84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe"
+            }
+        },
+        {
+            "uri": "urn:hash::sha1:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d",
+            "bundledAs": {
+                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/8e/8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d",
+                "folder": "/data/8e/",
+                "filename": "8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+            },
+            "mediatype": "text/plain; charset='UTF-8'"
+        },
+        {
+            "uri": "urn:hash::sha1:fef84a77744d79b10cc92e0e259a99fbb515d9da",
+            "bundledAs": {
+                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/fe/fef84a77744d79b10cc92e0e259a99fbb515d9da",
+                "folder": "/data/fe/",
+                "filename": "fef84a77744d79b10cc92e0e259a99fbb515d9da"
+            }
+        },
+        {
+            "uri": "urn:hash::sha1:f59479631ca27bed7c6cac058272e085c8015f85",
+            "bundledAs": {
+                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/f5/f59479631ca27bed7c6cac058272e085c8015f85",
+                "folder": "/data/f5/",
+                "filename": "f59479631ca27bed7c6cac058272e085c8015f85"
+            }
+        },
+        {
+            "uri": "urn:hash::sha1:bf164fb7136dc269216e1cb37d30d7c8c755d039",
+            "bundledAs": {
+                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/bf/bf164fb7136dc269216e1cb37d30d7c8c755d039",
+                "folder": "/data/bf/",
+                "filename": "bf164fb7136dc269216e1cb37d30d7c8c755d039"
+            }
+        },
+        {
+            "uri": "urn:hash::sha1:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5",
+            "bundledAs": {
+                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/17/17bfb080c3dd211a3d121c3f31a3c56a79e30dc5",
+                "folder": "/data/17/",
+                "filename": "17bfb080c3dd211a3d121c3f31a3c56a79e30dc5"
+            }
+        },
+        {
+            "uri": "../workflow/primary-job.json",
+            "mediatype": "application/json",
+            "conformsTo": null,
+            "createdOn": "2026-11-08T22:16:07.256824",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "../metadata/provenance/primary.cwlprov.xml",
+            "mediatype": "application/xml",
+            "conformsTo": [
+                "http://www.w3.org/TR/2013/NOTE-prov-xml-20130430/",
+                "https://w3id.org/cwl/prov/0.6.0"
+            ],
+            "createdOn": "2026-11-08T22:16:07.256836",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "../metadata/provenance/primary.cwlprov.provn",
+            "mediatype": "text/provenance-notation; charset=\"UTF-8\"",
+            "conformsTo": [
+                "http://www.w3.org/TR/2013/REC-prov-n-20130430/",
+                "https://w3id.org/cwl/prov/0.6.0"
+            ],
+            "createdOn": "2026-11-08T22:16:07.256844",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "../metadata/provenance/primary.cwlprov.nt",
+            "mediatype": "application/n-triples",
+            "conformsTo": [
+                "http://www.w3.org/TR/2013/REC-prov-o-20130430/",
+                "https://w3id.org/cwl/prov/0.6.0"
+            ],
+            "createdOn": "2026-11-08T22:16:07.256851",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "../metadata/provenance/primary.cwlprov.jsonld",
+            "mediatype": "application/ld+json",
+            "conformsTo": [
+                "http://www.w3.org/TR/2013/REC-prov-o-20130430/",
+                "https://w3id.org/cwl/prov/0.6.0"
+            ],
+            "createdOn": "2026-11-08T22:16:07.256857",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": null,
+            "mediatype": null,
+            "conformsTo": null,
+            "createdOn": "2026-11-08T22:16:05.678717",
+            "bundledAs": null
+        },
+        {
+            "uri": null,
+            "mediatype": null,
+            "conformsTo": null,
+            "createdOn": "2026-11-08T22:03:04.938697",
+            "bundledAs": null
+        },
+        {
+            "uri": "../workflow/packed.cwl",
+            "mediatype": "text/x+yaml; charset=\"UTF-8\"",
+            "conformsTo": "https://w3id.org/cwl/",
+            "createdOn": "2026-11-08T22:16:07.256875",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "../metadata/logs/engine.e85c4e24-c747-47e4-bb85-20a380cea02d.txt",
+            "mediatype": "text/plain; charset='UTF-8'",
+            "conformsTo": null,
+            "createdOn": "2026-11-08T22:16:07.256881",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": null,
+            "mediatype": null,
+            "conformsTo": null,
+            "createdOn": "2026-11-08T22:03:04.936200",
+            "bundledAs": null
+        },
+        {
+            "uri": null,
+            "mediatype": null,
+            "conformsTo": null,
+            "createdOn": "2026-11-08T22:03:04.933630",
+            "bundledAs": null
+        },
+        {
+            "uri": "../metadata/provenance/primary.cwlprov.ttl",
+            "mediatype": "text/turtle; charset=\"UTF-8\"",
+            "conformsTo": [
+                "http://www.w3.org/TR/2013/REC-prov-o-20130430/",
+                "https://w3id.org/cwl/prov/0.6.0"
+            ],
+            "createdOn": "2026-11-08T22:16:07.256899",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "../metadata/provenance/primary.cwlprov.json",
+            "mediatype": "application/json",
+            "conformsTo": [
+                "http://www.w3.org/Submission/2013/SUBM-prov-json-20130424/",
+                "https://w3id.org/cwl/prov/0.6.0"
+            ],
+            "createdOn": "2026-11-08T22:16:07.256905",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "../workflow/primary-output.json",
+            "mediatype": "application/json",
+            "conformsTo": null,
+            "createdOn": "2026-11-08T22:16:07.256911",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "urn:uuid:93193bed-2eb9-42c9-8489-da0a8df7c4fe",
+            "createdOn": "2026-11-08T22:16:07.111891",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "urn:uuid:361c4870-2114-4426-8374-8a37c51c02db",
+            "createdOn": "2026-11-08T22:16:07.181668",
+            "createdBy": {
+                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        }
+    ],
+    "annotations": [
+        {
+            "uri": "urn:uuid:9b30334a-7d54-4d8c-8c02-4f39764a615c",
+            "about": "urn:uuid:5fb9fd4f-3618-4fb0-942a-0ce438db4371",
+            "content": "/",
+            "oa:motivatedBy": {
+                "@id": "oa:describing"
+            }
+        },
+        {
+            "uri": "urn:uuid:415c71d8-b44c-4287-bad5-e0539f074a6a",
+            "about": "urn:uuid:5fb9fd4f-3618-4fb0-942a-0ce438db4371",
+            "content": [
+                "provenance/primary.cwlprov.xml",
+                "provenance/primary.cwlprov.provn",
+                "provenance/primary.cwlprov.nt",
+                "provenance/primary.cwlprov.jsonld",
+                "provenance/primary.cwlprov.ttl",
+                "provenance/primary.cwlprov.json"
+            ],
+            "oa:motivatedBy": {
+                "@id": "http://www.w3.org/ns/prov#has_provenance"
+            }
+        },
+        {
+            "uri": "urn:uuid:64dd5f1e-7da7-4b21-9c4f-260ad6b6d054",
+            "about": "../workflow/packed.cwl",
+            "content": null,
+            "oa:motivatedBy": {
+                "@id": "oa:highlighting"
+            }
+        },
+        {
+            "uri": "urn:uuid:baaa4a76-38b1-4265-8bce-bc1860a35a43",
+            "about": "urn:uuid:5fb9fd4f-3618-4fb0-942a-0ce438db4371",
+            "content": [
+                "../workflow/packed.cwl",
+                "../workflow/primary-job.json"
+            ],
+            "oa:motivatedBy": {
+                "@id": "oa:linking"
+            }
+        },
+        {
+            "uri": "urn:uuid:27bbea09-5d56-4bb3-ad3e-2f6b0e5ff3a7",
+            "about": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+            "content": [
+                "metadata/logs/engine.e85c4e24-c747-47e4-bb85-20a380cea02d.txt"
+            ],
+            "oa:motivatedBy": {
+                "@id": "https://w3id.org/cwl/prov#log"
+            }
+        }
+    ]
+}

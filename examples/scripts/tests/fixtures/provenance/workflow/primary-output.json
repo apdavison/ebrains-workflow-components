@@ -1,0 +1,23 @@
+{
+    "combined": {
+        "location": "../data/bf/bf164fb7136dc269216e1cb37d30d7c8c755d039",
+        "basename": "combined.txt",
+        "nameroot": "combined",
+        "nameext": ".txt",
+        "class": "File",
+        "checksum": "sha1$bf164fb7136dc269216e1cb37d30d7c8c755d039",
+        "size": 213,
+        "http://commonwl.org/cwltool#generation": 0,
+        "@id": "urn:uuid:356528b3-2a97-4bb8-a03e-82dfe8f59704"
+    },
+    "note": {
+        "class": "File",
+        "basename": "note.txt",
+        "location": "../data/17/17bfb080c3dd211a3d121c3f31a3c56a79e30dc5",
+        "nameroot": "note",
+        "nameext": ".txt",
+        "size": 31,
+        "checksum": "sha1$17bfb080c3dd211a3d121c3f31a3c56a79e30dc5",
+        "@id": "urn:uuid:e3aded9d-b89e-43a1-ac6c-c0b4f7bb84ec"
+    }
+}

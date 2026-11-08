@@ -1,0 +1,7 @@
+# a small file from this project's repository (its GitHub mirror), at a fixed commit, given both as
+# a File and as a URL to download
+remote_file:
+  class: File
+  location: "https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md"
+file_url: "https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md"
+token: "not-a-real-token"

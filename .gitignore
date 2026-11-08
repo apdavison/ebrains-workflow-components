@@ -12,6 +12,8 @@ env
 *.json
 *.npz
 *.pdf
+# ...but not the CWLProv research object that the converter tests use
+!/examples/scripts/tests/fixtures/provenance/**
 
 # stdout and stderr files
 **/o.txt

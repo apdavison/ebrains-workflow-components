@@ -1,0 +1,16 @@
+29195342928008489a948c23f8d5c1f72ef85a94  workflow/packed.cwl
+855700d14b64cb0813716b434cd8a16ba1a0f0e4  workflow/primary-job.json
+212c241d122faa671cb376e060ba4481de12fd15  metadata/provenance/primary.cwlprov.xml
+a7a28aadb628dd48324fe45d459595143fd16765  metadata/provenance/primary.cwlprov.provn
+2674bb6e3b67b6860d1f22f1b9afa082e3951e83  metadata/provenance/primary.cwlprov.json
+9d249880896e4bad5f83dbba4729a7ae1e4406ea  metadata/provenance/primary.cwlprov.ttl
+cf18843daf0c11049959fc338af0be29225a943f  metadata/provenance/primary.cwlprov.nt
+0977e71492391cf4f7970105843e813054ca115b  metadata/provenance/primary.cwlprov.jsonld
+6d4178b24834b21338eb69492524eabece6a7ef7  workflow/primary-output.json
+ac3495c4dabeea8fa9396e7492f12834c0cff382  snapshot/fixture_workflow.cwl
+67bc2f6645bd2afd29be47a3b5dcd32f579cce7a  snapshot/concat.cwl
+7d36b915e64e13b1258d72edd57c927d89d7c7c3  snapshot/count.cwl
+78f452ca58dfc3b13fd9031d86b9ab5d9f743661  snapshot/download.cwl
+791aa2f55474359c3fe22df41137cba06101d71b  metadata/logs/engine.e85c4e24-c747-47e4-bb85-20a380cea02d.txt
+f5fa97293e2299c67d52f5e840718cc6eff323c0  metadata/manifest.json
+6c1e1b3588735c66ab4676bc5231eea7bd5c54fc  bag-info.txt

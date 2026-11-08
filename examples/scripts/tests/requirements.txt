@@ -1,0 +1,5 @@
+# for the converter tests (pytest examples/scripts/tests; see the CI job test_converter); the
+# converter itself needs rdflib and requests
+pytest==9.2.0
+rdflib==7.6.0
+requests==2.34.2

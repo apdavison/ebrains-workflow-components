@@ -1,0 +1,11 @@
+{
+    "remote_file": {
+        "class": "File",
+        "location": "https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md",
+        "basename": "README.md",
+        "nameroot": "README",
+        "nameext": ".md"
+    },
+    "file_url": "https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md",
+    "token": "not-a-real-token"
+}

@@ -1,0 +1,388 @@
+<?xml version='1.0' encoding='ASCII'?>
+<prov:document xmlns:wfprov="http://purl.org/wf4ever/wfprov#" xmlns:wfdesc="http://purl.org/wf4ever/wfdesc#" xmlns:cwlprov="https://w3id.org/cwl/prov#" xmlns:foaf="http://xmlns.com/foaf/0.1/" xmlns:schema="http://schema.org/" xmlns:orcid="https://orcid.org/" xmlns:id="urn:uuid:" xmlns:data="urn:hash::sha1:" xmlns:sha256="nih:sha-256;" xmlns:researchobject="arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/" xmlns:metadata="arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/metadata/" xmlns:provenance="arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/metadata/provenance/" xmlns:wf="arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#" xmlns:input="arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/primary-job.json#" xmlns:wf4ever="http://purl.org/wf4ever/wf4ever#" xmlns:prov="http://www.w3.org/ns/prov#" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <prov:agent prov:id="id:b4db81ba-9b55-484c-9d51-c830d2c11e93"/>
+  <prov:softwareAgent prov:id="id:e85c4e24-c747-47e4-bb85-20a380cea02d">
+    <prov:label>cwltool 3.2.20260413085819</prov:label>
+    <prov:type xsi:type="xsd:QName">wfprov:WorkflowEngine</prov:type>
+  </prov:softwareAgent>
+  <prov:wasStartedBy>
+    <prov:activity prov:ref="id:e85c4e24-c747-47e4-bb85-20a380cea02d"/>
+    <prov:starter prov:ref="id:b4db81ba-9b55-484c-9d51-c830d2c11e93"/>
+    <prov:time>2026-11-08T22:16:06.605722</prov:time>
+  </prov:wasStartedBy>
+  <prov:activity prov:id="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371">
+    <prov:startTime>2026-11-08T22:16:06.605737</prov:startTime>
+    <prov:label>Run of workflow/packed.cwl#main</prov:label>
+    <prov:type xsi:type="xsd:QName">wfprov:WorkflowRun</prov:type>
+  </prov:activity>
+  <prov:wasAssociatedWith>
+    <prov:activity prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:agent prov:ref="id:e85c4e24-c747-47e4-bb85-20a380cea02d"/>
+    <prov:plan prov:ref="wf:main"/>
+  </prov:wasAssociatedWith>
+  <prov:wasStartedBy>
+    <prov:activity prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:starter prov:ref="id:e85c4e24-c747-47e4-bb85-20a380cea02d"/>
+    <prov:time>2026-11-08T22:16:06.605754</prov:time>
+  </prov:wasStartedBy>
+  <prov:plan prov:id="wf:main">
+    <prov:label>Prospective provenance</prov:label>
+    <prov:type xsi:type="xsd:QName">wfdesc:Workflow</prov:type>
+  </prov:plan>
+  <prov:plan prov:id="wf:main/concat">
+    <prov:type xsi:type="xsd:QName">wfdesc:Process</prov:type>
+  </prov:plan>
+  <prov:entity prov:id="wf:main">
+    <prov:label>Prospective provenance</prov:label>
+    <wfdesc:hasSubProcess xsi:type="xsd:QName">wf:main/concat</wfdesc:hasSubProcess>
+  </prov:entity>
+  <prov:plan prov:id="wf:main/count_download">
+    <prov:type xsi:type="xsd:QName">wfdesc:Process</prov:type>
+  </prov:plan>
+  <prov:entity prov:id="wf:main">
+    <prov:label>Prospective provenance</prov:label>
+    <wfdesc:hasSubProcess xsi:type="xsd:QName">wf:main/count_download</wfdesc:hasSubProcess>
+  </prov:entity>
+  <prov:plan prov:id="wf:main/describe">
+    <prov:type xsi:type="xsd:QName">wfdesc:Process</prov:type>
+  </prov:plan>
+  <prov:entity prov:id="wf:main">
+    <prov:label>Prospective provenance</prov:label>
+    <wfdesc:hasSubProcess xsi:type="xsd:QName">wf:main/describe</wfdesc:hasSubProcess>
+  </prov:entity>
+  <prov:plan prov:id="wf:main/count_remote">
+    <prov:type xsi:type="xsd:QName">wfdesc:Process</prov:type>
+  </prov:plan>
+  <prov:entity prov:id="wf:main">
+    <prov:label>Prospective provenance</prov:label>
+    <wfdesc:hasSubProcess xsi:type="xsd:QName">wf:main/count_remote</wfdesc:hasSubProcess>
+  </prov:entity>
+  <prov:plan prov:id="wf:main/download">
+    <prov:type xsi:type="xsd:QName">wfdesc:Process</prov:type>
+  </prov:plan>
+  <prov:entity prov:id="wf:main">
+    <prov:label>Prospective provenance</prov:label>
+    <wfdesc:hasSubProcess xsi:type="xsd:QName">wf:main/download</wfdesc:hasSubProcess>
+  </prov:entity>
+  <prov:entity prov:id="data:f17b09b7217a4588f0b67457ccc6c884933336a3">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <prov:value xsi:type="xsd:string">https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md</prov:value>
+  </prov:entity>
+  <prov:used>
+    <prov:activity prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:entity prov:ref="data:f17b09b7217a4588f0b67457ccc6c884933336a3"/>
+    <prov:time>2026-11-08T22:16:06.845307</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/file_url</prov:role>
+  </prov:used>
+  <prov:entity prov:id="data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <prov:value xsi:type="xsd:string">not-a-real-token</prov:value>
+  </prov:entity>
+  <prov:used>
+    <prov:activity prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:entity prov:ref="data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e"/>
+    <prov:time>2026-11-08T22:16:06.845685</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/token</prov:role>
+  </prov:used>
+  <prov:activity prov:id="id:255711db-f14b-44ff-b0fb-ff869a18c6b6">
+    <prov:label>Run of workflow/packed.cwl#main/</prov:label>
+    <prov:type xsi:type="xsd:QName">wfprov:ProcessRun</prov:type>
+  </prov:activity>
+  <prov:wasAssociatedWith>
+    <prov:activity prov:ref="id:255711db-f14b-44ff-b0fb-ff869a18c6b6"/>
+    <prov:agent prov:ref="id:e85c4e24-c747-47e4-bb85-20a380cea02d"/>
+    <prov:plan prov:ref="wf:main/"/>
+  </prov:wasAssociatedWith>
+  <prov:wasStartedBy>
+    <prov:activity prov:ref="id:255711db-f14b-44ff-b0fb-ff869a18c6b6"/>
+    <prov:starter prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:06.845986</prov:time>
+  </prov:wasStartedBy>
+  <prov:activity prov:id="id:2db1495f-64f9-405d-99d7-21fe94f5918f">
+    <prov:label>Run of workflow/packed.cwl#main/count_remote</prov:label>
+    <prov:type xsi:type="xsd:QName">wfprov:ProcessRun</prov:type>
+  </prov:activity>
+  <prov:wasAssociatedWith>
+    <prov:activity prov:ref="id:2db1495f-64f9-405d-99d7-21fe94f5918f"/>
+    <prov:agent prov:ref="id:e85c4e24-c747-47e4-bb85-20a380cea02d"/>
+    <prov:plan prov:ref="wf:main/count_remote"/>
+  </prov:wasAssociatedWith>
+  <prov:wasStartedBy>
+    <prov:activity prov:ref="id:2db1495f-64f9-405d-99d7-21fe94f5918f"/>
+    <prov:starter prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.099864</prov:time>
+  </prov:wasStartedBy>
+  <prov:entity prov:id="data:84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+  </prov:entity>
+  <prov:entity prov:id="id:9ae5add4-a554-4022-8edc-f8a56fc22242">
+    <prov:type xsi:type="xsd:QName">wf4ever:File</prov:type>
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <cwlprov:basename>README-count.txt</cwlprov:basename>
+    <cwlprov:nameext>.txt</cwlprov:nameext>
+    <cwlprov:nameroot>README-count</cwlprov:nameroot>
+  </prov:entity>
+  <prov:specializationOf>
+    <prov:specificEntity prov:ref="id:9ae5add4-a554-4022-8edc-f8a56fc22242"/>
+    <prov:generalEntity prov:ref="data:84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe"/>
+  </prov:specializationOf>
+  <prov:wasGeneratedBy>
+    <prov:entity prov:ref="id:9ae5add4-a554-4022-8edc-f8a56fc22242"/>
+    <prov:activity prov:ref="id:2db1495f-64f9-405d-99d7-21fe94f5918f"/>
+    <prov:time>2026-11-08T22:16:07.109089</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/count_remote/count</prov:role>
+  </prov:wasGeneratedBy>
+  <prov:collection prov:id="id:93193bed-2eb9-42c9-8489-da0a8df7c4fe">
+    <prov:type xsi:type="xsd:QName">prov:Dictionary</prov:type>
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <prov:hadDictionaryMember xsi:type="xsd:QName">id:1808c00b-8301-4c40-9da2-679cc2313171</prov:hadDictionaryMember>
+    <prov:hadDictionaryMember xsi:type="xsd:QName">id:5046409b-cd27-4852-94a0-c6f6d33a3704</prov:hadDictionaryMember>
+  </prov:collection>
+  <prov:entity prov:id="data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <prov:value xsi:type="xsd:string">README.md</prov:value>
+  </prov:entity>
+  <prov:hadMember>
+    <prov:collection prov:ref="id:93193bed-2eb9-42c9-8489-da0a8df7c4fe"/>
+    <prov:entity prov:ref="data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"/>
+  </prov:hadMember>
+  <prov:entity prov:id="id:5046409b-cd27-4852-94a0-c6f6d33a3704">
+    <prov:type xsi:type="xsd:QName">prov:KeyEntityPair</prov:type>
+    <prov:pairEntity xsi:type="xsd:QName">data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d</prov:pairEntity>
+    <prov:pairKey>name</prov:pairKey>
+  </prov:entity>
+  <prov:entity prov:id="cwlprov:None">
+    <prov:label>None</prov:label>
+  </prov:entity>
+  <prov:hadMember>
+    <prov:collection prov:ref="id:93193bed-2eb9-42c9-8489-da0a8df7c4fe"/>
+    <prov:entity prov:ref="cwlprov:None"/>
+  </prov:hadMember>
+  <prov:entity prov:id="id:1808c00b-8301-4c40-9da2-679cc2313171">
+    <prov:type xsi:type="xsd:QName">prov:KeyEntityPair</prov:type>
+    <prov:pairEntity xsi:type="xsd:QName">cwlprov:None</prov:pairEntity>
+    <prov:pairKey>note</prov:pairKey>
+  </prov:entity>
+  <prov:wasGeneratedBy>
+    <prov:entity prov:ref="id:93193bed-2eb9-42c9-8489-da0a8df7c4fe"/>
+    <prov:activity prov:ref="id:2db1495f-64f9-405d-99d7-21fe94f5918f"/>
+    <prov:time>2026-11-08T22:16:07.109089</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/count_remote/summary</prov:role>
+  </prov:wasGeneratedBy>
+  <prov:wasEndedBy>
+    <prov:activity prov:ref="id:2db1495f-64f9-405d-99d7-21fe94f5918f"/>
+    <prov:ender prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.109077</prov:time>
+  </prov:wasEndedBy>
+  <prov:activity prov:id="id:3b2e193e-ecf8-4e38-a6e6-a7d32e96e1c7">
+    <prov:label>Run of workflow/packed.cwl#main/download</prov:label>
+    <prov:type xsi:type="xsd:QName">wfprov:ProcessRun</prov:type>
+  </prov:activity>
+  <prov:wasAssociatedWith>
+    <prov:activity prov:ref="id:3b2e193e-ecf8-4e38-a6e6-a7d32e96e1c7"/>
+    <prov:agent prov:ref="id:e85c4e24-c747-47e4-bb85-20a380cea02d"/>
+    <prov:plan prov:ref="wf:main/download"/>
+  </prov:wasAssociatedWith>
+  <prov:wasStartedBy>
+    <prov:activity prov:ref="id:3b2e193e-ecf8-4e38-a6e6-a7d32e96e1c7"/>
+    <prov:starter prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.113469</prov:time>
+  </prov:wasStartedBy>
+  <prov:entity prov:id="data:f17b09b7217a4588f0b67457ccc6c884933336a3">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <prov:value xsi:type="xsd:string">https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md</prov:value>
+  </prov:entity>
+  <prov:used>
+    <prov:activity prov:ref="id:3b2e193e-ecf8-4e38-a6e6-a7d32e96e1c7"/>
+    <prov:entity prov:ref="data:f17b09b7217a4588f0b67457ccc6c884933336a3"/>
+    <prov:time>2026-11-08T22:16:07.113914</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/download/url</prov:role>
+  </prov:used>
+  <prov:entity prov:id="data:fef84a77744d79b10cc92e0e259a99fbb515d9da">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+  </prov:entity>
+  <prov:entity prov:id="id:8aa2a13b-7008-47bf-bf67-0ddc6d32d327">
+    <prov:type xsi:type="xsd:QName">wf4ever:File</prov:type>
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <cwlprov:basename>README.md</cwlprov:basename>
+    <cwlprov:nameext>.md</cwlprov:nameext>
+    <cwlprov:nameroot>README</cwlprov:nameroot>
+  </prov:entity>
+  <prov:specializationOf>
+    <prov:specificEntity prov:ref="id:8aa2a13b-7008-47bf-bf67-0ddc6d32d327"/>
+    <prov:generalEntity prov:ref="data:fef84a77744d79b10cc92e0e259a99fbb515d9da"/>
+  </prov:specializationOf>
+  <prov:wasGeneratedBy>
+    <prov:entity prov:ref="id:8aa2a13b-7008-47bf-bf67-0ddc6d32d327"/>
+    <prov:activity prov:ref="id:3b2e193e-ecf8-4e38-a6e6-a7d32e96e1c7"/>
+    <prov:time>2026-11-08T22:16:07.169583</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/download/downloaded_file</prov:role>
+  </prov:wasGeneratedBy>
+  <prov:wasEndedBy>
+    <prov:activity prov:ref="id:3b2e193e-ecf8-4e38-a6e6-a7d32e96e1c7"/>
+    <prov:ender prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.169573</prov:time>
+  </prov:wasEndedBy>
+  <prov:activity prov:id="id:15541102-9cf7-4abb-af88-66d9fc367550">
+    <prov:label>Run of workflow/packed.cwl#main/count_download</prov:label>
+    <prov:type xsi:type="xsd:QName">wfprov:ProcessRun</prov:type>
+  </prov:activity>
+  <prov:wasAssociatedWith>
+    <prov:activity prov:ref="id:15541102-9cf7-4abb-af88-66d9fc367550"/>
+    <prov:agent prov:ref="id:e85c4e24-c747-47e4-bb85-20a380cea02d"/>
+    <prov:plan prov:ref="wf:main/count_download"/>
+  </prov:wasAssociatedWith>
+  <prov:wasStartedBy>
+    <prov:activity prov:ref="id:15541102-9cf7-4abb-af88-66d9fc367550"/>
+    <prov:starter prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.172851</prov:time>
+  </prov:wasStartedBy>
+  <prov:used>
+    <prov:activity prov:ref="id:15541102-9cf7-4abb-af88-66d9fc367550"/>
+    <prov:entity prov:ref="id:8aa2a13b-7008-47bf-bf67-0ddc6d32d327"/>
+    <prov:time>2026-11-08T22:16:07.173111</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/count_download/input_file</prov:role>
+  </prov:used>
+  <prov:entity prov:id="data:f59479631ca27bed7c6cac058272e085c8015f85">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+  </prov:entity>
+  <prov:entity prov:id="id:28bd5dd7-2efd-4f4b-9400-996b5acbe35e">
+    <prov:type xsi:type="xsd:QName">wf4ever:File</prov:type>
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <cwlprov:basename>README-count.txt</cwlprov:basename>
+    <cwlprov:nameext>.txt</cwlprov:nameext>
+    <cwlprov:nameroot>README-count</cwlprov:nameroot>
+  </prov:entity>
+  <prov:specializationOf>
+    <prov:specificEntity prov:ref="id:28bd5dd7-2efd-4f4b-9400-996b5acbe35e"/>
+    <prov:generalEntity prov:ref="data:f59479631ca27bed7c6cac058272e085c8015f85"/>
+  </prov:specializationOf>
+  <prov:wasGeneratedBy>
+    <prov:entity prov:ref="id:28bd5dd7-2efd-4f4b-9400-996b5acbe35e"/>
+    <prov:activity prov:ref="id:15541102-9cf7-4abb-af88-66d9fc367550"/>
+    <prov:time>2026-11-08T22:16:07.179413</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/count_download/count</prov:role>
+  </prov:wasGeneratedBy>
+  <prov:collection prov:id="id:361c4870-2114-4426-8374-8a37c51c02db">
+    <prov:type xsi:type="xsd:QName">prov:Dictionary</prov:type>
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <prov:hadDictionaryMember xsi:type="xsd:QName">id:28353395-f26b-4a6a-be93-aa6e3a813291</prov:hadDictionaryMember>
+    <prov:hadDictionaryMember xsi:type="xsd:QName">id:3a2e2d71-0e9c-43c6-bc5f-b08866fa00ce</prov:hadDictionaryMember>
+  </prov:collection>
+  <prov:entity prov:id="data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <prov:value xsi:type="xsd:string">README.md</prov:value>
+  </prov:entity>
+  <prov:hadMember>
+    <prov:collection prov:ref="id:361c4870-2114-4426-8374-8a37c51c02db"/>
+    <prov:entity prov:ref="data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"/>
+  </prov:hadMember>
+  <prov:entity prov:id="id:28353395-f26b-4a6a-be93-aa6e3a813291">
+    <prov:type xsi:type="xsd:QName">prov:KeyEntityPair</prov:type>
+    <prov:pairEntity xsi:type="xsd:QName">data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d</prov:pairEntity>
+    <prov:pairKey>name</prov:pairKey>
+  </prov:entity>
+  <prov:entity prov:id="cwlprov:None">
+    <prov:label>None</prov:label>
+  </prov:entity>
+  <prov:hadMember>
+    <prov:collection prov:ref="id:361c4870-2114-4426-8374-8a37c51c02db"/>
+    <prov:entity prov:ref="cwlprov:None"/>
+  </prov:hadMember>
+  <prov:entity prov:id="id:3a2e2d71-0e9c-43c6-bc5f-b08866fa00ce">
+    <prov:type xsi:type="xsd:QName">prov:KeyEntityPair</prov:type>
+    <prov:pairEntity xsi:type="xsd:QName">cwlprov:None</prov:pairEntity>
+    <prov:pairKey>note</prov:pairKey>
+  </prov:entity>
+  <prov:wasGeneratedBy>
+    <prov:entity prov:ref="id:361c4870-2114-4426-8374-8a37c51c02db"/>
+    <prov:activity prov:ref="id:15541102-9cf7-4abb-af88-66d9fc367550"/>
+    <prov:time>2026-11-08T22:16:07.179413</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/count_download/summary</prov:role>
+  </prov:wasGeneratedBy>
+  <prov:wasEndedBy>
+    <prov:activity prov:ref="id:15541102-9cf7-4abb-af88-66d9fc367550"/>
+    <prov:ender prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.179405</prov:time>
+  </prov:wasEndedBy>
+  <prov:activity prov:id="id:880936de-ccbb-4f88-adeb-864875374da7">
+    <prov:label>Run of workflow/packed.cwl#main/concat</prov:label>
+    <prov:type xsi:type="xsd:QName">wfprov:ProcessRun</prov:type>
+  </prov:activity>
+  <prov:wasAssociatedWith>
+    <prov:activity prov:ref="id:880936de-ccbb-4f88-adeb-864875374da7"/>
+    <prov:agent prov:ref="id:e85c4e24-c747-47e4-bb85-20a380cea02d"/>
+    <prov:plan prov:ref="wf:main/concat"/>
+  </prov:wasAssociatedWith>
+  <prov:wasStartedBy>
+    <prov:activity prov:ref="id:880936de-ccbb-4f88-adeb-864875374da7"/>
+    <prov:starter prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.183481</prov:time>
+  </prov:wasStartedBy>
+  <prov:entity prov:id="data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <prov:value xsi:type="xsd:string">not-a-real-token</prov:value>
+  </prov:entity>
+  <prov:used>
+    <prov:activity prov:ref="id:880936de-ccbb-4f88-adeb-864875374da7"/>
+    <prov:entity prov:ref="data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e"/>
+    <prov:time>2026-11-08T22:16:07.184247</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/concat/token</prov:role>
+  </prov:used>
+  <prov:entity prov:id="data:bf164fb7136dc269216e1cb37d30d7c8c755d039">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+  </prov:entity>
+  <prov:entity prov:id="id:356528b3-2a97-4bb8-a03e-82dfe8f59704">
+    <prov:type xsi:type="xsd:QName">wf4ever:File</prov:type>
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <cwlprov:basename>combined.txt</cwlprov:basename>
+    <cwlprov:nameext>.txt</cwlprov:nameext>
+    <cwlprov:nameroot>combined</cwlprov:nameroot>
+  </prov:entity>
+  <prov:specializationOf>
+    <prov:specificEntity prov:ref="id:356528b3-2a97-4bb8-a03e-82dfe8f59704"/>
+    <prov:generalEntity prov:ref="data:bf164fb7136dc269216e1cb37d30d7c8c755d039"/>
+  </prov:specializationOf>
+  <prov:wasGeneratedBy>
+    <prov:entity prov:ref="id:356528b3-2a97-4bb8-a03e-82dfe8f59704"/>
+    <prov:activity prov:ref="id:880936de-ccbb-4f88-adeb-864875374da7"/>
+    <prov:time>2026-11-08T22:16:07.196787</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/concat/combined</prov:role>
+  </prov:wasGeneratedBy>
+  <prov:wasEndedBy>
+    <prov:activity prov:ref="id:880936de-ccbb-4f88-adeb-864875374da7"/>
+    <prov:ender prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.196775</prov:time>
+  </prov:wasEndedBy>
+  <prov:wasGeneratedBy>
+    <prov:entity prov:ref="id:356528b3-2a97-4bb8-a03e-82dfe8f59704"/>
+    <prov:activity prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.201125</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/primary/combined</prov:role>
+  </prov:wasGeneratedBy>
+  <prov:entity prov:id="data:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5">
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+  </prov:entity>
+  <prov:entity prov:id="id:e3aded9d-b89e-43a1-ac6c-c0b4f7bb84ec">
+    <prov:type xsi:type="xsd:QName">wf4ever:File</prov:type>
+    <prov:type xsi:type="xsd:QName">wfprov:Artifact</prov:type>
+    <cwlprov:basename>note.txt</cwlprov:basename>
+    <cwlprov:nameext>.txt</cwlprov:nameext>
+    <cwlprov:nameroot>note</cwlprov:nameroot>
+  </prov:entity>
+  <prov:specializationOf>
+    <prov:specificEntity prov:ref="id:e3aded9d-b89e-43a1-ac6c-c0b4f7bb84ec"/>
+    <prov:generalEntity prov:ref="data:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5"/>
+  </prov:specializationOf>
+  <prov:wasGeneratedBy>
+    <prov:entity prov:ref="id:e3aded9d-b89e-43a1-ac6c-c0b4f7bb84ec"/>
+    <prov:activity prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:time>2026-11-08T22:16:07.201125</prov:time>
+    <prov:role xsi:type="xsd:QName">wf:main/primary/note</prov:role>
+  </prov:wasGeneratedBy>
+  <prov:wasEndedBy>
+    <prov:activity prov:ref="id:5fb9fd4f-3618-4fb0-942a-0ce438db4371"/>
+    <prov:ender prov:ref="id:e85c4e24-c747-47e4-bb85-20a380cea02d"/>
+    <prov:time>2026-11-08T22:16:07.202362</prov:time>
+  </prov:wasEndedBy>
+</prov:document>
