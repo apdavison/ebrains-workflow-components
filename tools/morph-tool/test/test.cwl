@@ -34,7 +34,8 @@ inputs:
 
   output_file: string
 
-  output_format: string
+  output_format:
+    type: {type: enum, symbols: [SWC, ASC, H5]}
 
   nrn_order: boolean
 
@@ -122,22 +123,37 @@ steps:
         
         out: [output_stdout, output_stderr, output_file]
 
-    # test-convert-folder:
-    #     run: ../convert-folder.cwl
-    #     in:
-    #         output_format: output_format
-    #         quiet: quiet
-    #         noquiet: noquiet
-    #         nrn_order: nrn_order
-    #         recenter: recenter
-    #         single_point_soma: single_point_soma
-    #         sanitize: sanitize
-    #         ensure_NRN_area: ensure_NRN_area
-    #         ncores: ncores
-    #         input_morph: input_file_morph1
-    #         output_morph: output_file
-        
-    #     out: [output_stdout, output_stderr, output_dir]
+    make-folder:
+        run:
+            class: ExpressionTool
+            inputs:
+                morph1: File
+                morph2: File
+            outputs:
+                folder: Directory
+            expression: |
+                ${ return {"folder": {"class": "Directory", "basename": "morphologies",
+                                      "listing": [inputs.morph1, inputs.morph2]}}; }
+        in:
+            morph1: input_file_morph1
+            morph2: input_file_morph2
+        out: [folder]
+
+    test-convert-folder:
+        run: ../convert-folder.cwl
+        in:
+            output_format: output_format
+            quiet: quiet
+            noquiet: noquiet
+            nrn_order: nrn_order
+            recenter: recenter
+            single_point_soma: single_point_soma
+            sanitize: sanitize
+            ensure_NRN_area: ensure_NRN_area
+            ncores: ncores
+            input_morph: make-folder/folder
+            output_morph: {default: converted}
+        out: [output_stdout, output_stderr, output_dir]
 
 outputs:
     output_morph_simplify:
@@ -177,7 +193,7 @@ outputs:
     convert_file_stderr:
         type: File
         outputSource: test-convert-file/output_stderr
-    # output_dir_convert_folder:
-    #     type: Directory
-    #     outputSource: test-convert-folder/output_dir
+    output_dir_convert_folder:
+        type: Directory
+        outputSource: test-convert-folder/output_dir
 

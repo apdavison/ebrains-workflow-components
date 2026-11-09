@@ -9,6 +9,14 @@ baseCommand: ["morph-tool", "convert", "folder"]
 stdout: stdout.txt
 stderr: stderr.txt
 
+requirements:
+  InlineJavascriptRequirement: {}
+  # morph-tool needs the output directory to exist
+  InitialWorkDirRequirement:
+    listing:
+      - entry: "$({class: 'Directory', basename: inputs.output_morph, listing: []})"
+        writable: true
+
 hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/morph-tool:latest
@@ -108,7 +116,19 @@ outputs:
   output_stdout:
     type: stdout
   output_stderr:
-    type: stderr
+    type: File
+    outputBinding:
+      glob: stderr.txt
+      # morph-tool exits with 0 even if some morphologies couldn't be converted, leaving truncated
+      # output files, so the step fails if it reports any (standard error is limited to 64 KiB
+      # here, which a folder of a few hundred morphologies should stay within)
+      loadContents: true
+      outputEval: |
+        ${
+          var report = self[0].contents.match(/The following morphologies could not be converted: (.*)/);
+          if (report) { throw "morph-tool could not convert " + report[1]; }
+          return self[0];
+        }
 
 
 s:keywords: ["neuron morphology"]

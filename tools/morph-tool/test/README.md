@@ -1,4 +1,4 @@
-The workflow **test.cwl** tests the morph-tool components, except convert-folder, with 2 different files
+The workflow **test.cwl** tests the morph-tool components with 2 different files
 - **2013_03_06_cell08_876_H41_05_Cell2.ASC** ([DOI](https://doi.org/10.25493/HW89-4SD))
 - **2013_03_06_cell11_1125_H41_06.ASC** ([DOI](https://doi.org/10.25493/D9AF-Z08))
 
