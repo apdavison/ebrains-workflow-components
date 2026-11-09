@@ -12,6 +12,10 @@ Available examples:
 - [`butterworth-wavelet/`](butterworth-wavelet/) — download experimental data
   from an EBRAINS dataset, apply a Butterworth band-pass filter and a wavelet
   transform with Elephant, then upload the results to EBRAINS Bucket storage.
+- [`ephys-feature-extraction/`](ephys-feature-extraction/) — download a current
+  and a voltage trace of a single-cell recording from an EBRAINS dataset, extract
+  electrophysiological features from them with BluePyEfe, then upload the features
+  to EBRAINS Bucket storage.
 
 ## Running an example
 

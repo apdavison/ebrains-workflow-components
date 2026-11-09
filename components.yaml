@@ -192,3 +192,9 @@ examples:
       version_id: https://kg.ebrains.eu/api/instances/b70d2eda-174b-4b48-95b9-cd793ca0950a
       release_date: "2026-11-04"
       cwl_blob: c5c01355dfcdb0e51099d5d888ae0ca15eb0ba48
+  ephys-feature-extraction:
+    type: workflow
+    cwl: examples/ephys-feature-extraction/ephys_feature_extraction.cwl
+    recipe_id: https://kg.ebrains.eu/api/instances/7673a691-e445-4db1-a96d-13c284f0caa1
+    current_version: "0.1"
+    last_released: null
