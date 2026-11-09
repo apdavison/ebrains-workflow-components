@@ -259,3 +259,16 @@ def test_directory_input_on_the_command_line(record):
     listing = stage(record, "List a folder")
     assert listing["launch_config"]["arguments"] == ["ls", "-1", "gathered"]
     assert sorted(i["file_name"] for i in listing["input"]) == ["1-README-count.txt", "2-README-count.txt"]
+
+
+def test_remote_file_output_takes_an_openminds_content_type():
+    # the storage components' format comes from Python's mimetypes, which can give types that
+    # aren't openMINDS content types (e.g. application/x-hdf5 for .h5), which the Prov API rejects
+    item = {"role": "#main/push/remote_files", "location": "https://data-proxy.example/b/x.h5",
+            "basename": "x.h5", "checksum": "sha1$0123abcd", "size": 10, "format": "application/x-hdf5"}
+    output = conv.remote_file_output(item, "remote_files")
+    assert output == {"description": "remote_files", "file_name": "x.h5", "format": None,
+                      "hash": {"algorithm": "SHA-1", "value": "0123abcd"},
+                      "location": "https://data-proxy.example/b/x.h5", "size": 10}
+    item = {**item, "basename": "summary.json", "format": "application/json"}
+    assert conv.remote_file_output(item, "remote_files")["format"] == "application/json"

@@ -504,6 +504,28 @@ def job_value_as_input(value, role):
     return {"role": role, "value": value}
 
 
+def remote_file_output(item, key):
+    """
+    An output for a remote file record (location, basename, checksum, size, format), as the storage
+    components output for each uploaded file. Its content type is guessed from its name, like that
+    of every other file: the Prov API only takes openMINDS content types, which the record's
+    format (from Python's mimetypes, e.g. "application/x-hdf5") needn't be.
+    """
+    if item.get("checksum"):
+        hash_alg, hash_val = item["checksum"].split("$")
+        hash = {"algorithm": hash_alg_lookup[hash_alg], "value": hash_val}
+    else:
+        hash = None
+    return {
+        "description": key,
+        "file_name": item["basename"],
+        "format": guess_content_type(item["basename"]),
+        "hash": hash,
+        "location": item["location"],
+        "size": item["size"]
+    }
+
+
 def io_sort_key(item):
     """Inputs and outputs are listed by file name, then by KG ID (references have no file name)."""
     return (item.get("file_name") or "", item.get("file_id") or "", item.get("location") or "")
@@ -617,22 +639,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
                 "size": item["size"]
             })
         elif "location" in item:
-            if "checksum" in item:
-                hash_alg, hash_val = item["checksum"].split("$")
-                hash = {
-                    "algorithm": hash_alg_lookup[hash_alg],
-                    "value": hash_val,
-                }
-            else:
-                hash = None
-            outputs.append({
-                "description": key,
-                "file_name": item["basename"],
-                "format": item["format"] or guess_content_type(item["basename"]),
-                "hash": hash,
-                "location": item["location"],
-                "size": item["size"]
-            })
+            outputs.append(remote_file_output(item, key))
         else:
             if "contents" in item:
                 if isinstance(item["contents"][0], dict):
