@@ -17,6 +17,9 @@ repos:
     rev: v1.5.0
     hooks:
       - id: detect-secrets
-        # the git and image hashes that the release records in components.yaml aren't secrets
+        # the git and image hashes that the release records in components.yaml, and the
+        # content-addressed file names in a CWLProv research object's manifest (the converter
+        # tests' fixture), aren't secrets
         args: ['--baseline', '.secrets.baseline',
-               '--exclude-lines', '^\s*(cwl_blob|source_tree|image_digest): ']
+               '--exclude-lines', '^\s*(cwl_blob|source_tree|image_digest): ',
+               '--exclude-lines', '^\s*"filename": "[0-9a-f]{40}",?$']
