@@ -1,0 +1,6 @@
+Bag-Software-Agent: cwltool 3.2.20260413085819
+BagIt-Profile-Identifier: https://w3id.org/ro/bagit/profile
+Bagging-Date: 2026-11-08
+External-Description: Research Object of CWL workflow run
+External-Identifier: arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/
+Payload-Oxum: 1458.13

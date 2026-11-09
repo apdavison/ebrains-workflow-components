@@ -1,0 +1,1164 @@
+{
+  "prefix": {
+    "wfprov": "http://purl.org/wf4ever/wfprov#",
+    "wfdesc": "http://purl.org/wf4ever/wfdesc#",
+    "cwlprov": "https://w3id.org/cwl/prov#",
+    "foaf": "http://xmlns.com/foaf/0.1/",
+    "schema": "http://schema.org/",
+    "orcid": "https://orcid.org/",
+    "id": "urn:uuid:",
+    "data": "urn:hash::sha1:",
+    "sha256": "nih:sha-256;",
+    "researchobject": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/",
+    "metadata": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/metadata/",
+    "provenance": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/metadata/provenance/",
+    "wf": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#",
+    "input": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/primary-job.json#",
+    "wf4ever": "http://purl.org/wf4ever/wf4ever#",
+    "ro": "http://purl.org/wf4ever/ro#",
+    "ore": "http://www.openarchives.org/ore/terms/"
+  },
+  "agent": {
+    "id:5f83b16d-8122-4863-9efe-d3f3fac63650": {},
+    "id:4046f40c-771d-4c2d-b722-b9219f705b54": {
+      "prov:type": [
+        {
+          "$": "wfprov:WorkflowEngine",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:SoftwareAgent",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "prov:label": "cwltool 3.2.20260413085819"
+    }
+  },
+  "wasStartedBy": {
+    "_:id1": {
+      "prov:activity": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:starter": "id:5f83b16d-8122-4863-9efe-d3f3fac63650",
+      "prov:time": "2026-11-08T23:25:02.142487"
+    },
+    "_:id3": {
+      "prov:activity": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:starter": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:time": "2026-11-08T23:25:02.142519"
+    },
+    "_:id7": {
+      "prov:activity": "id:6443df9f-b520-4b5a-b1fb-12a8cbb935cb",
+      "prov:starter": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:02.380197"
+    },
+    "_:id13": {
+      "prov:activity": "id:17586d1b-5e71-4347-b684-bf5055229ce5",
+      "prov:starter": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:02.696495"
+    },
+    "_:id22": {
+      "prov:activity": "id:316b7c0b-581a-482d-b648-cfe2301de2a5",
+      "prov:starter": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:02.960776"
+    },
+    "_:id30": {
+      "prov:activity": "id:6c4415bc-ce14-4641-a5bd-617dba345efe",
+      "prov:starter": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:02.977071"
+    },
+    "_:id32": {
+      "prov:activity": "id:00cbb9dd-e87a-4229-ba10-e0b52a7a7394",
+      "prov:starter": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:03.042974"
+    },
+    "_:id38": {
+      "prov:activity": "id:d4e8d3f3-69dd-4b76-88a0-9501ae337776",
+      "prov:starter": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:03.059192"
+    },
+    "_:id56": {
+      "prov:activity": "id:0624feef-198f-4907-85ff-7c4fdddde13d",
+      "prov:starter": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:03.092381"
+    }
+  },
+  "activity": {
+    "id:86772415-2c0a-4da9-8c6a-91e9fab13a46": {
+      "prov:startTime": "2026-11-08T23:25:02.142500",
+      "prov:type": {
+        "$": "wfprov:WorkflowRun",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:label": "Run of workflow/packed.cwl#main"
+    },
+    "id:6443df9f-b520-4b5a-b1fb-12a8cbb935cb": {
+      "prov:type": {
+        "$": "wfprov:ProcessRun",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:label": "Run of workflow/packed.cwl#main/download"
+    },
+    "id:17586d1b-5e71-4347-b684-bf5055229ce5": {
+      "prov:type": {
+        "$": "wfprov:ProcessRun",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:label": "Run of workflow/packed.cwl#main/count_download"
+    },
+    "id:316b7c0b-581a-482d-b648-cfe2301de2a5": {
+      "prov:type": {
+        "$": "wfprov:ProcessRun",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:label": "Run of workflow/packed.cwl#main/count_remote"
+    },
+    "id:6c4415bc-ce14-4641-a5bd-617dba345efe": {
+      "prov:type": {
+        "$": "wfprov:ProcessRun",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:label": "Run of workflow/packed.cwl#main/"
+    },
+    "id:00cbb9dd-e87a-4229-ba10-e0b52a7a7394": {
+      "prov:type": {
+        "$": "wfprov:ProcessRun",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:label": "Run of workflow/packed.cwl#main/concat"
+    },
+    "id:d4e8d3f3-69dd-4b76-88a0-9501ae337776": {
+      "prov:type": {
+        "$": "wfprov:ProcessRun",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:label": "Run of workflow/packed.cwl#main/gather"
+    },
+    "id:0624feef-198f-4907-85ff-7c4fdddde13d": {
+      "prov:type": {
+        "$": "wfprov:ProcessRun",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:label": "Run of workflow/packed.cwl#main/list"
+    }
+  },
+  "wasAssociatedWith": {
+    "_:id2": {
+      "prov:activity": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:agent": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:plan": "wf:main"
+    },
+    "_:id6": {
+      "prov:activity": "id:6443df9f-b520-4b5a-b1fb-12a8cbb935cb",
+      "prov:agent": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:plan": "wf:main/download"
+    },
+    "_:id12": {
+      "prov:activity": "id:17586d1b-5e71-4347-b684-bf5055229ce5",
+      "prov:agent": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:plan": "wf:main/count_download"
+    },
+    "_:id21": {
+      "prov:activity": "id:316b7c0b-581a-482d-b648-cfe2301de2a5",
+      "prov:agent": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:plan": "wf:main/count_remote"
+    },
+    "_:id29": {
+      "prov:activity": "id:6c4415bc-ce14-4641-a5bd-617dba345efe",
+      "prov:agent": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:plan": "wf:main/"
+    },
+    "_:id31": {
+      "prov:activity": "id:00cbb9dd-e87a-4229-ba10-e0b52a7a7394",
+      "prov:agent": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:plan": "wf:main/concat"
+    },
+    "_:id37": {
+      "prov:activity": "id:d4e8d3f3-69dd-4b76-88a0-9501ae337776",
+      "prov:agent": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:plan": "wf:main/gather"
+    },
+    "_:id55": {
+      "prov:activity": "id:0624feef-198f-4907-85ff-7c4fdddde13d",
+      "prov:agent": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:plan": "wf:main/list"
+    }
+  },
+  "entity": {
+    "wf:main": [
+      {
+        "prov:type": [
+          {
+            "$": "wfdesc:Workflow",
+            "type": "prov:QUALIFIED_NAME"
+          },
+          {
+            "$": "prov:Plan",
+            "type": "prov:QUALIFIED_NAME"
+          }
+        ],
+        "prov:label": "Prospective provenance"
+      },
+      {
+        "wfdesc:hasSubProcess": {
+          "$": "wf:main/download",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:label": "Prospective provenance"
+      },
+      {
+        "wfdesc:hasSubProcess": {
+          "$": "wf:main/concat",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:label": "Prospective provenance"
+      },
+      {
+        "wfdesc:hasSubProcess": {
+          "$": "wf:main/count_download",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:label": "Prospective provenance"
+      },
+      {
+        "wfdesc:hasSubProcess": {
+          "$": "wf:main/gather",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:label": "Prospective provenance"
+      },
+      {
+        "wfdesc:hasSubProcess": {
+          "$": "wf:main/count_remote",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:label": "Prospective provenance"
+      },
+      {
+        "wfdesc:hasSubProcess": {
+          "$": "wf:main/describe",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:label": "Prospective provenance"
+      },
+      {
+        "wfdesc:hasSubProcess": {
+          "$": "wf:main/list",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:label": "Prospective provenance"
+      }
+    ],
+    "wf:main/download": {
+      "prov:type": [
+        {
+          "$": "wfdesc:Process",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Plan",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "wf:main/concat": {
+      "prov:type": [
+        {
+          "$": "wfdesc:Process",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Plan",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "wf:main/count_download": {
+      "prov:type": [
+        {
+          "$": "wfdesc:Process",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Plan",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "wf:main/gather": {
+      "prov:type": [
+        {
+          "$": "wfdesc:Process",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Plan",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "wf:main/count_remote": {
+      "prov:type": [
+        {
+          "$": "wfdesc:Process",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Plan",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "wf:main/describe": {
+      "prov:type": [
+        {
+          "$": "wfdesc:Process",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Plan",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "wf:main/list": {
+      "prov:type": [
+        {
+          "$": "wfdesc:Process",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Plan",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "data:f17b09b7217a4588f0b67457ccc6c884933336a3": [
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:value": "https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md"
+      },
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:value": "https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md"
+      }
+    ],
+    "data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e": [
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:value": "not-a-real-token"
+      },
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:value": "not-a-real-token"
+      }
+    ],
+    "data:fef84a77744d79b10cc92e0e259a99fbb515d9da": {
+      "prov:type": {
+        "$": "wfprov:Artifact",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "id:75dbbc9d-b8b4-4b32-9991-2413cb817394": {
+      "prov:type": [
+        {
+          "$": "wf4ever:File",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "cwlprov:basename": "README.md",
+      "cwlprov:nameroot": "README",
+      "cwlprov:nameext": ".md"
+    },
+    "data:00a0f073fae851471c6e87dc97c15c4d591eb656": [
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      },
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      }
+    ],
+    "id:40f7db6c-6a1e-4e98-b60e-d0a170abde07": {
+      "prov:type": [
+        {
+          "$": "wf4ever:File",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "cwlprov:basename": "README-count.txt",
+      "cwlprov:nameroot": "README-count",
+      "cwlprov:nameext": ".txt"
+    },
+    "id:29f1d925-6b60-4b51-84f6-302fd09604a2": {
+      "prov:type": [
+        {
+          "$": "prov:Collection",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Dictionary",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "prov:hadDictionaryMember": [
+        {
+          "$": "id:852ea5c9-a8d2-4c85-b936-a0d984b884e6",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "id:875ae513-4de9-4b80-9831-0ead0a329ac1",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d": [
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:value": "README.md"
+      },
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        "prov:value": "README.md"
+      }
+    ],
+    "id:875ae513-4de9-4b80-9831-0ead0a329ac1": {
+      "prov:type": {
+        "$": "prov:KeyEntityPair",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:pairKey": "name",
+      "prov:pairEntity": {
+        "$": "data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "cwlprov:None": [
+      {
+        "prov:label": "None"
+      },
+      {
+        "prov:label": "None"
+      }
+    ],
+    "id:852ea5c9-a8d2-4c85-b936-a0d984b884e6": {
+      "prov:type": {
+        "$": "prov:KeyEntityPair",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:pairKey": "note",
+      "prov:pairEntity": {
+        "$": "cwlprov:None",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "data:ac9a2d1346f1274808fffd153debf4a6755b6126": [
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      },
+      {
+        "prov:type": {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      }
+    ],
+    "id:c62c0e81-6a27-4088-a61e-218f6fa876b2": {
+      "prov:type": [
+        {
+          "$": "wf4ever:File",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "cwlprov:basename": "README-count.txt",
+      "cwlprov:nameroot": "README-count",
+      "cwlprov:nameext": ".txt"
+    },
+    "id:83ed94a7-f629-47ca-be68-e9ad60c91406": {
+      "prov:type": [
+        {
+          "$": "prov:Collection",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Dictionary",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "prov:hadDictionaryMember": [
+        {
+          "$": "id:4a460085-8669-40b0-a27d-2d18236c7b34",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "id:6b696c93-3734-4377-98f5-b7daecf376d7",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "id:4a460085-8669-40b0-a27d-2d18236c7b34": {
+      "prov:type": {
+        "$": "prov:KeyEntityPair",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:pairKey": "name",
+      "prov:pairEntity": {
+        "$": "data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "id:6b696c93-3734-4377-98f5-b7daecf376d7": {
+      "prov:type": {
+        "$": "prov:KeyEntityPair",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:pairKey": "note",
+      "prov:pairEntity": {
+        "$": "cwlprov:None",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "data:c2dc16b0f8c23b29a1a4c850d110c46255087f23": {
+      "prov:type": {
+        "$": "wfprov:Artifact",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "id:fe1be52e-c90d-420e-a3ea-133fe5da4613": {
+      "prov:type": [
+        {
+          "$": "wf4ever:File",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "cwlprov:basename": "combined.txt",
+      "cwlprov:nameroot": "combined",
+      "cwlprov:nameext": ".txt"
+    },
+    "id:7d407287-cdc3-4205-9a39-d4e00d1d86bb": {
+      "prov:type": [
+        {
+          "$": "prov:Collection",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "data:e0996a37c13d44c3b06074939d43fa3759bd32c1": {
+      "prov:type": {
+        "$": "wfprov:Artifact",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:value": "first"
+    },
+    "data:352f7829a2384b001cc12b0c2613c756454a1f6a": {
+      "prov:type": {
+        "$": "wfprov:Artifact",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:value": "second"
+    },
+    "id:200c95bf-6f26-45bd-81f1-4ab7674e7c71": {
+      "prov:type": [
+        {
+          "$": "prov:Collection",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "id:8f760f1f-05f6-46a6-9086-d8385665e5bc": {
+      "prov:type": [
+        {
+          "$": "prov:Collection",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "ro:Folder",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "prov:Dictionary",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "cwlprov:basename": "gathered",
+      "ore:isDescribedBy": {
+        "$": "metadata:directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:hadDictionaryMember": [
+        {
+          "$": "id:0adcfd0c-9848-4c8a-9f5d-99cec8556c36",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "id:bdc55c5a-4962-4e11-b37e-0d62d353517f",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "id:83b31ff3-8505-4dea-9a0c-11f5247732b5": {
+      "prov:type": [
+        {
+          "$": "wf4ever:File",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "cwlprov:basename": "1-README-count.txt"
+    },
+    "id:bdc55c5a-4962-4e11-b37e-0d62d353517f": {
+      "prov:type": {
+        "$": "prov:KeyEntityPair",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:pairKey": "1-README-count.txt",
+      "prov:pairEntity": {
+        "$": "id:83b31ff3-8505-4dea-9a0c-11f5247732b5",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b": {
+      "prov:type": [
+        {
+          "$": "wf4ever:File",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "cwlprov:basename": "2-README-count.txt"
+    },
+    "id:0adcfd0c-9848-4c8a-9f5d-99cec8556c36": {
+      "prov:type": {
+        "$": "prov:KeyEntityPair",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:pairKey": "2-README-count.txt",
+      "prov:pairEntity": {
+        "$": "id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "data:10c56efd90c998f406d4e0b99d9c58feeaf896c5": {
+      "prov:type": {
+        "$": "wfprov:Artifact",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:value": "00000000-0000-0000-0000-000000000001"
+    },
+    "data:56441b287d3c42da8bcd70560a6b2b9ce8054b47": {
+      "prov:type": {
+        "$": "wfprov:Artifact",
+        "type": "prov:QUALIFIED_NAME"
+      },
+      "prov:value": "00000000-0000-0000-0000-000000000002"
+    },
+    "id:65ccbfae-6fba-4fe9-9aa8-ac04db99b9b4": {
+      "prov:type": [
+        {
+          "$": "prov:Collection",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ]
+    },
+    "data:13eb1e041797042e9258532b2853f5513abd727c": {
+      "prov:type": {
+        "$": "wfprov:Artifact",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "id:b5c94ce3-6824-432b-9eac-f48ef7170490": {
+      "prov:type": [
+        {
+          "$": "wf4ever:File",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "cwlprov:basename": "listing.txt",
+      "cwlprov:nameroot": "listing",
+      "cwlprov:nameext": ".txt"
+    },
+    "data:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5": {
+      "prov:type": {
+        "$": "wfprov:Artifact",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "id:2bde45f7-21b0-4abc-9ba4-17faa19ecd54": {
+      "prov:type": [
+        {
+          "$": "wf4ever:File",
+          "type": "prov:QUALIFIED_NAME"
+        },
+        {
+          "$": "wfprov:Artifact",
+          "type": "prov:QUALIFIED_NAME"
+        }
+      ],
+      "cwlprov:basename": "note.txt",
+      "cwlprov:nameroot": "note",
+      "cwlprov:nameext": ".txt"
+    }
+  },
+  "used": {
+    "_:id4": {
+      "prov:activity": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:entity": "data:f17b09b7217a4588f0b67457ccc6c884933336a3",
+      "prov:time": "2026-11-08T23:25:02.379308",
+      "prov:role": {
+        "$": "wf:main/file_url",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id5": {
+      "prov:activity": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:entity": "data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e",
+      "prov:time": "2026-11-08T23:25:02.379647",
+      "prov:role": {
+        "$": "wf:main/token",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id8": {
+      "prov:activity": "id:6443df9f-b520-4b5a-b1fb-12a8cbb935cb",
+      "prov:entity": "data:f17b09b7217a4588f0b67457ccc6c884933336a3",
+      "prov:time": "2026-11-08T23:25:02.380483",
+      "prov:role": {
+        "$": "wf:main/download/url",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id14": {
+      "prov:activity": "id:17586d1b-5e71-4347-b684-bf5055229ce5",
+      "prov:entity": "id:75dbbc9d-b8b4-4b32-9991-2413cb817394",
+      "prov:time": "2026-11-08T23:25:02.697078",
+      "prov:role": {
+        "$": "wf:main/count_download/input_file",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id33": {
+      "prov:activity": "id:00cbb9dd-e87a-4229-ba10-e0b52a7a7394",
+      "prov:entity": "data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e",
+      "prov:time": "2026-11-08T23:25:03.043867",
+      "prov:role": {
+        "$": "wf:main/concat/token",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id41": {
+      "prov:activity": "id:d4e8d3f3-69dd-4b76-88a0-9501ae337776",
+      "prov:entity": "id:7d407287-cdc3-4205-9a39-d4e00d1d86bb",
+      "prov:time": "2026-11-08T23:25:03.059456",
+      "prov:role": {
+        "$": "wf:main/gather/files",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id44": {
+      "prov:activity": "id:d4e8d3f3-69dd-4b76-88a0-9501ae337776",
+      "prov:entity": "id:200c95bf-6f26-45bd-81f1-4ab7674e7c71",
+      "prov:time": "2026-11-08T23:25:03.060267",
+      "prov:role": {
+        "$": "wf:main/gather/labels",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id57": {
+      "prov:activity": "id:0624feef-198f-4907-85ff-7c4fdddde13d",
+      "prov:entity": "id:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+      "prov:time": "2026-11-08T23:25:03.092552",
+      "prov:role": {
+        "$": "wf:main/list/folder",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    }
+  },
+  "specializationOf": {
+    "_:id9": {
+      "prov:specificEntity": "id:75dbbc9d-b8b4-4b32-9991-2413cb817394",
+      "prov:generalEntity": "data:fef84a77744d79b10cc92e0e259a99fbb515d9da"
+    },
+    "_:id15": {
+      "prov:specificEntity": "id:40f7db6c-6a1e-4e98-b60e-d0a170abde07",
+      "prov:generalEntity": "data:00a0f073fae851471c6e87dc97c15c4d591eb656"
+    },
+    "_:id23": {
+      "prov:specificEntity": "id:c62c0e81-6a27-4088-a61e-218f6fa876b2",
+      "prov:generalEntity": "data:ac9a2d1346f1274808fffd153debf4a6755b6126"
+    },
+    "_:id34": {
+      "prov:specificEntity": "id:fe1be52e-c90d-420e-a3ea-133fe5da4613",
+      "prov:generalEntity": "data:c2dc16b0f8c23b29a1a4c850d110c46255087f23"
+    },
+    "_:id46": {
+      "prov:specificEntity": "id:83b31ff3-8505-4dea-9a0c-11f5247732b5",
+      "prov:generalEntity": "data:ac9a2d1346f1274808fffd153debf4a6755b6126"
+    },
+    "_:id48": {
+      "prov:specificEntity": "id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b",
+      "prov:generalEntity": "data:00a0f073fae851471c6e87dc97c15c4d591eb656"
+    },
+    "_:id58": {
+      "prov:specificEntity": "id:b5c94ce3-6824-432b-9eac-f48ef7170490",
+      "prov:generalEntity": "data:13eb1e041797042e9258532b2853f5513abd727c"
+    },
+    "_:id63": {
+      "prov:specificEntity": "id:2bde45f7-21b0-4abc-9ba4-17faa19ecd54",
+      "prov:generalEntity": "data:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5"
+    }
+  },
+  "wasGeneratedBy": {
+    "_:id10": {
+      "prov:entity": "id:75dbbc9d-b8b4-4b32-9991-2413cb817394",
+      "prov:activity": "id:6443df9f-b520-4b5a-b1fb-12a8cbb935cb",
+      "prov:time": "2026-11-08T23:25:02.689287",
+      "prov:role": {
+        "$": "wf:main/download/downloaded_file",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id16": {
+      "prov:entity": "id:40f7db6c-6a1e-4e98-b60e-d0a170abde07",
+      "prov:activity": "id:17586d1b-5e71-4347-b684-bf5055229ce5",
+      "prov:time": "2026-11-08T23:25:02.709758",
+      "prov:role": {
+        "$": "wf:main/count_download/count",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id19": {
+      "prov:entity": "id:29f1d925-6b60-4b51-84f6-302fd09604a2",
+      "prov:activity": "id:17586d1b-5e71-4347-b684-bf5055229ce5",
+      "prov:time": "2026-11-08T23:25:02.709758",
+      "prov:role": {
+        "$": "wf:main/count_download/summary",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id24": {
+      "prov:entity": "id:c62c0e81-6a27-4088-a61e-218f6fa876b2",
+      "prov:activity": "id:316b7c0b-581a-482d-b648-cfe2301de2a5",
+      "prov:time": "2026-11-08T23:25:02.972312",
+      "prov:role": {
+        "$": "wf:main/count_remote/count",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id27": {
+      "prov:entity": "id:83ed94a7-f629-47ca-be68-e9ad60c91406",
+      "prov:activity": "id:316b7c0b-581a-482d-b648-cfe2301de2a5",
+      "prov:time": "2026-11-08T23:25:02.972312",
+      "prov:role": {
+        "$": "wf:main/count_remote/summary",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id35": {
+      "prov:entity": "id:fe1be52e-c90d-420e-a3ea-133fe5da4613",
+      "prov:activity": "id:00cbb9dd-e87a-4229-ba10-e0b52a7a7394",
+      "prov:time": "2026-11-08T23:25:03.055830",
+      "prov:role": {
+        "$": "wf:main/concat/combined",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id50": {
+      "prov:entity": "id:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+      "prov:activity": "id:d4e8d3f3-69dd-4b76-88a0-9501ae337776",
+      "prov:time": "2026-11-08T23:25:03.080153",
+      "prov:role": {
+        "$": "wf:main/gather/gathered",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id53": {
+      "prov:entity": "id:65ccbfae-6fba-4fe9-9aa8-ac04db99b9b4",
+      "prov:activity": "id:d4e8d3f3-69dd-4b76-88a0-9501ae337776",
+      "prov:time": "2026-11-08T23:25:03.080153",
+      "prov:role": {
+        "$": "wf:main/gather/gathered_file_ids",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id59": {
+      "prov:entity": "id:b5c94ce3-6824-432b-9eac-f48ef7170490",
+      "prov:activity": "id:0624feef-198f-4907-85ff-7c4fdddde13d",
+      "prov:time": "2026-11-08T23:25:03.096879",
+      "prov:role": {
+        "$": "wf:main/list/listing",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id61": {
+      "prov:entity": "id:fe1be52e-c90d-420e-a3ea-133fe5da4613",
+      "prov:activity": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:03.100816",
+      "prov:role": {
+        "$": "wf:main/primary/combined",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id62": {
+      "prov:entity": "id:b5c94ce3-6824-432b-9eac-f48ef7170490",
+      "prov:activity": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:03.100816",
+      "prov:role": {
+        "$": "wf:main/primary/listing",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    },
+    "_:id64": {
+      "prov:entity": "id:2bde45f7-21b0-4abc-9ba4-17faa19ecd54",
+      "prov:activity": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:03.100816",
+      "prov:role": {
+        "$": "wf:main/primary/note",
+        "type": "prov:QUALIFIED_NAME"
+      }
+    }
+  },
+  "wasEndedBy": {
+    "_:id11": {
+      "prov:activity": "id:6443df9f-b520-4b5a-b1fb-12a8cbb935cb",
+      "prov:ender": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:02.689264"
+    },
+    "_:id20": {
+      "prov:activity": "id:17586d1b-5e71-4347-b684-bf5055229ce5",
+      "prov:ender": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:02.709742"
+    },
+    "_:id28": {
+      "prov:activity": "id:316b7c0b-581a-482d-b648-cfe2301de2a5",
+      "prov:ender": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:02.972291"
+    },
+    "_:id36": {
+      "prov:activity": "id:00cbb9dd-e87a-4229-ba10-e0b52a7a7394",
+      "prov:ender": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:03.055821"
+    },
+    "_:id54": {
+      "prov:activity": "id:d4e8d3f3-69dd-4b76-88a0-9501ae337776",
+      "prov:ender": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:03.080142"
+    },
+    "_:id60": {
+      "prov:activity": "id:0624feef-198f-4907-85ff-7c4fdddde13d",
+      "prov:ender": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:time": "2026-11-08T23:25:03.096872"
+    },
+    "_:id65": {
+      "prov:activity": "id:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+      "prov:ender": "id:4046f40c-771d-4c2d-b722-b9219f705b54",
+      "prov:time": "2026-11-08T23:25:03.101801"
+    }
+  },
+  "hadMember": {
+    "_:id17": {
+      "prov:collection": "id:29f1d925-6b60-4b51-84f6-302fd09604a2",
+      "prov:entity": "data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+    },
+    "_:id18": {
+      "prov:collection": "id:29f1d925-6b60-4b51-84f6-302fd09604a2",
+      "prov:entity": "cwlprov:None"
+    },
+    "_:id25": {
+      "prov:collection": "id:83ed94a7-f629-47ca-be68-e9ad60c91406",
+      "prov:entity": "data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+    },
+    "_:id26": {
+      "prov:collection": "id:83ed94a7-f629-47ca-be68-e9ad60c91406",
+      "prov:entity": "cwlprov:None"
+    },
+    "_:id39": {
+      "prov:collection": "id:7d407287-cdc3-4205-9a39-d4e00d1d86bb",
+      "prov:entity": "id:c62c0e81-6a27-4088-a61e-218f6fa876b2"
+    },
+    "_:id40": {
+      "prov:collection": "id:7d407287-cdc3-4205-9a39-d4e00d1d86bb",
+      "prov:entity": "id:40f7db6c-6a1e-4e98-b60e-d0a170abde07"
+    },
+    "_:id42": {
+      "prov:collection": "id:200c95bf-6f26-45bd-81f1-4ab7674e7c71",
+      "prov:entity": "data:e0996a37c13d44c3b06074939d43fa3759bd32c1"
+    },
+    "_:id43": {
+      "prov:collection": "id:200c95bf-6f26-45bd-81f1-4ab7674e7c71",
+      "prov:entity": "data:352f7829a2384b001cc12b0c2613c756454a1f6a"
+    },
+    "_:id47": {
+      "prov:collection": "id:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+      "prov:entity": "id:83b31ff3-8505-4dea-9a0c-11f5247732b5"
+    },
+    "_:id49": {
+      "prov:collection": "id:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+      "prov:entity": "id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b"
+    },
+    "_:id51": {
+      "prov:collection": "id:65ccbfae-6fba-4fe9-9aa8-ac04db99b9b4",
+      "prov:entity": "data:10c56efd90c998f406d4e0b99d9c58feeaf896c5"
+    },
+    "_:id52": {
+      "prov:collection": "id:65ccbfae-6fba-4fe9-9aa8-ac04db99b9b4",
+      "prov:entity": "data:56441b287d3c42da8bcd70560a6b2b9ce8054b47"
+    }
+  },
+  "mentionOf": {
+    "_:id45": {
+      "prov:specificEntity": "id:8f760f1f-05f6-46a6-9086-d8385665e5bc#ore",
+      "prov:generalEntity": "id:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+      "prov:bundle": "metadata:directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl"
+    }
+  },
+  "bundle": {
+    "metadata:directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl": {
+      "prefix": {
+        "ro": "http://purl.org/wf4ever/ro#",
+        "ore": "http://www.openarchives.org/ore/terms/",
+        "id": "urn:uuid:",
+        "metadata": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/metadata/"
+      },
+      "entity": {
+        "id:8f760f1f-05f6-46a6-9086-d8385665e5bc": {
+          "prov:type": [
+            {
+              "$": "ro:Folder",
+              "type": "prov:QUALIFIED_NAME"
+            },
+            {
+              "$": "ore:Aggregation",
+              "type": "prov:QUALIFIED_NAME"
+            }
+          ],
+          "ore:aggregates": [
+            {
+              "$": "id:0adcfd0c-9848-4c8a-9f5d-99cec8556c36",
+              "type": "prov:QUALIFIED_NAME"
+            },
+            {
+              "$": "id:bdc55c5a-4962-4e11-b37e-0d62d353517f",
+              "type": "prov:QUALIFIED_NAME"
+            }
+          ]
+        },
+        "id:bdc55c5a-4962-4e11-b37e-0d62d353517f": {
+          "prov:type": [
+            {
+              "$": "ore:Proxy",
+              "type": "prov:QUALIFIED_NAME"
+            },
+            {
+              "$": "ro:FolderEntry",
+              "type": "prov:QUALIFIED_NAME"
+            }
+          ],
+          "ro:entryName": "1-README-count.txt",
+          "ore:proxyIn": {
+            "$": "id:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+            "type": "prov:QUALIFIED_NAME"
+          },
+          "ore:proxyFor": {
+            "$": "id:83b31ff3-8505-4dea-9a0c-11f5247732b5",
+            "type": "prov:QUALIFIED_NAME"
+          }
+        },
+        "id:0adcfd0c-9848-4c8a-9f5d-99cec8556c36": {
+          "prov:type": [
+            {
+              "$": "ore:Proxy",
+              "type": "prov:QUALIFIED_NAME"
+            },
+            {
+              "$": "ro:FolderEntry",
+              "type": "prov:QUALIFIED_NAME"
+            }
+          ],
+          "ro:entryName": "2-README-count.txt",
+          "ore:proxyIn": {
+            "$": "id:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+            "type": "prov:QUALIFIED_NAME"
+          },
+          "ore:proxyFor": {
+            "$": "id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b",
+            "type": "prov:QUALIFIED_NAME"
+          }
+        }
+      }
+    }
+  }
+}

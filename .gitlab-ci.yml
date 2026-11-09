@@ -29,6 +29,22 @@ check_cwl_images:
     - pip install --no-cache-dir --quiet --root-user-action=ignore pyyaml==6.0.3
     - python release/check_cwl_images.py
 
+# Tests of the CWLProv converter, examples/scripts/convert_cwlprov_to_ebrains.py, on a recorded
+# research object (no container engine or network access needed; see examples/scripts/tests).
+test_converter:
+  stage: build
+  tags:
+    - docker-runner
+  image: python:3.12-slim
+  rules:
+    - if: $RELEASE_DRY_RUN || $RELEASE
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - pip install --no-cache-dir --quiet --root-user-action=ignore -r examples/scripts/tests/requirements.txt
+    - python -m pytest -p no:cacheprovider examples/scripts/tests
+
 ### Images ###
 
 # Images are content-addressed: each is tagged `:src-<tree>`, where <tree> is the git tree hash of

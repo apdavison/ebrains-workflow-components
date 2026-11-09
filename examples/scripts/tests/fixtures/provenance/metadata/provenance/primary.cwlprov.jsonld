@@ -1,0 +1,1975 @@
+[
+  {
+    "@graph": [
+      {
+        "@id": "urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc#ore",
+        "http://www.w3.org/ns/prov#asInBundle": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/metadata/directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl"
+          }
+        ],
+        "http://www.w3.org/ns/prov#mentionOf": [
+          {
+            "@id": "urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:200c95bf-6f26-45bd-81f1-4ab7674e7c71",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity",
+          "http://www.w3.org/ns/prov#Collection"
+        ],
+        "http://www.w3.org/ns/prov#hadMember": [
+          {
+            "@id": "urn:hash::sha1:352f7829a2384b001cc12b0c2613c756454a1f6a"
+          },
+          {
+            "@id": "urn:hash::sha1:e0996a37c13d44c3b06074939d43fa3759bd32c1"
+          }
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:56441b287d3c42da8bcd70560a6b2b9ce8054b47",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/wfprov#Artifact"
+        ],
+        "http://www.w3.org/ns/prov#value": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "00000000-0000-0000-0000-000000000002"
+          }
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:fef84a77744d79b10cc92e0e259a99fbb515d9da",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ]
+      },
+      {
+        "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat",
+        "@type": [
+          "http://purl.org/wf4ever/wfdesc#Process",
+          "http://www.w3.org/ns/prov#Plan",
+          "http://www.w3.org/ns/prov#Entity"
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#value": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "README.md"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:0624feef-198f-4907-85ff-7c4fdddde13d",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#ProcessRun",
+          "http://www.w3.org/ns/prov#Activity"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "Run of workflow/packed.cwl#main/list"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedAssociation": [
+          {
+            "@id": "_:Nc884b7b26e1a49109604aab0c94061cd"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedEnd": [
+          {
+            "@id": "_:Nf9028b3f4a1a468dbd417c5d49c6df85"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedStart": [
+          {
+            "@id": "_:Nc58f5cd81213474fbc6fadb47fcaaf7d"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedUsage": [
+          {
+            "@id": "_:N710c635224ae4984baa77e4a967e8ee0"
+          }
+        ],
+        "http://www.w3.org/ns/prov#wasAssociatedWith": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nf9028b3f4a1a468dbd417c5d49c6df85",
+        "@type": [
+          "http://www.w3.org/ns/prov#End"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.096872"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nc58f5cd81213474fbc6fadb47fcaaf7d",
+        "@type": [
+          "http://www.w3.org/ns/prov#Start"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.092381"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nc884b7b26e1a49109604aab0c94061cd",
+        "@type": [
+          "http://www.w3.org/ns/prov#Association"
+        ],
+        "http://www.w3.org/ns/prov#hadPlan": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list"
+          }
+        ]
+      },
+      {
+        "@id": "_:N710c635224ae4984baa77e4a967e8ee0",
+        "@type": [
+          "http://www.w3.org/ns/prov#Usage"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.092552"
+          }
+        ],
+        "http://www.w3.org/ns/prov#entity": [
+          {
+            "@id": "urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list/folder"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:6c4415bc-ce14-4641-a5bd-617dba345efe",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#ProcessRun",
+          "http://www.w3.org/ns/prov#Activity"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "Run of workflow/packed.cwl#main/"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedAssociation": [
+          {
+            "@id": "_:Ne765464b99244071972ade42fa6e5f8c"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedStart": [
+          {
+            "@id": "_:Nd19430e83156469eb0ba3024d801744e"
+          }
+        ],
+        "http://www.w3.org/ns/prov#wasAssociatedWith": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "_:Ne765464b99244071972ade42fa6e5f8c",
+        "@type": [
+          "http://www.w3.org/ns/prov#Association"
+        ],
+        "http://www.w3.org/ns/prov#hadPlan": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nd19430e83156469eb0ba3024d801744e",
+        "@type": [
+          "http://www.w3.org/ns/prov#Start"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.977071"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:75dbbc9d-b8b4-4b32-9991-2413cb817394",
+        "@type": [
+          "http://purl.org/wf4ever/wf4ever#File",
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:N4a05a7bcb41d429f82cbbd85639afb62"
+          }
+        ],
+        "http://www.w3.org/ns/prov#specializationOf": [
+          {
+            "@id": "urn:hash::sha1:fef84a77744d79b10cc92e0e259a99fbb515d9da"
+          }
+        ],
+        "https://w3id.org/cwl/prov#basename": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "README.md"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameext": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": ".md"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameroot": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "README"
+          }
+        ]
+      },
+      {
+        "@id": "_:N4a05a7bcb41d429f82cbbd85639afb62",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:6443df9f-b520-4b5a-b1fb-12a8cbb935cb"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.689287"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download/downloaded_file"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:c62c0e81-6a27-4088-a61e-218f6fa876b2",
+        "@type": [
+          "http://purl.org/wf4ever/wf4ever#File",
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:N3dae8d570ecc4c79b920c98b185ca983"
+          }
+        ],
+        "http://www.w3.org/ns/prov#specializationOf": [
+          {
+            "@id": "urn:hash::sha1:ac9a2d1346f1274808fffd153debf4a6755b6126"
+          }
+        ],
+        "https://w3id.org/cwl/prov#basename": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "README-count.txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameext": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": ".txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameroot": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "README-count"
+          }
+        ]
+      },
+      {
+        "@id": "_:N3dae8d570ecc4c79b920c98b185ca983",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:316b7c0b-581a-482d-b648-cfe2301de2a5"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.972312"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote/count"
+          }
+        ]
+      },
+      {
+        "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather",
+        "@type": [
+          "http://purl.org/wf4ever/wfdesc#Process",
+          "http://www.w3.org/ns/prov#Plan",
+          "http://www.w3.org/ns/prov#Entity"
+        ]
+      },
+      {
+        "@id": "urn:uuid:65ccbfae-6fba-4fe9-9aa8-ac04db99b9b4",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://www.w3.org/ns/prov#Collection",
+          "http://purl.org/wf4ever/wfprov#Artifact"
+        ],
+        "http://www.w3.org/ns/prov#hadMember": [
+          {
+            "@id": "urn:hash::sha1:10c56efd90c998f406d4e0b99d9c58feeaf896c5"
+          },
+          {
+            "@id": "urn:hash::sha1:56441b287d3c42da8bcd70560a6b2b9ce8054b47"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:N7939aa7e8e4240b18fe25eea1aaeb559"
+          }
+        ]
+      },
+      {
+        "@id": "_:N7939aa7e8e4240b18fe25eea1aaeb559",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:d4e8d3f3-69dd-4b76-88a0-9501ae337776"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.080153"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather/gathered_file_ids"
+          }
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:00a0f073fae851471c6e87dc97c15c4d591eb656",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/wfprov#Artifact"
+        ]
+      },
+      {
+        "@id": "urn:uuid:40f7db6c-6a1e-4e98-b60e-d0a170abde07",
+        "@type": [
+          "http://purl.org/wf4ever/wf4ever#File",
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:Nd7dc94d4d053415c9c40a1d0840d8492"
+          }
+        ],
+        "http://www.w3.org/ns/prov#specializationOf": [
+          {
+            "@id": "urn:hash::sha1:00a0f073fae851471c6e87dc97c15c4d591eb656"
+          }
+        ],
+        "https://w3id.org/cwl/prov#basename": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "README-count.txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameext": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": ".txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameroot": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "README-count"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nd7dc94d4d053415c9c40a1d0840d8492",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:17586d1b-5e71-4347-b684-bf5055229ce5"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.709758"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download/count"
+          }
+        ]
+      },
+      {
+        "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/wfdesc#Process",
+          "http://www.w3.org/ns/prov#Plan"
+        ]
+      },
+      {
+        "@id": "urn:uuid:852ea5c9-a8d2-4c85-b936-a0d984b884e6",
+        "@type": [
+          "http://www.w3.org/ns/prov#KeyEntityPair",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#pairEntity": [
+          {
+            "@id": "https://w3id.org/cwl/prov#None"
+          }
+        ],
+        "http://www.w3.org/ns/prov#pairKey": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "note"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:fe1be52e-c90d-420e-a3ea-133fe5da4613",
+        "@type": [
+          "http://purl.org/wf4ever/wf4ever#File",
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:Nf1f30fa7a39f4a969185861560135890"
+          },
+          {
+            "@id": "_:N49bfdf892aa8444897c2b825c837d2ac"
+          }
+        ],
+        "http://www.w3.org/ns/prov#specializationOf": [
+          {
+            "@id": "urn:hash::sha1:c2dc16b0f8c23b29a1a4c850d110c46255087f23"
+          }
+        ],
+        "https://w3id.org/cwl/prov#basename": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "combined.txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameext": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": ".txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameroot": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "combined"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nf1f30fa7a39f4a969185861560135890",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.100816"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/primary/combined"
+          }
+        ]
+      },
+      {
+        "@id": "_:N49bfdf892aa8444897c2b825c837d2ac",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:00cbb9dd-e87a-4229-ba10-e0b52a7a7394"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.055830"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat/combined"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:b5c94ce3-6824-432b-9eac-f48ef7170490",
+        "@type": [
+          "http://purl.org/wf4ever/wf4ever#File",
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:N1fc5711577024724a6904415ed1010f5"
+          },
+          {
+            "@id": "_:N77e026cbd3754c6790e65ff08c16eef4"
+          }
+        ],
+        "http://www.w3.org/ns/prov#specializationOf": [
+          {
+            "@id": "urn:hash::sha1:13eb1e041797042e9258532b2853f5513abd727c"
+          }
+        ],
+        "https://w3id.org/cwl/prov#basename": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "listing.txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameext": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": ".txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameroot": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "listing"
+          }
+        ]
+      },
+      {
+        "@id": "_:N1fc5711577024724a6904415ed1010f5",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:0624feef-198f-4907-85ff-7c4fdddde13d"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.096879"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list/listing"
+          }
+        ]
+      },
+      {
+        "@id": "_:N77e026cbd3754c6790e65ff08c16eef4",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.100816"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/primary/listing"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:83ed94a7-f629-47ca-be68-e9ad60c91406",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Dictionary",
+          "http://www.w3.org/ns/prov#Entity",
+          "http://www.w3.org/ns/prov#Collection"
+        ],
+        "http://www.w3.org/ns/prov#hadDictionaryMember": [
+          {
+            "@id": "urn:uuid:6b696c93-3734-4377-98f5-b7daecf376d7"
+          },
+          {
+            "@id": "urn:uuid:4a460085-8669-40b0-a27d-2d18236c7b34"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadMember": [
+          {
+            "@id": "https://w3id.org/cwl/prov#None"
+          },
+          {
+            "@id": "urn:hash::sha1:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:N138f7a8e18634965845d30a6fe3923bb"
+          }
+        ]
+      },
+      {
+        "@id": "_:N138f7a8e18634965845d30a6fe3923bb",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:316b7c0b-581a-482d-b648-cfe2301de2a5"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.972312"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote/summary"
+          }
+        ]
+      },
+      {
+        "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote",
+        "@type": [
+          "http://purl.org/wf4ever/wfdesc#Process",
+          "http://www.w3.org/ns/prov#Plan",
+          "http://www.w3.org/ns/prov#Entity"
+        ]
+      },
+      {
+        "@id": "urn:uuid:00cbb9dd-e87a-4229-ba10-e0b52a7a7394",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#ProcessRun",
+          "http://www.w3.org/ns/prov#Activity"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "Run of workflow/packed.cwl#main/concat"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedAssociation": [
+          {
+            "@id": "_:N84e759ca752a438ea9134e1b0622aea8"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedEnd": [
+          {
+            "@id": "_:N84021dd5b0b841048bc3ead4f746b805"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedStart": [
+          {
+            "@id": "_:N52f2209123b545048a57f7157e0fc7b4"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedUsage": [
+          {
+            "@id": "_:Nfe15d9a139f94f16925675994d859ef5"
+          }
+        ],
+        "http://www.w3.org/ns/prov#wasAssociatedWith": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nfe15d9a139f94f16925675994d859ef5",
+        "@type": [
+          "http://www.w3.org/ns/prov#Usage"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.043867"
+          }
+        ],
+        "http://www.w3.org/ns/prov#entity": [
+          {
+            "@id": "urn:hash::sha1:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat/token"
+          }
+        ]
+      },
+      {
+        "@id": "_:N52f2209123b545048a57f7157e0fc7b4",
+        "@type": [
+          "http://www.w3.org/ns/prov#Start"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.042974"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:N84e759ca752a438ea9134e1b0622aea8",
+        "@type": [
+          "http://www.w3.org/ns/prov#Association"
+        ],
+        "http://www.w3.org/ns/prov#hadPlan": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat"
+          }
+        ]
+      },
+      {
+        "@id": "_:N84021dd5b0b841048bc3ead4f746b805",
+        "@type": [
+          "http://www.w3.org/ns/prov#End"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.055821"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main",
+        "@type": [
+          "http://www.w3.org/ns/prov#Plan",
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/wfdesc#Workflow"
+        ],
+        "http://purl.org/wf4ever/wfdesc#hasSubProcess": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download"
+          },
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote"
+          },
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat"
+          },
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download"
+          },
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list"
+          },
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/describe"
+          },
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather"
+          }
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "Prospective provenance"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:83b31ff3-8505-4dea-9a0c-11f5247732b5",
+        "@type": [
+          "http://purl.org/wf4ever/wf4ever#File",
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#specializationOf": [
+          {
+            "@id": "urn:hash::sha1:ac9a2d1346f1274808fffd153debf4a6755b6126"
+          }
+        ],
+        "https://w3id.org/cwl/prov#basename": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "1-README-count.txt"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:0adcfd0c-9848-4c8a-9f5d-99cec8556c36",
+        "@type": [
+          "http://www.w3.org/ns/prov#KeyEntityPair",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#pairEntity": [
+          {
+            "@id": "urn:uuid:ec9938a4-d5a1-45d1-a9bd-ae73454a498b"
+          }
+        ],
+        "http://www.w3.org/ns/prov#pairKey": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "2-README-count.txt"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46",
+        "@type": [
+          "http://www.w3.org/ns/prov#Activity",
+          "http://purl.org/wf4ever/wfprov#WorkflowRun"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "Run of workflow/packed.cwl#main"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedAssociation": [
+          {
+            "@id": "_:N274d2e641aea464d833771141834f754"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedEnd": [
+          {
+            "@id": "_:Ncb6557662d3f4940a5772cfe44024c7a"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedStart": [
+          {
+            "@id": "_:N5f4bdfe01c854c6da400b8838a56dcab"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedUsage": [
+          {
+            "@id": "_:Ne04673875f8448bf88f647e7e4b97111"
+          },
+          {
+            "@id": "_:N5af5314f2c2843eb8919997929c64051"
+          }
+        ],
+        "http://www.w3.org/ns/prov#startedAtTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.142500"
+          }
+        ],
+        "http://www.w3.org/ns/prov#wasAssociatedWith": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "_:N274d2e641aea464d833771141834f754",
+        "@type": [
+          "http://www.w3.org/ns/prov#Association"
+        ],
+        "http://www.w3.org/ns/prov#hadPlan": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main"
+          }
+        ]
+      },
+      {
+        "@id": "_:N5f4bdfe01c854c6da400b8838a56dcab",
+        "@type": [
+          "http://www.w3.org/ns/prov#Start"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.142519"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "_:Ne04673875f8448bf88f647e7e4b97111",
+        "@type": [
+          "http://www.w3.org/ns/prov#Usage"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.379308"
+          }
+        ],
+        "http://www.w3.org/ns/prov#entity": [
+          {
+            "@id": "urn:hash::sha1:f17b09b7217a4588f0b67457ccc6c884933336a3"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/file_url"
+          }
+        ]
+      },
+      {
+        "@id": "_:N5af5314f2c2843eb8919997929c64051",
+        "@type": [
+          "http://www.w3.org/ns/prov#Usage"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.379647"
+          }
+        ],
+        "http://www.w3.org/ns/prov#entity": [
+          {
+            "@id": "urn:hash::sha1:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/token"
+          }
+        ]
+      },
+      {
+        "@id": "_:Ncb6557662d3f4940a5772cfe44024c7a",
+        "@type": [
+          "http://www.w3.org/ns/prov#End"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.101801"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:bdc55c5a-4962-4e11-b37e-0d62d353517f",
+        "@type": [
+          "http://www.w3.org/ns/prov#KeyEntityPair",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#pairEntity": [
+          {
+            "@id": "urn:uuid:83b31ff3-8505-4dea-9a0c-11f5247732b5"
+          }
+        ],
+        "http://www.w3.org/ns/prov#pairKey": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "1-README-count.txt"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity",
+          "http://www.w3.org/ns/prov#Dictionary",
+          "http://www.w3.org/ns/prov#Collection",
+          "http://purl.org/wf4ever/ro#Folder"
+        ],
+        "http://www.openarchives.org/ore/terms/isDescribedBy": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/metadata/directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadDictionaryMember": [
+          {
+            "@id": "urn:uuid:bdc55c5a-4962-4e11-b37e-0d62d353517f"
+          },
+          {
+            "@id": "urn:uuid:0adcfd0c-9848-4c8a-9f5d-99cec8556c36"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadMember": [
+          {
+            "@id": "urn:uuid:ec9938a4-d5a1-45d1-a9bd-ae73454a498b"
+          },
+          {
+            "@id": "urn:uuid:83b31ff3-8505-4dea-9a0c-11f5247732b5"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:Nd5d67b96f7e74b4a84cd78e007205877"
+          }
+        ],
+        "https://w3id.org/cwl/prov#basename": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "gathered"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nd5d67b96f7e74b4a84cd78e007205877",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:d4e8d3f3-69dd-4b76-88a0-9501ae337776"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.080153"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather/gathered"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:4a460085-8669-40b0-a27d-2d18236c7b34",
+        "@type": [
+          "http://www.w3.org/ns/prov#KeyEntityPair",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#pairEntity": [
+          {
+            "@id": "urn:hash::sha1:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+          }
+        ],
+        "http://www.w3.org/ns/prov#pairKey": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "name"
+          }
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#value": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "not-a-real-token"
+          }
+        ]
+      },
+      {
+        "@id": "https://w3id.org/cwl/prov#None",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "None"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:5f83b16d-8122-4863-9efe-d3f3fac63650",
+        "@type": [
+          "http://www.w3.org/ns/prov#Agent"
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:f17b09b7217a4588f0b67457ccc6c884933336a3",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#value": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md"
+          }
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:ac9a2d1346f1274808fffd153debf4a6755b6126",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:13eb1e041797042e9258532b2853f5513abd727c",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ]
+      },
+      {
+        "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download",
+        "@type": [
+          "http://purl.org/wf4ever/wfdesc#Process",
+          "http://www.w3.org/ns/prov#Plan",
+          "http://www.w3.org/ns/prov#Entity"
+        ]
+      },
+      {
+        "@id": "urn:uuid:6b696c93-3734-4377-98f5-b7daecf376d7",
+        "@type": [
+          "http://www.w3.org/ns/prov#KeyEntityPair",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#pairEntity": [
+          {
+            "@id": "https://w3id.org/cwl/prov#None"
+          }
+        ],
+        "http://www.w3.org/ns/prov#pairKey": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "note"
+          }
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:352f7829a2384b001cc12b0c2613c756454a1f6a",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#value": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "second"
+          }
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:c2dc16b0f8c23b29a1a4c850d110c46255087f23",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ]
+      },
+      {
+        "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/wfdesc#Process",
+          "http://www.w3.org/ns/prov#Plan"
+        ]
+      },
+      {
+        "@id": "urn:uuid:6443df9f-b520-4b5a-b1fb-12a8cbb935cb",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#ProcessRun",
+          "http://www.w3.org/ns/prov#Activity"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "Run of workflow/packed.cwl#main/download"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedAssociation": [
+          {
+            "@id": "_:Nbacc196ea3914ab3a3a9852145ab6177"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedEnd": [
+          {
+            "@id": "_:N4df4a195969a461f8b5eb696d4deee1e"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedStart": [
+          {
+            "@id": "_:N26809a5c3c324265a884c373dbcdbbfc"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedUsage": [
+          {
+            "@id": "_:N1a1355ab121d45549718bd85d042ae2c"
+          }
+        ],
+        "http://www.w3.org/ns/prov#wasAssociatedWith": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "_:N4df4a195969a461f8b5eb696d4deee1e",
+        "@type": [
+          "http://www.w3.org/ns/prov#End"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.689264"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:N26809a5c3c324265a884c373dbcdbbfc",
+        "@type": [
+          "http://www.w3.org/ns/prov#Start"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.380197"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:N1a1355ab121d45549718bd85d042ae2c",
+        "@type": [
+          "http://www.w3.org/ns/prov#Usage"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.380483"
+          }
+        ],
+        "http://www.w3.org/ns/prov#entity": [
+          {
+            "@id": "urn:hash::sha1:f17b09b7217a4588f0b67457ccc6c884933336a3"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download/url"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nbacc196ea3914ab3a3a9852145ab6177",
+        "@type": [
+          "http://www.w3.org/ns/prov#Association"
+        ],
+        "http://www.w3.org/ns/prov#hadPlan": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download"
+          }
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ]
+      },
+      {
+        "@id": "urn:uuid:316b7c0b-581a-482d-b648-cfe2301de2a5",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#ProcessRun",
+          "http://www.w3.org/ns/prov#Activity"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "Run of workflow/packed.cwl#main/count_remote"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedAssociation": [
+          {
+            "@id": "_:N73cf05265ab74092a323ef9757aeb6ef"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedEnd": [
+          {
+            "@id": "_:Nb9b6ad23e93d4e89ba2b6a3505d49696"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedStart": [
+          {
+            "@id": "_:N600ff9e17c574d77b31bb86bbadf0804"
+          }
+        ],
+        "http://www.w3.org/ns/prov#wasAssociatedWith": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "_:N73cf05265ab74092a323ef9757aeb6ef",
+        "@type": [
+          "http://www.w3.org/ns/prov#Association"
+        ],
+        "http://www.w3.org/ns/prov#hadPlan": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nb9b6ad23e93d4e89ba2b6a3505d49696",
+        "@type": [
+          "http://www.w3.org/ns/prov#End"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.972291"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:N600ff9e17c574d77b31bb86bbadf0804",
+        "@type": [
+          "http://www.w3.org/ns/prov#Start"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.960776"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:ec9938a4-d5a1-45d1-a9bd-ae73454a498b",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/wf4ever#File",
+          "http://purl.org/wf4ever/wfprov#Artifact"
+        ],
+        "http://www.w3.org/ns/prov#specializationOf": [
+          {
+            "@id": "urn:hash::sha1:00a0f073fae851471c6e87dc97c15c4d591eb656"
+          }
+        ],
+        "https://w3id.org/cwl/prov#basename": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "2-README-count.txt"
+          }
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:10c56efd90c998f406d4e0b99d9c58feeaf896c5",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#value": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "00000000-0000-0000-0000-000000000001"
+          }
+        ]
+      },
+      {
+        "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/describe",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/wfdesc#Process",
+          "http://www.w3.org/ns/prov#Plan"
+        ]
+      },
+      {
+        "@id": "urn:hash::sha1:e0996a37c13d44c3b06074939d43fa3759bd32c1",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#value": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "first"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:875ae513-4de9-4b80-9831-0ead0a329ac1",
+        "@type": [
+          "http://www.w3.org/ns/prov#KeyEntityPair",
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        "http://www.w3.org/ns/prov#pairEntity": [
+          {
+            "@id": "urn:hash::sha1:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+          }
+        ],
+        "http://www.w3.org/ns/prov#pairKey": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "name"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:17586d1b-5e71-4347-b684-bf5055229ce5",
+        "@type": [
+          "http://www.w3.org/ns/prov#Activity",
+          "http://purl.org/wf4ever/wfprov#ProcessRun"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "Run of workflow/packed.cwl#main/count_download"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedAssociation": [
+          {
+            "@id": "_:N2b5fd8f2ae15422f89904e5e4ed8ec54"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedEnd": [
+          {
+            "@id": "_:Nec53cc9fb64f4a3fa4b2be811767de69"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedStart": [
+          {
+            "@id": "_:Nb40197ec7af542f2a188d6e224ee5157"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedUsage": [
+          {
+            "@id": "_:N76ed2453eb67487e92e6508e2e476352"
+          }
+        ],
+        "http://www.w3.org/ns/prov#wasAssociatedWith": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nb40197ec7af542f2a188d6e224ee5157",
+        "@type": [
+          "http://www.w3.org/ns/prov#Start"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.696495"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nec53cc9fb64f4a3fa4b2be811767de69",
+        "@type": [
+          "http://www.w3.org/ns/prov#End"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.709742"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:N76ed2453eb67487e92e6508e2e476352",
+        "@type": [
+          "http://www.w3.org/ns/prov#Usage"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.697078"
+          }
+        ],
+        "http://www.w3.org/ns/prov#entity": [
+          {
+            "@id": "urn:uuid:75dbbc9d-b8b4-4b32-9991-2413cb817394"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download/input_file"
+          }
+        ]
+      },
+      {
+        "@id": "_:N2b5fd8f2ae15422f89904e5e4ed8ec54",
+        "@type": [
+          "http://www.w3.org/ns/prov#Association"
+        ],
+        "http://www.w3.org/ns/prov#hadPlan": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:7d407287-cdc3-4205-9a39-d4e00d1d86bb",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity",
+          "http://www.w3.org/ns/prov#Collection"
+        ],
+        "http://www.w3.org/ns/prov#hadMember": [
+          {
+            "@id": "urn:uuid:c62c0e81-6a27-4088-a61e-218f6fa876b2"
+          },
+          {
+            "@id": "urn:uuid:40f7db6c-6a1e-4e98-b60e-d0a170abde07"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:2bde45f7-21b0-4abc-9ba4-17faa19ecd54",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/wf4ever#File",
+          "http://purl.org/wf4ever/wfprov#Artifact"
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:N00704f7eba054c15a0e19d1ac334874f"
+          }
+        ],
+        "http://www.w3.org/ns/prov#specializationOf": [
+          {
+            "@id": "urn:hash::sha1:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5"
+          }
+        ],
+        "https://w3id.org/cwl/prov#basename": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "note.txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameext": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": ".txt"
+          }
+        ],
+        "https://w3id.org/cwl/prov#nameroot": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "note"
+          }
+        ]
+      },
+      {
+        "@id": "_:N00704f7eba054c15a0e19d1ac334874f",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.100816"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/primary/note"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:29f1d925-6b60-4b51-84f6-302fd09604a2",
+        "@type": [
+          "http://purl.org/wf4ever/wfprov#Artifact",
+          "http://www.w3.org/ns/prov#Entity",
+          "http://www.w3.org/ns/prov#Dictionary",
+          "http://www.w3.org/ns/prov#Collection"
+        ],
+        "http://www.w3.org/ns/prov#hadDictionaryMember": [
+          {
+            "@id": "urn:uuid:875ae513-4de9-4b80-9831-0ead0a329ac1"
+          },
+          {
+            "@id": "urn:uuid:852ea5c9-a8d2-4c85-b936-a0d984b884e6"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadMember": [
+          {
+            "@id": "https://w3id.org/cwl/prov#None"
+          },
+          {
+            "@id": "urn:hash::sha1:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedGeneration": [
+          {
+            "@id": "_:N48c1a26c106f4108a1925516ac4c8865"
+          }
+        ]
+      },
+      {
+        "@id": "_:N48c1a26c106f4108a1925516ac4c8865",
+        "@type": [
+          "http://www.w3.org/ns/prov#Generation"
+        ],
+        "http://www.w3.org/ns/prov#activity": [
+          {
+            "@id": "urn:uuid:17586d1b-5e71-4347-b684-bf5055229ce5"
+          }
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.709758"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download/summary"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:d4e8d3f3-69dd-4b76-88a0-9501ae337776",
+        "@type": [
+          "http://www.w3.org/ns/prov#Activity",
+          "http://purl.org/wf4ever/wfprov#ProcessRun"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "Run of workflow/packed.cwl#main/gather"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedAssociation": [
+          {
+            "@id": "_:Nf6c80cd1eed64336be918693bb90d415"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedEnd": [
+          {
+            "@id": "_:N622c21c0c18f40c78a988ca79275e23e"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedStart": [
+          {
+            "@id": "_:N5b1026d509bf4efd9ff39c8a2673bd42"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedUsage": [
+          {
+            "@id": "_:N9c6dc17109eb4acf979850dd64749c79"
+          },
+          {
+            "@id": "_:N46af0862cbf5453c85987cbe80553168"
+          }
+        ],
+        "http://www.w3.org/ns/prov#wasAssociatedWith": [
+          {
+            "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54"
+          }
+        ]
+      },
+      {
+        "@id": "_:N9c6dc17109eb4acf979850dd64749c79",
+        "@type": [
+          "http://www.w3.org/ns/prov#Usage"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.059456"
+          }
+        ],
+        "http://www.w3.org/ns/prov#entity": [
+          {
+            "@id": "urn:uuid:7d407287-cdc3-4205-9a39-d4e00d1d86bb"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather/files"
+          }
+        ]
+      },
+      {
+        "@id": "_:N46af0862cbf5453c85987cbe80553168",
+        "@type": [
+          "http://www.w3.org/ns/prov#Usage"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.060267"
+          }
+        ],
+        "http://www.w3.org/ns/prov#entity": [
+          {
+            "@id": "urn:uuid:200c95bf-6f26-45bd-81f1-4ab7674e7c71"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadRole": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather/labels"
+          }
+        ]
+      },
+      {
+        "@id": "_:N622c21c0c18f40c78a988ca79275e23e",
+        "@type": [
+          "http://www.w3.org/ns/prov#End"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.080142"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:N5b1026d509bf4efd9ff39c8a2673bd42",
+        "@type": [
+          "http://www.w3.org/ns/prov#Start"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:03.059192"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46"
+          }
+        ]
+      },
+      {
+        "@id": "_:Nf6c80cd1eed64336be918693bb90d415",
+        "@type": [
+          "http://www.w3.org/ns/prov#Association"
+        ],
+        "http://www.w3.org/ns/prov#hadPlan": [
+          {
+            "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
+        "@type": [
+          "http://www.w3.org/ns/prov#Agent",
+          "http://www.w3.org/ns/prov#SoftwareAgent",
+          "http://purl.org/wf4ever/wfprov#WorkflowEngine"
+        ],
+        "http://www.w3.org/2000/01/rdf-schema#label": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "cwltool 3.2.20260413085819"
+          }
+        ],
+        "http://www.w3.org/ns/prov#qualifiedStart": [
+          {
+            "@id": "_:N8aee81853b944ad89cb54672436b3601"
+          }
+        ]
+      },
+      {
+        "@id": "_:N8aee81853b944ad89cb54672436b3601",
+        "@type": [
+          "http://www.w3.org/ns/prov#Start"
+        ],
+        "http://www.w3.org/ns/prov#atTime": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
+            "@value": "2026-11-08T23:25:02.142487"
+          }
+        ],
+        "http://www.w3.org/ns/prov#hadActivity": [
+          {
+            "@id": "urn:uuid:5f83b16d-8122-4863-9efe-d3f3fac63650"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "@graph": [
+      {
+        "@id": "urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/ro#Folder",
+          "http://www.openarchives.org/ore/terms/Aggregation"
+        ],
+        "http://www.openarchives.org/ore/terms/aggregates": [
+          {
+            "@id": "urn:uuid:0adcfd0c-9848-4c8a-9f5d-99cec8556c36"
+          },
+          {
+            "@id": "urn:uuid:bdc55c5a-4962-4e11-b37e-0d62d353517f"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:0adcfd0c-9848-4c8a-9f5d-99cec8556c36",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/ro#FolderEntry",
+          "http://www.openarchives.org/ore/terms/Proxy"
+        ],
+        "http://purl.org/wf4ever/ro#entryName": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "2-README-count.txt"
+          }
+        ],
+        "http://www.openarchives.org/ore/terms/proxyFor": [
+          {
+            "@id": "urn:uuid:ec9938a4-d5a1-45d1-a9bd-ae73454a498b"
+          }
+        ],
+        "http://www.openarchives.org/ore/terms/proxyIn": [
+          {
+            "@id": "urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc"
+          }
+        ]
+      },
+      {
+        "@id": "urn:uuid:bdc55c5a-4962-4e11-b37e-0d62d353517f",
+        "@type": [
+          "http://www.w3.org/ns/prov#Entity",
+          "http://purl.org/wf4ever/ro#FolderEntry",
+          "http://www.openarchives.org/ore/terms/Proxy"
+        ],
+        "http://purl.org/wf4ever/ro#entryName": [
+          {
+            "@type": "http://www.w3.org/2001/XMLSchema#string",
+            "@value": "1-README-count.txt"
+          }
+        ],
+        "http://www.openarchives.org/ore/terms/proxyFor": [
+          {
+            "@id": "urn:uuid:83b31ff3-8505-4dea-9a0c-11f5247732b5"
+          }
+        ],
+        "http://www.openarchives.org/ore/terms/proxyIn": [
+          {
+            "@id": "urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc"
+          }
+        ]
+      }
+    ],
+    "@id": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/metadata/directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl"
+  }
+]
