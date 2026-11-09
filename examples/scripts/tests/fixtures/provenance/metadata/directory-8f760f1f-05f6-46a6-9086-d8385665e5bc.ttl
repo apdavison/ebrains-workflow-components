@@ -1,0 +1,26 @@
+@prefix id: <urn:uuid:> .
+@prefix ore: <http://www.openarchives.org/ore/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix ro: <http://purl.org/wf4ever/ro#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+id:0adcfd0c-9848-4c8a-9f5d-99cec8556c36 a ro:FolderEntry,
+        ore:Proxy,
+        prov:Entity ;
+    ro:entryName "2-README-count.txt"^^xsd:string ;
+    ore:proxyFor id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b ;
+    ore:proxyIn id:8f760f1f-05f6-46a6-9086-d8385665e5bc .
+
+id:bdc55c5a-4962-4e11-b37e-0d62d353517f a ro:FolderEntry,
+        ore:Proxy,
+        prov:Entity ;
+    ro:entryName "1-README-count.txt"^^xsd:string ;
+    ore:proxyFor id:83b31ff3-8505-4dea-9a0c-11f5247732b5 ;
+    ore:proxyIn id:8f760f1f-05f6-46a6-9086-d8385665e5bc .
+
+id:8f760f1f-05f6-46a6-9086-d8385665e5bc a ro:Folder,
+        ore:Aggregation,
+        prov:Entity ;
+    ore:aggregates id:0adcfd0c-9848-4c8a-9f5d-99cec8556c36,
+        id:bdc55c5a-4962-4e11-b37e-0d62d353517f .
+

@@ -298,8 +298,10 @@ class Stage:
             "http://www.w3.org/ns/prov#hadMember"  # <--- use this
             "http://www.w3.org/ns/prov#qualifiedGeneration"
             _folder = Folder(_entity, self.g)
+            basename = self.g.value(_entity, URIRef("https://w3id.org/cwl/prov#basename"))
             collection.append({
                 "role": role,
+                "basename": str(basename) if basename is not None else None,
                 "contents": _folder.to_json(self.prov_dir)
             })
         elif URIRef("http://www.w3.org/ns/prov#Dictionary") in entity_types:
@@ -335,8 +337,33 @@ class Stage:
             _entity = self.g.value(_qusage, PROV.entity)
             self._handle_io_object(_inputs, _entity, role=role)
         if self.sources and self.workflow_step:
+            _inputs = [self._in_known_order(item) for item in _inputs]
             _inputs.extend(self._unrecorded_inputs(roles))
         return _inputs
+
+    def _in_known_order(self, item):
+        """
+        A recorded list of plain values (e.g. strings) in its order in the workflow, where that is
+        known: CWLProv records a list as an unordered collection. The order is known for a step
+        input's default and for a workflow input (from the job); a list from another step's output
+        stays in the record's order.
+        """
+        values = item.get("value")
+        if not (isinstance(values, list) and values
+                and all(set(sub) == {"role", "value"} for sub in values)):
+            return item
+        step_input = next((i for i in self.workflow_step["in"] if i["id"] == item["role"]), None)
+        if step_input is None or "valueFrom" in step_input:
+            return item
+        known = None
+        if "source" not in step_input:
+            known = step_input.get("default")
+        elif isinstance(step_input["source"], str):
+            known = self.sources.job_value(step_input["source"])
+        recorded = [sub["value"] for sub in values]
+        if not isinstance(known, list) or sorted(map(repr, known)) != sorted(map(repr, recorded)):
+            return item
+        return {**item, "value": [{"role": item["role"], "value": v} for v in known]}
 
     def _unrecorded_inputs(self, recorded_roles):
         """
@@ -439,6 +466,11 @@ class Sources:
     def _local_id(uri):
         return "#" + str(uri).split("#")[1]
 
+    def job_value(self, source_id):
+        """The job's value (primary-job.json) for a workflow input, or None."""
+        name = source_id[len(self.workflow_id) + 1:] if source_id.startswith(self.workflow_id + "/") else None
+        return self.job_config.get(name) if name is not None else None
+
     def resolve(self, source_id, role):
         """The items (as from Stage.inputs) for a value from `source_id`, as the input `role`, or None"""
         if source_id in self.entities:
@@ -472,17 +504,26 @@ def job_value_as_input(value, role):
     return {"role": role, "value": value}
 
 
+def io_sort_key(item):
+    """Inputs and outputs are listed by file name, then by KG ID (references have no file name)."""
+    return (item.get("file_name") or "", item.get("file_id") or "", item.get("location") or "")
+
+
 def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=DEFAULT_CONTAINER_ENGINE):
     stage_outputs = stage.outputs
-    # A string output named <x>_file_id (as produced by the kg component's download step) is the KG ID
-    # of the registered file that the stage's File output <x> is a local copy of. The stage's input is
-    # then recorded as a reference to that file (by ID, see the Prov API's FileReference), rather than
-    # being an output itself.
+    # A string output named <x>_file_id (as produced by the kg component's download steps) is the KG
+    # ID of the registered file that the stage's File output <x> is a local copy of; a list of
+    # strings named <x>_file_ids, those of the registered files that the stage's output <x> (a
+    # Directory or File list) holds copies of. The stage's inputs are then recorded as references to
+    # those files (by ID, see the Prov API's FileReference), rather than being outputs themselves.
     file_ids = {}
     for item in stage_outputs:
         key = item["role"].split("/")[-1]
         if key.endswith("_file_id") and isinstance(item.get("value"), str):
-            file_ids[key[:-len("_file_id")]] = item["value"]
+            file_ids[key] = [item["value"]]
+        elif key.endswith("_file_ids") and isinstance(item.get("value"), list):
+            file_ids[key] = [sub.get("value") for sub in item["value"]
+                             if isinstance(sub, dict) and isinstance(sub.get("value"), str)]
 
     inputs = []
     inputs_json = {}
@@ -502,7 +543,8 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
                     "location": None,  # todo: if possible, figure out public URL
                     "size": file_obj.get("size", None)   # as for hash
                 })
-            # todo: add entry to inputs_json?
+            if item.get("basename"):
+                inputs_json[key] = item["basename"]  # a Directory is given by its path
         elif "value" in item:
             # could be a model UUID, what else? software?
             # todo: check if the value is a UUID
@@ -510,8 +552,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
                 inputs.append({"model_version_id": item["value"]})
                 inputs_json[key] = item["value"]
             elif key == "dataset_version_uuid" and file_ids:
-                # the KG IDs of the downloaded files identify them exactly
-                inputs.extend({"file_id": file_id} for file_id in file_ids.values())
+                # the KG IDs of the downloaded files identify them exactly (see below)
                 inputs_json[key] = item["value"]
             elif key == "dataset_version_uuid":
                 path_key = None
@@ -528,8 +569,14 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
                     inputs.append({"dataset_version_id": item["value"]})
                 inputs_json[key] = item["value"]
             elif isinstance(item["value"], list):
-                for subitem in item["value"]:
-                    _handle_input_item(subitem)
+                subitems = item["value"]
+                if subitems and all(set(sub) == {"role", "value"} and not isinstance(sub["value"], (list, dict))
+                                    for sub in subitems):
+                    # a list of plain values (e.g. strings): one input, with all its values
+                    inputs_json[key] = [sub["value"] for sub in subitems]
+                else:
+                    for subitem in subitems:
+                        _handle_input_item(subitem)
             else:
                 inputs_json[key] = item["value"]
         elif "file_name" in item:
@@ -551,6 +598,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
             raise Exception("2")
     for item in stage.inputs:
         _handle_input_item(item)
+    inputs.extend({"file_id": file_id} for ids in file_ids.values() for file_id in ids)
 
     outputs = []
     outputs_json = {}
@@ -614,8 +662,8 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
                 outputs_json[key] = {k: v for k, v in item.items() if k != "role"}
     for item in stage_outputs:
         key = item["role"].split("/")[-1]
-        if key.endswith("_file_id") and key[:-len("_file_id")] in file_ids:
-            continue  # already recorded as the stage's input
+        if key in file_ids:
+            continue  # already recorded as the stage's inputs
         _handle_output_item(item)
 
     # A download from a URL (the storage component download_url.cwl), whose input is the URL as a
@@ -643,7 +691,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
         # see https://www.commonwl.org/user_guide/topics/inputs.html#essential-input-parameters
         arg_name = input["id"].split("/")[-1]
         expected_args.append(arg_name)
-        arg_bindings[arg_name] = input["inputBinding"]
+        arg_bindings[arg_name] = (input["inputBinding"], array_item_binding(input.get("type")))
     provided_args = inputs_json
     if "token" in provided_args:
         provided_args["token"] = "<MASKED SECRET>"
@@ -662,7 +710,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
         else:
             if arg is None:
                 continue  # an optional input that wasn't given: not on the command line
-            args.extend(command_line_arguments(arg, arg_bindings[arg_name]))
+            args.extend(command_line_arguments(arg, *arg_bindings[arg_name]))
 
     # execution environment
     docker_requirement = [
@@ -702,13 +750,13 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
         "description": plan_implementation.get("label", "no description provided"),  # could also have label from workflow.cwl, which might be more informative
         "end_time": stage.end_time.isoformat(),
         "environment": env,
-        "input": sorted(inputs, key=lambda item: item.get("file_name", None)),
+        "input": sorted(inputs, key=io_sort_key),
         "launch_config": {
             "arguments": args,
             "environment_variables": None,
             "executable": "python"   # todo: it won't always be python - from baseCommand in cwl files?
         },
-        "output": sorted(outputs, key=lambda item: item.get("file_name", None)),
+        "output": sorted(outputs, key=io_sort_key),
         "recipe_id": uuid_from_uri(plan_implementation.get("https://schema.org/identifier", None)),
         "resource_usage": [{
             "value": (stage.end_time - stage.start_time).total_seconds(),
@@ -723,15 +771,30 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
     }
 
 
-def command_line_arguments(value, binding):
+def array_item_binding(input_type):
+    """The `inputBinding` of the items of an array input type (e.g. a prefix before each item),
+    or None. The type may be optional (a list with "null")."""
+    types = input_type if isinstance(input_type, list) else [input_type]
+    for t in types:
+        if isinstance(t, dict) and t.get("type") == "array" and isinstance(t.get("inputBinding"), dict):
+            return t["inputBinding"]
+    return None
+
+
+def command_line_arguments(value, binding, item_binding=None):
     """
     The command-line arguments for an input `value` with CWL `inputBinding` `binding`, each as a
     separate string, as the program receives them (e.g. ["--order", "4"], not ["--order 4"]).
+    For an array whose items have their own binding (`item_binding`, e.g. a prefix before each
+    item), the items' arguments follow the array's own prefix, if any.
     See https://www.commonwl.org/v1.2/CommandLineTool.html#CommandLineBinding
     """
     prefix = binding.get("prefix")
     if isinstance(value, list) and not value:
         return []  # an empty array adds nothing, not even its prefix
+    if isinstance(value, list) and item_binding is not None:
+        values = [arg for item in value for arg in command_line_arguments(item, item_binding)]
+        return ([prefix] if prefix else []) + values
     if isinstance(value, bool):
         # a boolean adds its prefix if true, nothing if false
         return [prefix] if (value and prefix) else []

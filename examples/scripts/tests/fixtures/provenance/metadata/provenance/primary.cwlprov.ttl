@@ -1,252 +1,395 @@
 @prefix cwlprov: <https://w3id.org/cwl/prov#> .
 @prefix data: <urn:hash::sha1:> .
 @prefix id: <urn:uuid:> .
+@prefix metadata: <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/metadata/> .
+@prefix ore: <http://www.openarchives.org/ore/terms/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix wf: <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#> .
+@prefix ro: <http://purl.org/wf4ever/ro#> .
+@prefix wf: <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#> .
 @prefix wf4ever: <http://purl.org/wf4ever/wf4ever#> .
 @prefix wfdesc: <http://purl.org/wf4ever/wfdesc#> .
 @prefix wfprov: <http://purl.org/wf4ever/wfprov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-id:255711db-f14b-44ff-b0fb-ff869a18c6b6 a wfprov:ProcessRun,
-        prov:Activity ;
-    rdfs:label "Run of workflow/packed.cwl#main/"^^xsd:string ;
-    prov:qualifiedAssociation [ a prov:Association ;
-            prov:hadPlan <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/> ] ;
-    prov:qualifiedStart [ a prov:Start ;
-            prov:atTime "2026-11-08T22:16:06.845986"^^xsd:dateTime ;
-            prov:hadActivity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ] ;
-    prov:wasAssociatedWith id:e85c4e24-c747-47e4-bb85-20a380cea02d .
-
-id:28bd5dd7-2efd-4f4b-9400-996b5acbe35e a wf4ever:File,
-        wfprov:Artifact,
-        prov:Entity ;
-    prov:qualifiedGeneration [ a prov:Generation ;
-            prov:activity id:15541102-9cf7-4abb-af88-66d9fc367550 ;
-            prov:atTime "2026-11-08T22:16:07.179413"^^xsd:dateTime ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_download/count> ] ;
-    prov:specializationOf data:f59479631ca27bed7c6cac058272e085c8015f85 ;
-    cwlprov:basename "README-count.txt"^^xsd:string ;
-    cwlprov:nameext ".txt"^^xsd:string ;
-    cwlprov:nameroot "README-count"^^xsd:string .
-
-id:356528b3-2a97-4bb8-a03e-82dfe8f59704 a wf4ever:File,
-        wfprov:Artifact,
-        prov:Entity ;
-    prov:qualifiedGeneration [ a prov:Generation ;
-            prov:activity id:880936de-ccbb-4f88-adeb-864875374da7 ;
-            prov:atTime "2026-11-08T22:16:07.196787"^^xsd:dateTime ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/concat/combined> ],
-        [ a prov:Generation ;
-            prov:activity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ;
-            prov:atTime "2026-11-08T22:16:07.201125"^^xsd:dateTime ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/primary/combined> ] ;
-    prov:specializationOf data:bf164fb7136dc269216e1cb37d30d7c8c755d039 ;
-    cwlprov:basename "combined.txt"^^xsd:string ;
-    cwlprov:nameext ".txt"^^xsd:string ;
-    cwlprov:nameroot "combined"^^xsd:string .
-
-id:361c4870-2114-4426-8374-8a37c51c02db a wfprov:Artifact,
+id:29f1d925-6b60-4b51-84f6-302fd09604a2 a wfprov:Artifact,
         prov:Collection,
         prov:Dictionary,
         prov:Entity ;
-    prov:hadDictionaryMember id:28353395-f26b-4a6a-be93-aa6e3a813291,
-        id:3a2e2d71-0e9c-43c6-bc5f-b08866fa00ce ;
+    prov:hadDictionaryMember id:852ea5c9-a8d2-4c85-b936-a0d984b884e6,
+        id:875ae513-4de9-4b80-9831-0ead0a329ac1 ;
     prov:hadMember cwlprov:None,
         data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d ;
     prov:qualifiedGeneration [ a prov:Generation ;
-            prov:activity id:15541102-9cf7-4abb-af88-66d9fc367550 ;
-            prov:atTime "2026-11-08T22:16:07.179413"^^xsd:dateTime ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_download/summary> ] .
+            prov:activity id:17586d1b-5e71-4347-b684-bf5055229ce5 ;
+            prov:atTime "2026-11-08T23:25:02.709758"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download/summary> ] .
 
-id:93193bed-2eb9-42c9-8489-da0a8df7c4fe a wfprov:Artifact,
-        prov:Collection,
-        prov:Dictionary,
-        prov:Entity ;
-    prov:hadDictionaryMember id:1808c00b-8301-4c40-9da2-679cc2313171,
-        id:5046409b-cd27-4852-94a0-c6f6d33a3704 ;
-    prov:hadMember cwlprov:None,
-        data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d ;
-    prov:qualifiedGeneration [ a prov:Generation ;
-            prov:activity id:2db1495f-64f9-405d-99d7-21fe94f5918f ;
-            prov:atTime "2026-11-08T22:16:07.109089"^^xsd:dateTime ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_remote/summary> ] .
-
-id:9ae5add4-a554-4022-8edc-f8a56fc22242 a wf4ever:File,
+id:2bde45f7-21b0-4abc-9ba4-17faa19ecd54 a wf4ever:File,
         wfprov:Artifact,
         prov:Entity ;
     prov:qualifiedGeneration [ a prov:Generation ;
-            prov:activity id:2db1495f-64f9-405d-99d7-21fe94f5918f ;
-            prov:atTime "2026-11-08T22:16:07.109089"^^xsd:dateTime ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_remote/count> ] ;
-    prov:specializationOf data:84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe ;
-    cwlprov:basename "README-count.txt"^^xsd:string ;
-    cwlprov:nameext ".txt"^^xsd:string ;
-    cwlprov:nameroot "README-count"^^xsd:string .
-
-id:e3aded9d-b89e-43a1-ac6c-c0b4f7bb84ec a wf4ever:File,
-        wfprov:Artifact,
-        prov:Entity ;
-    prov:qualifiedGeneration [ a prov:Generation ;
-            prov:activity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ;
-            prov:atTime "2026-11-08T22:16:07.201125"^^xsd:dateTime ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/primary/note> ] ;
+            prov:activity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ;
+            prov:atTime "2026-11-08T23:25:03.100816"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/primary/note> ] ;
     prov:specializationOf data:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5 ;
     cwlprov:basename "note.txt"^^xsd:string ;
     cwlprov:nameext ".txt"^^xsd:string ;
     cwlprov:nameroot "note"^^xsd:string .
 
+id:65ccbfae-6fba-4fe9-9aa8-ac04db99b9b4 a wfprov:Artifact,
+        prov:Collection,
+        prov:Entity ;
+    prov:hadMember data:10c56efd90c998f406d4e0b99d9c58feeaf896c5,
+        data:56441b287d3c42da8bcd70560a6b2b9ce8054b47 ;
+    prov:qualifiedGeneration [ a prov:Generation ;
+            prov:activity id:d4e8d3f3-69dd-4b76-88a0-9501ae337776 ;
+            prov:atTime "2026-11-08T23:25:03.080153"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather/gathered_file_ids> ] .
+
+id:6c4415bc-ce14-4641-a5bd-617dba345efe a wfprov:ProcessRun,
+        prov:Activity ;
+    rdfs:label "Run of workflow/packed.cwl#main/"^^xsd:string ;
+    prov:qualifiedAssociation [ a prov:Association ;
+            prov:hadPlan <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/> ] ;
+    prov:qualifiedStart [ a prov:Start ;
+            prov:atTime "2026-11-08T23:25:02.977071"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
+    prov:wasAssociatedWith id:4046f40c-771d-4c2d-b722-b9219f705b54 .
+
+id:83ed94a7-f629-47ca-be68-e9ad60c91406 a wfprov:Artifact,
+        prov:Collection,
+        prov:Dictionary,
+        prov:Entity ;
+    prov:hadDictionaryMember id:4a460085-8669-40b0-a27d-2d18236c7b34,
+        id:6b696c93-3734-4377-98f5-b7daecf376d7 ;
+    prov:hadMember cwlprov:None,
+        data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d ;
+    prov:qualifiedGeneration [ a prov:Generation ;
+            prov:activity id:316b7c0b-581a-482d-b648-cfe2301de2a5 ;
+            prov:atTime "2026-11-08T23:25:02.972312"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote/summary> ] .
+
+<urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc#ore> prov:asInBundle metadata:directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl ;
+    prov:mentionOf id:8f760f1f-05f6-46a6-9086-d8385665e5bc .
+
+id:b5c94ce3-6824-432b-9eac-f48ef7170490 a wf4ever:File,
+        wfprov:Artifact,
+        prov:Entity ;
+    prov:qualifiedGeneration [ a prov:Generation ;
+            prov:activity id:0624feef-198f-4907-85ff-7c4fdddde13d ;
+            prov:atTime "2026-11-08T23:25:03.096879"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list/listing> ],
+        [ a prov:Generation ;
+            prov:activity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ;
+            prov:atTime "2026-11-08T23:25:03.100816"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/primary/listing> ] ;
+    prov:specializationOf data:13eb1e041797042e9258532b2853f5513abd727c ;
+    cwlprov:basename "listing.txt"^^xsd:string ;
+    cwlprov:nameext ".txt"^^xsd:string ;
+    cwlprov:nameroot "listing"^^xsd:string .
+
+id:fe1be52e-c90d-420e-a3ea-133fe5da4613 a wf4ever:File,
+        wfprov:Artifact,
+        prov:Entity ;
+    prov:qualifiedGeneration [ a prov:Generation ;
+            prov:activity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ;
+            prov:atTime "2026-11-08T23:25:03.100816"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/primary/combined> ],
+        [ a prov:Generation ;
+            prov:activity id:00cbb9dd-e87a-4229-ba10-e0b52a7a7394 ;
+            prov:atTime "2026-11-08T23:25:03.055830"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat/combined> ] ;
+    prov:specializationOf data:c2dc16b0f8c23b29a1a4c850d110c46255087f23 ;
+    cwlprov:basename "combined.txt"^^xsd:string ;
+    cwlprov:nameext ".txt"^^xsd:string ;
+    cwlprov:nameroot "combined"^^xsd:string .
+
 wf:main a wfdesc:Workflow,
         prov:Entity,
         prov:Plan ;
     rdfs:label "Prospective provenance"^^xsd:string ;
-    wfdesc:hasSubProcess <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/concat>,
-        <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_download>,
-        <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_remote>,
-        <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/describe>,
-        <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/download> .
+    wfdesc:hasSubProcess <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat>,
+        <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download>,
+        <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote>,
+        <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/describe>,
+        <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download>,
+        <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather>,
+        <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list> .
 
-<arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/describe> a wfdesc:Process,
+<arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/describe> a wfdesc:Process,
         prov:Entity,
         prov:Plan .
+
+data:10c56efd90c998f406d4e0b99d9c58feeaf896c5 a wfprov:Artifact,
+        prov:Entity ;
+    prov:value "00000000-0000-0000-0000-000000000001"^^xsd:string .
+
+data:13eb1e041797042e9258532b2853f5513abd727c a wfprov:Artifact,
+        prov:Entity .
 
 data:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5 a wfprov:Artifact,
         prov:Entity .
 
-data:84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe a wfprov:Artifact,
+data:352f7829a2384b001cc12b0c2613c756454a1f6a a wfprov:Artifact,
+        prov:Entity ;
+    prov:value "second"^^xsd:string .
+
+data:56441b287d3c42da8bcd70560a6b2b9ce8054b47 a wfprov:Artifact,
+        prov:Entity ;
+    prov:value "00000000-0000-0000-0000-000000000002"^^xsd:string .
+
+data:c2dc16b0f8c23b29a1a4c850d110c46255087f23 a wfprov:Artifact,
         prov:Entity .
 
-data:bf164fb7136dc269216e1cb37d30d7c8c755d039 a wfprov:Artifact,
-        prov:Entity .
-
-data:f59479631ca27bed7c6cac058272e085c8015f85 a wfprov:Artifact,
-        prov:Entity .
+data:e0996a37c13d44c3b06074939d43fa3759bd32c1 a wfprov:Artifact,
+        prov:Entity ;
+    prov:value "first"^^xsd:string .
 
 data:fef84a77744d79b10cc92e0e259a99fbb515d9da a wfprov:Artifact,
         prov:Entity .
 
-id:1808c00b-8301-4c40-9da2-679cc2313171 a prov:Entity,
-        prov:KeyEntityPair ;
-    prov:pairEntity cwlprov:None ;
-    prov:pairKey "note"^^xsd:string .
-
-id:28353395-f26b-4a6a-be93-aa6e3a813291 a prov:Entity,
-        prov:KeyEntityPair ;
-    prov:pairEntity data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d ;
-    prov:pairKey "name"^^xsd:string .
-
-id:3a2e2d71-0e9c-43c6-bc5f-b08866fa00ce a prov:Entity,
-        prov:KeyEntityPair ;
-    prov:pairEntity cwlprov:None ;
-    prov:pairKey "note"^^xsd:string .
-
-id:3b2e193e-ecf8-4e38-a6e6-a7d32e96e1c7 a wfprov:ProcessRun,
-        prov:Activity ;
-    rdfs:label "Run of workflow/packed.cwl#main/download"^^xsd:string ;
-    prov:qualifiedAssociation [ a prov:Association ;
-            prov:hadPlan <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/download> ] ;
-    prov:qualifiedEnd [ a prov:End ;
-            prov:atTime "2026-11-08T22:16:07.169573"^^xsd:dateTime ;
-            prov:hadActivity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ] ;
-    prov:qualifiedStart [ a prov:Start ;
-            prov:atTime "2026-11-08T22:16:07.113469"^^xsd:dateTime ;
-            prov:hadActivity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ] ;
-    prov:qualifiedUsage [ a prov:Usage ;
-            prov:atTime "2026-11-08T22:16:07.113914"^^xsd:dateTime ;
-            prov:entity data:f17b09b7217a4588f0b67457ccc6c884933336a3 ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/download/url> ] ;
-    prov:wasAssociatedWith id:e85c4e24-c747-47e4-bb85-20a380cea02d .
-
-id:5046409b-cd27-4852-94a0-c6f6d33a3704 a prov:Entity,
-        prov:KeyEntityPair ;
-    prov:pairEntity data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d ;
-    prov:pairKey "name"^^xsd:string .
-
-id:880936de-ccbb-4f88-adeb-864875374da7 a wfprov:ProcessRun,
+id:00cbb9dd-e87a-4229-ba10-e0b52a7a7394 a wfprov:ProcessRun,
         prov:Activity ;
     rdfs:label "Run of workflow/packed.cwl#main/concat"^^xsd:string ;
     prov:qualifiedAssociation [ a prov:Association ;
-            prov:hadPlan <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/concat> ] ;
+            prov:hadPlan <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat> ] ;
     prov:qualifiedEnd [ a prov:End ;
-            prov:atTime "2026-11-08T22:16:07.196775"^^xsd:dateTime ;
-            prov:hadActivity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ] ;
+            prov:atTime "2026-11-08T23:25:03.055821"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
     prov:qualifiedStart [ a prov:Start ;
-            prov:atTime "2026-11-08T22:16:07.183481"^^xsd:dateTime ;
-            prov:hadActivity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ] ;
+            prov:atTime "2026-11-08T23:25:03.042974"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
     prov:qualifiedUsage [ a prov:Usage ;
-            prov:atTime "2026-11-08T22:16:07.184247"^^xsd:dateTime ;
+            prov:atTime "2026-11-08T23:25:03.043867"^^xsd:dateTime ;
             prov:entity data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/concat/token> ] ;
-    prov:wasAssociatedWith id:e85c4e24-c747-47e4-bb85-20a380cea02d .
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat/token> ] ;
+    prov:wasAssociatedWith id:4046f40c-771d-4c2d-b722-b9219f705b54 .
 
-id:8aa2a13b-7008-47bf-bf67-0ddc6d32d327 a wf4ever:File,
+id:0624feef-198f-4907-85ff-7c4fdddde13d a wfprov:ProcessRun,
+        prov:Activity ;
+    rdfs:label "Run of workflow/packed.cwl#main/list"^^xsd:string ;
+    prov:qualifiedAssociation [ a prov:Association ;
+            prov:hadPlan <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list> ] ;
+    prov:qualifiedEnd [ a prov:End ;
+            prov:atTime "2026-11-08T23:25:03.096872"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
+    prov:qualifiedStart [ a prov:Start ;
+            prov:atTime "2026-11-08T23:25:03.092381"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
+    prov:qualifiedUsage [ a prov:Usage ;
+            prov:atTime "2026-11-08T23:25:03.092552"^^xsd:dateTime ;
+            prov:entity id:8f760f1f-05f6-46a6-9086-d8385665e5bc ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list/folder> ] ;
+    prov:wasAssociatedWith id:4046f40c-771d-4c2d-b722-b9219f705b54 .
+
+id:200c95bf-6f26-45bd-81f1-4ab7674e7c71 a wfprov:Artifact,
+        prov:Collection,
+        prov:Entity ;
+    prov:hadMember data:352f7829a2384b001cc12b0c2613c756454a1f6a,
+        data:e0996a37c13d44c3b06074939d43fa3759bd32c1 .
+
+id:40f7db6c-6a1e-4e98-b60e-d0a170abde07 a wf4ever:File,
         wfprov:Artifact,
         prov:Entity ;
     prov:qualifiedGeneration [ a prov:Generation ;
-            prov:activity id:3b2e193e-ecf8-4e38-a6e6-a7d32e96e1c7 ;
-            prov:atTime "2026-11-08T22:16:07.169583"^^xsd:dateTime ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/download/downloaded_file> ] ;
+            prov:activity id:17586d1b-5e71-4347-b684-bf5055229ce5 ;
+            prov:atTime "2026-11-08T23:25:02.709758"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download/count> ] ;
+    prov:specializationOf data:00a0f073fae851471c6e87dc97c15c4d591eb656 ;
+    cwlprov:basename "README-count.txt"^^xsd:string ;
+    cwlprov:nameext ".txt"^^xsd:string ;
+    cwlprov:nameroot "README-count"^^xsd:string .
+
+id:4a460085-8669-40b0-a27d-2d18236c7b34 a prov:Entity,
+        prov:KeyEntityPair ;
+    prov:pairEntity data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d ;
+    prov:pairKey "name"^^xsd:string .
+
+id:5f83b16d-8122-4863-9efe-d3f3fac63650 a prov:Agent .
+
+id:6443df9f-b520-4b5a-b1fb-12a8cbb935cb a wfprov:ProcessRun,
+        prov:Activity ;
+    rdfs:label "Run of workflow/packed.cwl#main/download"^^xsd:string ;
+    prov:qualifiedAssociation [ a prov:Association ;
+            prov:hadPlan <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download> ] ;
+    prov:qualifiedEnd [ a prov:End ;
+            prov:atTime "2026-11-08T23:25:02.689264"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
+    prov:qualifiedStart [ a prov:Start ;
+            prov:atTime "2026-11-08T23:25:02.380197"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
+    prov:qualifiedUsage [ a prov:Usage ;
+            prov:atTime "2026-11-08T23:25:02.380483"^^xsd:dateTime ;
+            prov:entity data:f17b09b7217a4588f0b67457ccc6c884933336a3 ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download/url> ] ;
+    prov:wasAssociatedWith id:4046f40c-771d-4c2d-b722-b9219f705b54 .
+
+id:6b696c93-3734-4377-98f5-b7daecf376d7 a prov:Entity,
+        prov:KeyEntityPair ;
+    prov:pairEntity cwlprov:None ;
+    prov:pairKey "note"^^xsd:string .
+
+id:75dbbc9d-b8b4-4b32-9991-2413cb817394 a wf4ever:File,
+        wfprov:Artifact,
+        prov:Entity ;
+    prov:qualifiedGeneration [ a prov:Generation ;
+            prov:activity id:6443df9f-b520-4b5a-b1fb-12a8cbb935cb ;
+            prov:atTime "2026-11-08T23:25:02.689287"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download/downloaded_file> ] ;
     prov:specializationOf data:fef84a77744d79b10cc92e0e259a99fbb515d9da ;
     cwlprov:basename "README.md"^^xsd:string ;
     cwlprov:nameext ".md"^^xsd:string ;
     cwlprov:nameroot "README"^^xsd:string .
 
-id:b4db81ba-9b55-484c-9d51-c830d2c11e93 a prov:Agent .
+id:7d407287-cdc3-4205-9a39-d4e00d1d86bb a wfprov:Artifact,
+        prov:Collection,
+        prov:Entity ;
+    prov:hadMember id:40f7db6c-6a1e-4e98-b60e-d0a170abde07,
+        id:c62c0e81-6a27-4088-a61e-218f6fa876b2 .
 
-<arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/concat> a wfdesc:Process,
+id:852ea5c9-a8d2-4c85-b936-a0d984b884e6 a prov:Entity,
+        prov:KeyEntityPair ;
+    prov:pairEntity cwlprov:None ;
+    prov:pairKey "note"^^xsd:string .
+
+id:875ae513-4de9-4b80-9831-0ead0a329ac1 a prov:Entity,
+        prov:KeyEntityPair ;
+    prov:pairEntity data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d ;
+    prov:pairKey "name"^^xsd:string .
+
+id:c62c0e81-6a27-4088-a61e-218f6fa876b2 a wf4ever:File,
+        wfprov:Artifact,
+        prov:Entity ;
+    prov:qualifiedGeneration [ a prov:Generation ;
+            prov:activity id:316b7c0b-581a-482d-b648-cfe2301de2a5 ;
+            prov:atTime "2026-11-08T23:25:02.972312"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote/count> ] ;
+    prov:specializationOf data:ac9a2d1346f1274808fffd153debf4a6755b6126 ;
+    cwlprov:basename "README-count.txt"^^xsd:string ;
+    cwlprov:nameext ".txt"^^xsd:string ;
+    cwlprov:nameroot "README-count"^^xsd:string .
+
+<arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/concat> a wfdesc:Process,
         prov:Entity,
         prov:Plan .
 
-<arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_download> a wfdesc:Process,
+<arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download> a wfdesc:Process,
         prov:Entity,
         prov:Plan .
 
-<arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_remote> a wfdesc:Process,
+<arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote> a wfdesc:Process,
         prov:Entity,
         prov:Plan .
 
-<arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/download> a wfdesc:Process,
+<arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/download> a wfdesc:Process,
         prov:Entity,
         prov:Plan .
+
+<arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather> a wfdesc:Process,
+        prov:Entity,
+        prov:Plan .
+
+<arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/list> a wfdesc:Process,
+        prov:Entity,
+        prov:Plan .
+
+data:00a0f073fae851471c6e87dc97c15c4d591eb656 a wfprov:Artifact,
+        prov:Entity .
 
 data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e a wfprov:Artifact,
         prov:Entity ;
     prov:value "not-a-real-token"^^xsd:string .
 
+data:ac9a2d1346f1274808fffd153debf4a6755b6126 a wfprov:Artifact,
+        prov:Entity .
+
 data:f17b09b7217a4588f0b67457ccc6c884933336a3 a wfprov:Artifact,
         prov:Entity ;
     prov:value "https://raw.githubusercontent.com/apdavison/ebrains-workflow-components/e61efd5900ef6d0d9f99219247cd277ac9ba8649/tools/morph-tool/test/README.md"^^xsd:string .
 
-id:15541102-9cf7-4abb-af88-66d9fc367550 a wfprov:ProcessRun,
+id:0adcfd0c-9848-4c8a-9f5d-99cec8556c36 a ro:FolderEntry,
+        ore:Proxy,
+        prov:Entity,
+        prov:KeyEntityPair ;
+    ro:entryName "2-README-count.txt"^^xsd:string ;
+    ore:proxyFor id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b ;
+    ore:proxyIn id:8f760f1f-05f6-46a6-9086-d8385665e5bc ;
+    prov:pairEntity id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b ;
+    prov:pairKey "2-README-count.txt"^^xsd:string .
+
+id:17586d1b-5e71-4347-b684-bf5055229ce5 a wfprov:ProcessRun,
         prov:Activity ;
     rdfs:label "Run of workflow/packed.cwl#main/count_download"^^xsd:string ;
     prov:qualifiedAssociation [ a prov:Association ;
-            prov:hadPlan <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_download> ] ;
+            prov:hadPlan <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download> ] ;
     prov:qualifiedEnd [ a prov:End ;
-            prov:atTime "2026-11-08T22:16:07.179405"^^xsd:dateTime ;
-            prov:hadActivity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ] ;
+            prov:atTime "2026-11-08T23:25:02.709742"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
     prov:qualifiedStart [ a prov:Start ;
-            prov:atTime "2026-11-08T22:16:07.172851"^^xsd:dateTime ;
-            prov:hadActivity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ] ;
+            prov:atTime "2026-11-08T23:25:02.696495"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
     prov:qualifiedUsage [ a prov:Usage ;
-            prov:atTime "2026-11-08T22:16:07.173111"^^xsd:dateTime ;
-            prov:entity id:8aa2a13b-7008-47bf-bf67-0ddc6d32d327 ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_download/input_file> ] ;
-    prov:wasAssociatedWith id:e85c4e24-c747-47e4-bb85-20a380cea02d .
+            prov:atTime "2026-11-08T23:25:02.697078"^^xsd:dateTime ;
+            prov:entity id:75dbbc9d-b8b4-4b32-9991-2413cb817394 ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_download/input_file> ] ;
+    prov:wasAssociatedWith id:4046f40c-771d-4c2d-b722-b9219f705b54 .
 
-id:2db1495f-64f9-405d-99d7-21fe94f5918f a wfprov:ProcessRun,
+id:316b7c0b-581a-482d-b648-cfe2301de2a5 a wfprov:ProcessRun,
         prov:Activity ;
     rdfs:label "Run of workflow/packed.cwl#main/count_remote"^^xsd:string ;
     prov:qualifiedAssociation [ a prov:Association ;
-            prov:hadPlan <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/count_remote> ] ;
+            prov:hadPlan <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/count_remote> ] ;
     prov:qualifiedEnd [ a prov:End ;
-            prov:atTime "2026-11-08T22:16:07.109077"^^xsd:dateTime ;
-            prov:hadActivity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ] ;
+            prov:atTime "2026-11-08T23:25:02.972291"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
     prov:qualifiedStart [ a prov:Start ;
-            prov:atTime "2026-11-08T22:16:07.099864"^^xsd:dateTime ;
-            prov:hadActivity id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 ] ;
-    prov:wasAssociatedWith id:e85c4e24-c747-47e4-bb85-20a380cea02d .
+            prov:atTime "2026-11-08T23:25:02.960776"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
+    prov:wasAssociatedWith id:4046f40c-771d-4c2d-b722-b9219f705b54 .
+
+id:bdc55c5a-4962-4e11-b37e-0d62d353517f a ro:FolderEntry,
+        ore:Proxy,
+        prov:Entity,
+        prov:KeyEntityPair ;
+    ro:entryName "1-README-count.txt"^^xsd:string ;
+    ore:proxyFor id:83b31ff3-8505-4dea-9a0c-11f5247732b5 ;
+    ore:proxyIn id:8f760f1f-05f6-46a6-9086-d8385665e5bc ;
+    prov:pairEntity id:83b31ff3-8505-4dea-9a0c-11f5247732b5 ;
+    prov:pairKey "1-README-count.txt"^^xsd:string .
+
+id:d4e8d3f3-69dd-4b76-88a0-9501ae337776 a wfprov:ProcessRun,
+        prov:Activity ;
+    rdfs:label "Run of workflow/packed.cwl#main/gather"^^xsd:string ;
+    prov:qualifiedAssociation [ a prov:Association ;
+            prov:hadPlan <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather> ] ;
+    prov:qualifiedEnd [ a prov:End ;
+            prov:atTime "2026-11-08T23:25:03.080142"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
+    prov:qualifiedStart [ a prov:Start ;
+            prov:atTime "2026-11-08T23:25:03.059192"^^xsd:dateTime ;
+            prov:hadActivity id:86772415-2c0a-4da9-8c6a-91e9fab13a46 ] ;
+    prov:qualifiedUsage [ a prov:Usage ;
+            prov:atTime "2026-11-08T23:25:03.059456"^^xsd:dateTime ;
+            prov:entity id:7d407287-cdc3-4205-9a39-d4e00d1d86bb ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather/files> ],
+        [ a prov:Usage ;
+            prov:atTime "2026-11-08T23:25:03.060267"^^xsd:dateTime ;
+            prov:entity id:200c95bf-6f26-45bd-81f1-4ab7674e7c71 ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather/labels> ] ;
+    prov:wasAssociatedWith id:4046f40c-771d-4c2d-b722-b9219f705b54 .
+
+id:83b31ff3-8505-4dea-9a0c-11f5247732b5 a wf4ever:File,
+        wfprov:Artifact,
+        prov:Entity ;
+    prov:specializationOf data:ac9a2d1346f1274808fffd153debf4a6755b6126 ;
+    cwlprov:basename "1-README-count.txt"^^xsd:string .
+
+id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b a wf4ever:File,
+        wfprov:Artifact,
+        prov:Entity ;
+    prov:specializationOf data:00a0f073fae851471c6e87dc97c15c4d591eb656 ;
+    cwlprov:basename "2-README-count.txt"^^xsd:string .
 
 cwlprov:None a prov:Entity ;
     rdfs:label "None"^^xsd:string .
@@ -255,33 +398,52 @@ data:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d a wfprov:Artifact,
         prov:Entity ;
     prov:value "README.md"^^xsd:string .
 
-id:e85c4e24-c747-47e4-bb85-20a380cea02d a wfprov:WorkflowEngine,
+id:8f760f1f-05f6-46a6-9086-d8385665e5bc a ro:Folder,
+        wfprov:Artifact,
+        ore:Aggregation,
+        prov:Collection,
+        prov:Dictionary,
+        prov:Entity ;
+    ore:aggregates id:0adcfd0c-9848-4c8a-9f5d-99cec8556c36,
+        id:bdc55c5a-4962-4e11-b37e-0d62d353517f ;
+    ore:isDescribedBy metadata:directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl ;
+    prov:hadDictionaryMember id:0adcfd0c-9848-4c8a-9f5d-99cec8556c36,
+        id:bdc55c5a-4962-4e11-b37e-0d62d353517f ;
+    prov:hadMember id:83b31ff3-8505-4dea-9a0c-11f5247732b5,
+        id:ec9938a4-d5a1-45d1-a9bd-ae73454a498b ;
+    prov:qualifiedGeneration [ a prov:Generation ;
+            prov:activity id:d4e8d3f3-69dd-4b76-88a0-9501ae337776 ;
+            prov:atTime "2026-11-08T23:25:03.080153"^^xsd:dateTime ;
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/gather/gathered> ] ;
+    cwlprov:basename "gathered"^^xsd:string .
+
+id:4046f40c-771d-4c2d-b722-b9219f705b54 a wfprov:WorkflowEngine,
         prov:Agent,
         prov:SoftwareAgent ;
     rdfs:label "cwltool 3.2.20260413085819"^^xsd:string ;
     prov:qualifiedStart [ a prov:Start ;
-            prov:atTime "2026-11-08T22:16:06.605722"^^xsd:dateTime ;
-            prov:hadActivity id:b4db81ba-9b55-484c-9d51-c830d2c11e93 ] .
+            prov:atTime "2026-11-08T23:25:02.142487"^^xsd:dateTime ;
+            prov:hadActivity id:5f83b16d-8122-4863-9efe-d3f3fac63650 ] .
 
-id:5fb9fd4f-3618-4fb0-942a-0ce438db4371 a wfprov:WorkflowRun,
+id:86772415-2c0a-4da9-8c6a-91e9fab13a46 a wfprov:WorkflowRun,
         prov:Activity ;
     rdfs:label "Run of workflow/packed.cwl#main"^^xsd:string ;
     prov:qualifiedAssociation [ a prov:Association ;
             prov:hadPlan wf:main ] ;
     prov:qualifiedEnd [ a prov:End ;
-            prov:atTime "2026-11-08T22:16:07.202362"^^xsd:dateTime ;
-            prov:hadActivity id:e85c4e24-c747-47e4-bb85-20a380cea02d ] ;
+            prov:atTime "2026-11-08T23:25:03.101801"^^xsd:dateTime ;
+            prov:hadActivity id:4046f40c-771d-4c2d-b722-b9219f705b54 ] ;
     prov:qualifiedStart [ a prov:Start ;
-            prov:atTime "2026-11-08T22:16:06.605754"^^xsd:dateTime ;
-            prov:hadActivity id:e85c4e24-c747-47e4-bb85-20a380cea02d ] ;
+            prov:atTime "2026-11-08T23:25:02.142519"^^xsd:dateTime ;
+            prov:hadActivity id:4046f40c-771d-4c2d-b722-b9219f705b54 ] ;
     prov:qualifiedUsage [ a prov:Usage ;
-            prov:atTime "2026-11-08T22:16:06.845685"^^xsd:dateTime ;
+            prov:atTime "2026-11-08T23:25:02.379647"^^xsd:dateTime ;
             prov:entity data:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/token> ],
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/token> ],
         [ a prov:Usage ;
-            prov:atTime "2026-11-08T22:16:06.845307"^^xsd:dateTime ;
+            prov:atTime "2026-11-08T23:25:02.379308"^^xsd:dateTime ;
             prov:entity data:f17b09b7217a4588f0b67457ccc6c884933336a3 ;
-            prov:hadRole <arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/workflow/packed.cwl#main/file_url> ] ;
-    prov:startedAtTime "2026-11-08T22:16:06.605737"^^xsd:dateTime ;
-    prov:wasAssociatedWith id:e85c4e24-c747-47e4-bb85-20a380cea02d .
+            prov:hadRole <arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/workflow/packed.cwl#main/file_url> ] ;
+    prov:startedAtTime "2026-11-08T23:25:02.142500"^^xsd:dateTime ;
+    prov:wasAssociatedWith id:4046f40c-771d-4c2d-b722-b9219f705b54 .
 

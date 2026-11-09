@@ -132,7 +132,7 @@ def test_command_line_tool_stages_are_recorded(record):
     # the inline ExpressionTool step (describe) is not a stage
     assert sorted(s["description"] for s in record["stages"]) == [
         "Concatenate files (fixture)", "Count lines (fixture)", "Count lines (fixture)",
-        "Download a file (fixture)"]
+        "Download a file (fixture)", "Gather files (fixture)", "List a folder (fixture)"]
     assert [s["start_time"] for s in record["stages"]] == sorted(s["start_time"] for s in record["stages"])
 
 
@@ -221,3 +221,41 @@ def test_default_output_file_is_next_to_the_research_object(tmp_path, monkeypatc
     shutil.copytree(FIXTURE_RO, ro)
     conv.main(str(ro), "podman", None)
     assert (tmp_path / "provenance_ebrains_prov.json").exists()
+
+
+def test_array_item_binding():
+    binding = {"prefix": "--file"}
+    assert conv.command_line_arguments(["a", "b"], {"position": 2}, binding) == ["--file", "a", "--file", "b"]
+    assert conv.command_line_arguments(["a"], {"prefix": "--files"}, binding) == ["--files", "--file", "a"]
+    assert conv.command_line_arguments([], {}, binding) == []
+
+
+def test_array_item_binding_from_type():
+    item_type = {"type": "array", "items": "string", "inputBinding": {"prefix": "--include"}}
+    assert conv.array_item_binding(["null", item_type]) == {"prefix": "--include"}
+    assert conv.array_item_binding(item_type) == {"prefix": "--include"}
+    assert conv.array_item_binding({"type": "array", "items": "string"}) is None
+    assert conv.array_item_binding("string") is None
+
+
+def test_file_ids_become_input_references(record):
+    # gather's Directory output holds copies of registered files, whose KG IDs it outputs as
+    # gathered_file_ids: they are the stage's inputs, and not an output
+    gather = stage(record, "Gather")
+    references = [i for i in gather["input"] if "file_id" in i]
+    assert [r["file_id"] for r in references] == [
+        "00000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-000000000002"]
+    assert all(o["description"] == "gathered" for o in gather["output"])
+    assert len(gather["output"]) == 2
+
+
+def test_prefix_before_each_item_and_list_of_values(record):
+    args = stage(record, "Gather")["launch_config"]["arguments"]
+    assert args[4:] == ["--labels", "first", "second",
+                        "--file", "README-count.txt", "--file", "README-count.txt"]
+
+
+def test_directory_input_on_the_command_line(record):
+    listing = stage(record, "List a folder")
+    assert listing["launch_config"]["arguments"] == ["ls", "-1", "gathered"]
+    assert sorted(i["file_name"] for i in listing["input"]) == ["1-README-count.txt", "2-README-count.txt"]

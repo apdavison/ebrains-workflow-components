@@ -195,6 +195,11 @@
                 },
                 {
                     "type": "File",
+                    "outputSource": "#main/list/listing",
+                    "id": "#main/listing"
+                },
+                {
+                    "type": "File",
                     "outputSource": "#main/describe/note",
                     "id": "#main/note"
                 }
@@ -290,9 +295,154 @@
                         "#main/download/downloaded_file"
                     ],
                     "id": "#main/download"
+                },
+                {
+                    "run": "#gather.cwl",
+                    "in": [
+                        {
+                            "source": [
+                                "#main/count_remote/count",
+                                "#main/count_download/count"
+                            ],
+                            "linkMerge": "merge_flattened",
+                            "id": "#main/gather/files"
+                        },
+                        {
+                            "default": [
+                                "first",
+                                "second"
+                            ],
+                            "id": "#main/gather/labels"
+                        }
+                    ],
+                    "out": [
+                        "#main/gather/gathered",
+                        "#main/gather/gathered_file_ids"
+                    ],
+                    "id": "#main/gather"
+                },
+                {
+                    "run": "#list.cwl",
+                    "in": [
+                        {
+                            "source": "#main/gather/gathered",
+                            "id": "#main/list/folder"
+                        }
+                    ],
+                    "out": [
+                        "#main/list/listing"
+                    ],
+                    "id": "#main/list"
                 }
             ],
             "id": "#main"
+        },
+        {
+            "class": "CommandLineTool",
+            "label": "Gather files (fixture)",
+            "baseCommand": [
+                "sh",
+                "-c",
+                "mkdir gathered; n=0\nwhile [ $# -gt 0 ]; do\n  if [ \"$1\" = --file ]; then n=$((n + 1)); cp \"$2\" \"gathered/$n-$(basename \"$2\")\"; shift 2; else shift; fi\ndone\n",
+                "gather"
+            ],
+            "requirements": [
+                {
+                    "class": "InlineJavascriptRequirement"
+                }
+            ],
+            "hints": [
+                {
+                    "dockerPull": "example.org/fixtures/coreutils:1.0",
+                    "class": "DockerRequirement"
+                }
+            ],
+            "inputs": [
+                {
+                    "type": {
+                        "type": "array",
+                        "items": "File",
+                        "inputBinding": {
+                            "prefix": "--file"
+                        }
+                    },
+                    "inputBinding": {
+                        "position": 2
+                    },
+                    "id": "#gather.cwl/files"
+                },
+                {
+                    "type": {
+                        "type": "array",
+                        "items": "string"
+                    },
+                    "inputBinding": {
+                        "position": 1,
+                        "prefix": "--labels"
+                    },
+                    "id": "#gather.cwl/labels"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "Directory",
+                    "outputBinding": {
+                        "glob": "gathered"
+                    },
+                    "id": "#gather.cwl/gathered"
+                },
+                {
+                    "type": {
+                        "type": "array",
+                        "items": "string"
+                    },
+                    "outputBinding": {
+                        "outputEval": "${ return inputs.files.map(function (f, i) { return \"00000000-0000-0000-0000-00000000000\" + (i + 1); }); }\n"
+                    },
+                    "id": "#gather.cwl/gathered_file_ids"
+                }
+            ],
+            "id": "#gather.cwl",
+            "https://schema.org/keywords": [
+                "data transfer"
+            ]
+        },
+        {
+            "class": "CommandLineTool",
+            "label": "List a folder (fixture)",
+            "baseCommand": [
+                "ls",
+                "-1"
+            ],
+            "hints": [
+                {
+                    "dockerPull": "example.org/fixtures/coreutils:1.0",
+                    "class": "DockerRequirement"
+                }
+            ],
+            "stdout": "listing.txt",
+            "inputs": [
+                {
+                    "type": "Directory",
+                    "inputBinding": {
+                        "position": 1
+                    },
+                    "id": "#list.cwl/folder"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "File",
+                    "id": "#list.cwl/listing",
+                    "outputBinding": {
+                        "glob": "listing.txt"
+                    }
+                }
+            ],
+            "id": "#list.cwl",
+            "https://schema.org/keywords": [
+                "data analysis"
+            ]
         }
     ],
     "cwlVersion": "v1.2"

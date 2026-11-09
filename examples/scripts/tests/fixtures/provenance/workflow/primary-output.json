@@ -1,14 +1,25 @@
 {
     "combined": {
-        "location": "../data/bf/bf164fb7136dc269216e1cb37d30d7c8c755d039",
+        "location": "../data/c2/c2dc16b0f8c23b29a1a4c850d110c46255087f23",
         "basename": "combined.txt",
         "nameroot": "combined",
         "nameext": ".txt",
         "class": "File",
-        "checksum": "sha1$bf164fb7136dc269216e1cb37d30d7c8c755d039",
+        "checksum": "sha1$c2dc16b0f8c23b29a1a4c850d110c46255087f23",
         "size": 213,
         "http://commonwl.org/cwltool#generation": 0,
-        "@id": "urn:uuid:356528b3-2a97-4bb8-a03e-82dfe8f59704"
+        "@id": "urn:uuid:fe1be52e-c90d-420e-a3ea-133fe5da4613"
+    },
+    "listing": {
+        "location": "../data/13/13eb1e041797042e9258532b2853f5513abd727c",
+        "basename": "listing.txt",
+        "nameroot": "listing",
+        "nameext": ".txt",
+        "class": "File",
+        "checksum": "sha1$13eb1e041797042e9258532b2853f5513abd727c",
+        "size": 38,
+        "http://commonwl.org/cwltool#generation": 0,
+        "@id": "urn:uuid:b5c94ce3-6824-432b-9eac-f48ef7170490"
     },
     "note": {
         "class": "File",
@@ -18,6 +29,6 @@
         "nameext": ".txt",
         "size": 31,
         "checksum": "sha1$17bfb080c3dd211a3d121c3f31a3c56a79e30dc5",
-        "@id": "urn:uuid:e3aded9d-b89e-43a1-ac6c-c0b4f7bb84ec"
+        "@id": "urn:uuid:2bde45f7-21b0-4abc-9ba4-17faa19ecd54"
     }
 }

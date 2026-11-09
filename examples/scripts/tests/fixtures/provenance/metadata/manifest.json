@@ -1,16 +1,16 @@
 {
     "@context": [
         {
-            "@base": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/metadata/"
+            "@base": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/metadata/"
         },
         "https://w3id.org/bundle/context"
     ],
     "id": "/",
     "conformsTo": "https://w3id.org/cwl/prov/0.6.0",
     "manifest": "manifest.json",
-    "createdOn": "2026-11-08T22:16:07.256759",
+    "createdOn": "2026-11-08T23:25:03.138229",
     "createdBy": {
-        "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+        "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
         "name": "cwltool 3.2.20260413085819"
     },
     "authoredBy": null,
@@ -18,7 +18,7 @@
         {
             "uri": "urn:hash::sha1:f17b09b7217a4588f0b67457ccc6c884933336a3",
             "bundledAs": {
-                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/f1/f17b09b7217a4588f0b67457ccc6c884933336a3",
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/f1/f17b09b7217a4588f0b67457ccc6c884933336a3",
                 "folder": "/data/f1/",
                 "filename": "f17b09b7217a4588f0b67457ccc6c884933336a3"
             },
@@ -27,94 +27,135 @@
         {
             "uri": "urn:hash::sha1:2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e",
             "bundledAs": {
-                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/2f/2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e",
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/2f/2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e",
                 "folder": "/data/2f/",
                 "filename": "2f7e9fcb3a77baf64e1e2529f0388ced63a47e6e"
             },
             "mediatype": "text/plain; charset='UTF-8'"
         },
         {
-            "uri": "urn:hash::sha1:84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe",
+            "uri": "urn:hash::sha1:fef84a77744d79b10cc92e0e259a99fbb515d9da",
             "bundledAs": {
-                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/84/84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe",
-                "folder": "/data/84/",
-                "filename": "84f58d78e09c5166f4bb8de73f1c6e9e67fa3dbe"
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/fe/fef84a77744d79b10cc92e0e259a99fbb515d9da",
+                "folder": "/data/fe/",
+                "filename": "fef84a77744d79b10cc92e0e259a99fbb515d9da"
+            }
+        },
+        {
+            "uri": "urn:hash::sha1:00a0f073fae851471c6e87dc97c15c4d591eb656",
+            "bundledAs": {
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/00/00a0f073fae851471c6e87dc97c15c4d591eb656",
+                "folder": "/data/00/",
+                "filename": "00a0f073fae851471c6e87dc97c15c4d591eb656"
             }
         },
         {
             "uri": "urn:hash::sha1:8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d",
             "bundledAs": {
-                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/8e/8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d",
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/8e/8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d",
                 "folder": "/data/8e/",
                 "filename": "8ec9a00bfd09b3190ac6b22251dbb1aa95a0579d"
             },
             "mediatype": "text/plain; charset='UTF-8'"
         },
         {
-            "uri": "urn:hash::sha1:fef84a77744d79b10cc92e0e259a99fbb515d9da",
+            "uri": "urn:hash::sha1:ac9a2d1346f1274808fffd153debf4a6755b6126",
             "bundledAs": {
-                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/fe/fef84a77744d79b10cc92e0e259a99fbb515d9da",
-                "folder": "/data/fe/",
-                "filename": "fef84a77744d79b10cc92e0e259a99fbb515d9da"
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/ac/ac9a2d1346f1274808fffd153debf4a6755b6126",
+                "folder": "/data/ac/",
+                "filename": "ac9a2d1346f1274808fffd153debf4a6755b6126"
             }
         },
         {
-            "uri": "urn:hash::sha1:f59479631ca27bed7c6cac058272e085c8015f85",
+            "uri": "urn:hash::sha1:c2dc16b0f8c23b29a1a4c850d110c46255087f23",
             "bundledAs": {
-                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/f5/f59479631ca27bed7c6cac058272e085c8015f85",
-                "folder": "/data/f5/",
-                "filename": "f59479631ca27bed7c6cac058272e085c8015f85"
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/c2/c2dc16b0f8c23b29a1a4c850d110c46255087f23",
+                "folder": "/data/c2/",
+                "filename": "c2dc16b0f8c23b29a1a4c850d110c46255087f23"
             }
         },
         {
-            "uri": "urn:hash::sha1:bf164fb7136dc269216e1cb37d30d7c8c755d039",
+            "uri": "urn:hash::sha1:e0996a37c13d44c3b06074939d43fa3759bd32c1",
             "bundledAs": {
-                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/bf/bf164fb7136dc269216e1cb37d30d7c8c755d039",
-                "folder": "/data/bf/",
-                "filename": "bf164fb7136dc269216e1cb37d30d7c8c755d039"
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/e0/e0996a37c13d44c3b06074939d43fa3759bd32c1",
+                "folder": "/data/e0/",
+                "filename": "e0996a37c13d44c3b06074939d43fa3759bd32c1"
+            },
+            "mediatype": "text/plain; charset='UTF-8'"
+        },
+        {
+            "uri": "urn:hash::sha1:352f7829a2384b001cc12b0c2613c756454a1f6a",
+            "bundledAs": {
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/35/352f7829a2384b001cc12b0c2613c756454a1f6a",
+                "folder": "/data/35/",
+                "filename": "352f7829a2384b001cc12b0c2613c756454a1f6a"
+            },
+            "mediatype": "text/plain; charset='UTF-8'"
+        },
+        {
+            "uri": "urn:hash::sha1:10c56efd90c998f406d4e0b99d9c58feeaf896c5",
+            "bundledAs": {
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/10/10c56efd90c998f406d4e0b99d9c58feeaf896c5",
+                "folder": "/data/10/",
+                "filename": "10c56efd90c998f406d4e0b99d9c58feeaf896c5"
+            },
+            "mediatype": "text/plain; charset='UTF-8'"
+        },
+        {
+            "uri": "urn:hash::sha1:56441b287d3c42da8bcd70560a6b2b9ce8054b47",
+            "bundledAs": {
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/56/56441b287d3c42da8bcd70560a6b2b9ce8054b47",
+                "folder": "/data/56/",
+                "filename": "56441b287d3c42da8bcd70560a6b2b9ce8054b47"
+            },
+            "mediatype": "text/plain; charset='UTF-8'"
+        },
+        {
+            "uri": "urn:hash::sha1:13eb1e041797042e9258532b2853f5513abd727c",
+            "bundledAs": {
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/13/13eb1e041797042e9258532b2853f5513abd727c",
+                "folder": "/data/13/",
+                "filename": "13eb1e041797042e9258532b2853f5513abd727c"
             }
         },
         {
             "uri": "urn:hash::sha1:17bfb080c3dd211a3d121c3f31a3c56a79e30dc5",
             "bundledAs": {
-                "uri": "arcp://uuid,5fb9fd4f-3618-4fb0-942a-0ce438db4371/data/17/17bfb080c3dd211a3d121c3f31a3c56a79e30dc5",
+                "uri": "arcp://uuid,86772415-2c0a-4da9-8c6a-91e9fab13a46/data/17/17bfb080c3dd211a3d121c3f31a3c56a79e30dc5",
                 "folder": "/data/17/",
                 "filename": "17bfb080c3dd211a3d121c3f31a3c56a79e30dc5"
             }
         },
         {
-            "uri": "../workflow/primary-job.json",
-            "mediatype": "application/json",
+            "uri": null,
+            "mediatype": null,
             "conformsTo": null,
-            "createdOn": "2026-11-08T22:16:07.256824",
+            "createdOn": "2026-11-08T23:24:44.045897",
+            "bundledAs": null
+        },
+        {
+            "uri": "../metadata/provenance/primary.cwlprov.jsonld",
+            "mediatype": "application/ld+json",
+            "conformsTo": [
+                "http://www.w3.org/TR/2013/REC-prov-o-20130430/",
+                "https://w3id.org/cwl/prov/0.6.0"
+            ],
+            "createdOn": "2026-11-08T23:25:03.138309",
             "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
                 "name": "cwltool 3.2.20260413085819"
             }
         },
         {
-            "uri": "../metadata/provenance/primary.cwlprov.xml",
-            "mediatype": "application/xml",
+            "uri": "../metadata/provenance/primary.cwlprov.ttl",
+            "mediatype": "text/turtle; charset=\"UTF-8\"",
             "conformsTo": [
-                "http://www.w3.org/TR/2013/NOTE-prov-xml-20130430/",
+                "http://www.w3.org/TR/2013/REC-prov-o-20130430/",
                 "https://w3id.org/cwl/prov/0.6.0"
             ],
-            "createdOn": "2026-11-08T22:16:07.256836",
+            "createdOn": "2026-11-08T23:25:03.138319",
             "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
-                "name": "cwltool 3.2.20260413085819"
-            }
-        },
-        {
-            "uri": "../metadata/provenance/primary.cwlprov.provn",
-            "mediatype": "text/provenance-notation; charset=\"UTF-8\"",
-            "conformsTo": [
-                "http://www.w3.org/TR/2013/REC-prov-n-20130430/",
-                "https://w3id.org/cwl/prov/0.6.0"
-            ],
-            "createdOn": "2026-11-08T22:16:07.256844",
-            "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
                 "name": "cwltool 3.2.20260413085819"
             }
         },
@@ -125,83 +166,73 @@
                 "http://www.w3.org/TR/2013/REC-prov-o-20130430/",
                 "https://w3id.org/cwl/prov/0.6.0"
             ],
-            "createdOn": "2026-11-08T22:16:07.256851",
+            "createdOn": "2026-11-08T23:25:03.138326",
             "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
                 "name": "cwltool 3.2.20260413085819"
             }
         },
         {
-            "uri": "../metadata/provenance/primary.cwlprov.jsonld",
-            "mediatype": "application/ld+json",
+            "uri": "../workflow/primary-output.json",
+            "mediatype": "application/json",
+            "conformsTo": null,
+            "createdOn": "2026-11-08T23:25:03.138333",
+            "createdBy": {
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": null,
+            "mediatype": null,
+            "conformsTo": null,
+            "createdOn": "2026-11-08T23:22:56.776666",
+            "bundledAs": null
+        },
+        {
+            "uri": null,
+            "mediatype": null,
+            "conformsTo": null,
+            "createdOn": "2026-11-08T23:24:44.066413",
+            "bundledAs": null
+        },
+        {
+            "uri": null,
+            "mediatype": null,
+            "conformsTo": null,
+            "createdOn": "2026-11-08T23:22:56.778010",
+            "bundledAs": null
+        },
+        {
+            "uri": "../metadata/provenance/primary.cwlprov.provn",
+            "mediatype": "text/provenance-notation; charset=\"UTF-8\"",
             "conformsTo": [
-                "http://www.w3.org/TR/2013/REC-prov-o-20130430/",
+                "http://www.w3.org/TR/2013/REC-prov-n-20130430/",
                 "https://w3id.org/cwl/prov/0.6.0"
             ],
-            "createdOn": "2026-11-08T22:16:07.256857",
+            "createdOn": "2026-11-08T23:25:03.138356",
             "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
                 "name": "cwltool 3.2.20260413085819"
             }
         },
         {
-            "uri": null,
-            "mediatype": null,
+            "uri": "../metadata/logs/engine.4046f40c-771d-4c2d-b722-b9219f705b54.txt",
+            "mediatype": "text/plain; charset='UTF-8'",
             "conformsTo": null,
-            "createdOn": "2026-11-08T22:16:05.678717",
-            "bundledAs": null
-        },
-        {
-            "uri": null,
-            "mediatype": null,
-            "conformsTo": null,
-            "createdOn": "2026-11-08T22:03:04.938697",
-            "bundledAs": null
+            "createdOn": "2026-11-08T23:25:03.138363",
+            "createdBy": {
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
+                "name": "cwltool 3.2.20260413085819"
+            }
         },
         {
             "uri": "../workflow/packed.cwl",
             "mediatype": "text/x+yaml; charset=\"UTF-8\"",
             "conformsTo": "https://w3id.org/cwl/",
-            "createdOn": "2026-11-08T22:16:07.256875",
+            "createdOn": "2026-11-08T23:25:03.138372",
             "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
-                "name": "cwltool 3.2.20260413085819"
-            }
-        },
-        {
-            "uri": "../metadata/logs/engine.e85c4e24-c747-47e4-bb85-20a380cea02d.txt",
-            "mediatype": "text/plain; charset='UTF-8'",
-            "conformsTo": null,
-            "createdOn": "2026-11-08T22:16:07.256881",
-            "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
-                "name": "cwltool 3.2.20260413085819"
-            }
-        },
-        {
-            "uri": null,
-            "mediatype": null,
-            "conformsTo": null,
-            "createdOn": "2026-11-08T22:03:04.936200",
-            "bundledAs": null
-        },
-        {
-            "uri": null,
-            "mediatype": null,
-            "conformsTo": null,
-            "createdOn": "2026-11-08T22:03:04.933630",
-            "bundledAs": null
-        },
-        {
-            "uri": "../metadata/provenance/primary.cwlprov.ttl",
-            "mediatype": "text/turtle; charset=\"UTF-8\"",
-            "conformsTo": [
-                "http://www.w3.org/TR/2013/REC-prov-o-20130430/",
-                "https://w3id.org/cwl/prov/0.6.0"
-            ],
-            "createdOn": "2026-11-08T22:16:07.256899",
-            "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
                 "name": "cwltool 3.2.20260413085819"
             }
         },
@@ -212,65 +243,134 @@
                 "http://www.w3.org/Submission/2013/SUBM-prov-json-20130424/",
                 "https://w3id.org/cwl/prov/0.6.0"
             ],
-            "createdOn": "2026-11-08T22:16:07.256905",
+            "createdOn": "2026-11-08T23:25:03.138378",
             "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
                 "name": "cwltool 3.2.20260413085819"
             }
         },
         {
-            "uri": "../workflow/primary-output.json",
+            "uri": "../metadata/provenance/primary.cwlprov.xml",
+            "mediatype": "application/xml",
+            "conformsTo": [
+                "http://www.w3.org/TR/2013/NOTE-prov-xml-20130430/",
+                "https://w3id.org/cwl/prov/0.6.0"
+            ],
+            "createdOn": "2026-11-08T23:25:03.138385",
+            "createdBy": {
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "../metadata/directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl",
+            "mediatype": "text/turtle; charset=\"UTF-8\"",
+            "conformsTo": null,
+            "createdOn": "2026-11-08T23:25:03.138391",
+            "createdBy": {
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": null,
+            "mediatype": null,
+            "conformsTo": null,
+            "createdOn": "2026-11-08T23:25:00.979104",
+            "bundledAs": null
+        },
+        {
+            "uri": null,
+            "mediatype": null,
+            "conformsTo": null,
+            "createdOn": "2026-11-08T23:22:56.778733",
+            "bundledAs": null
+        },
+        {
+            "uri": "../workflow/primary-job.json",
             "mediatype": "application/json",
             "conformsTo": null,
-            "createdOn": "2026-11-08T22:16:07.256911",
+            "createdOn": "2026-11-08T23:25:03.138433",
             "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
                 "name": "cwltool 3.2.20260413085819"
             }
         },
         {
-            "uri": "urn:uuid:93193bed-2eb9-42c9-8489-da0a8df7c4fe",
-            "createdOn": "2026-11-08T22:16:07.111891",
+            "uri": "urn:uuid:29f1d925-6b60-4b51-84f6-302fd09604a2",
+            "createdOn": "2026-11-08T23:25:02.713101",
             "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
                 "name": "cwltool 3.2.20260413085819"
             }
         },
         {
-            "uri": "urn:uuid:361c4870-2114-4426-8374-8a37c51c02db",
-            "createdOn": "2026-11-08T22:16:07.181668",
+            "uri": "urn:uuid:83ed94a7-f629-47ca-be68-e9ad60c91406",
+            "createdOn": "2026-11-08T23:25:02.975664",
             "createdBy": {
-                "uri": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "urn:uuid:7d407287-cdc3-4205-9a39-d4e00d1d86bb",
+            "createdOn": "2026-11-08T23:25:03.059454",
+            "createdBy": {
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "urn:uuid:200c95bf-6f26-45bd-81f1-4ab7674e7c71",
+            "createdOn": "2026-11-08T23:25:03.060264",
+            "createdBy": {
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+            "createdOn": "2026-11-08T23:25:03.090364",
+            "createdBy": {
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
+                "name": "cwltool 3.2.20260413085819"
+            }
+        },
+        {
+            "uri": "urn:uuid:65ccbfae-6fba-4fe9-9aa8-ac04db99b9b4",
+            "createdOn": "2026-11-08T23:25:03.091100",
+            "createdBy": {
+                "uri": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
                 "name": "cwltool 3.2.20260413085819"
             }
         }
     ],
     "annotations": [
         {
-            "uri": "urn:uuid:9b30334a-7d54-4d8c-8c02-4f39764a615c",
-            "about": "urn:uuid:5fb9fd4f-3618-4fb0-942a-0ce438db4371",
+            "uri": "urn:uuid:3055815a-0a24-4214-9e92-ae312ae58238",
+            "about": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46",
             "content": "/",
             "oa:motivatedBy": {
                 "@id": "oa:describing"
             }
         },
         {
-            "uri": "urn:uuid:415c71d8-b44c-4287-bad5-e0539f074a6a",
-            "about": "urn:uuid:5fb9fd4f-3618-4fb0-942a-0ce438db4371",
+            "uri": "urn:uuid:49383a8b-b07f-42bd-868c-7ee059885f5e",
+            "about": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46",
             "content": [
-                "provenance/primary.cwlprov.xml",
-                "provenance/primary.cwlprov.provn",
-                "provenance/primary.cwlprov.nt",
                 "provenance/primary.cwlprov.jsonld",
                 "provenance/primary.cwlprov.ttl",
-                "provenance/primary.cwlprov.json"
+                "provenance/primary.cwlprov.nt",
+                "provenance/primary.cwlprov.provn",
+                "provenance/primary.cwlprov.json",
+                "provenance/primary.cwlprov.xml"
             ],
             "oa:motivatedBy": {
                 "@id": "http://www.w3.org/ns/prov#has_provenance"
             }
         },
         {
-            "uri": "urn:uuid:64dd5f1e-7da7-4b21-9c4f-260ad6b6d054",
+            "uri": "urn:uuid:9824a16f-20fc-42de-b18f-ddc519c951e3",
             "about": "../workflow/packed.cwl",
             "content": null,
             "oa:motivatedBy": {
@@ -278,8 +378,8 @@
             }
         },
         {
-            "uri": "urn:uuid:baaa4a76-38b1-4265-8bce-bc1860a35a43",
-            "about": "urn:uuid:5fb9fd4f-3618-4fb0-942a-0ce438db4371",
+            "uri": "urn:uuid:cb066c27-5e92-4c03-9389-d7ddfd3b20ec",
+            "about": "urn:uuid:86772415-2c0a-4da9-8c6a-91e9fab13a46",
             "content": [
                 "../workflow/packed.cwl",
                 "../workflow/primary-job.json"
@@ -289,13 +389,23 @@
             }
         },
         {
-            "uri": "urn:uuid:27bbea09-5d56-4bb3-ad3e-2f6b0e5ff3a7",
-            "about": "urn:uuid:e85c4e24-c747-47e4-bb85-20a380cea02d",
+            "uri": "urn:uuid:2b391a6d-878c-4b7c-ad97-278c288c03b0",
+            "about": "urn:uuid:4046f40c-771d-4c2d-b722-b9219f705b54",
             "content": [
-                "metadata/logs/engine.e85c4e24-c747-47e4-bb85-20a380cea02d.txt"
+                "metadata/logs/engine.4046f40c-771d-4c2d-b722-b9219f705b54.txt"
             ],
             "oa:motivatedBy": {
                 "@id": "https://w3id.org/cwl/prov#log"
+            }
+        },
+        {
+            "uri": "urn:uuid:bcea42be-69a2-4ab6-a7fd-7ac410cf374c",
+            "about": "urn:uuid:8f760f1f-05f6-46a6-9086-d8385665e5bc",
+            "content": [
+                "directory-8f760f1f-05f6-46a6-9086-d8385665e5bc.ttl"
+            ],
+            "oa:motivatedBy": {
+                "@id": "http://www.openarchives.org/ore/terms/isDescribedBy"
             }
         }
     ]
