@@ -35,9 +35,7 @@ CLI.add_argument("--analog_signal_index", type=int, required=True,
                  help="Index of the analog signal to process")
 CLI.add_argument("--action", type=str, required=True,
                  help="Action on how to store the results with respect to "
-                      "the original data: 'new' stores only the results, and "
-                      "'replace' also keeps the names, descriptions, and "
-                      "annotations of the source block and segment")
+                      "the original data")
 
 
 def butterworth_filter(
