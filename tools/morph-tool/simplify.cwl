@@ -13,9 +13,12 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/morph-tool:latest
 
-doc:
-     - "Simplify the sections of a morphology"
-     - "Detailed documentation: https://morph-tool.readthedocs.io/en/latest/index.html"
+doc: |
+  Simplifies the sections of a neuron morphology, using morph-tool, by removing points that
+  deviate from a straight line by less than a tolerance (epsilon), with the
+  Ramer–Douglas–Peucker algorithm.
+
+  Documentation: https://morph-tool.readthedocs.io/en/latest/index.html
 
 label: morph-tool-simplify
 

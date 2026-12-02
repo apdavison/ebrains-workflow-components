@@ -13,10 +13,13 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/morph-tool:latest
 
-doc:
-     - "Convert Files"
-     - "supported formats are ASC, SWC and H5"
-     - "Detailed documentation: https://morph-tool.readthedocs.io/en/latest/index.html#converter"
+doc: |
+  Converts a neuron morphology file between the SWC, ASC (Neurolucida) and H5 formats, using
+  morph-tool; the output format follows from the output file's extension. Options can order the
+  sections as NEURON does, recentre the morphology, reduce the soma to a single point, sanitize
+  the morphology, or make the soma's area in NEURON match the original's.
+
+  Documentation: https://morph-tool.readthedocs.io/en/latest/index.html#converter
 
 label: morph-tool-convert-file
 

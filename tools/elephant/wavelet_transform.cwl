@@ -11,9 +11,14 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/elephant:latest
 
-doc:
-     - "Wavelet transform"
-     - "Detailed function documentation: https://elephant.readthedocs.io/en/latest/reference/_toctree/signal_processing/elephant.signal_processing.wavelet_transform.html#elephant.signal_processing.wavelet_transform"
+doc: |
+  Computes the wavelet transform of a signal from a NIX or NWB file, with a Morlet wavelet, using
+  Elephant, at one or more centre frequencies in Hz (a single value, or a range as
+  start:stop:step, e.g. 10:30:2). One analog signal is processed, selected by block, segment and
+  signal index, optionally limited to a time window. The result is saved as a NumPy .npz file,
+  with a PDF plot of the wavelet spectrum, averaged over channels.
+
+  Documentation: https://elephant.readthedocs.io/en/latest/reference/_toctree/signal_processing/elephant.signal_processing.wavelet_transform.html
 
 label: elephant-wavelet-transform
 
