@@ -61,6 +61,12 @@ inputs:
     default: 0
     inputBinding:
       prefix: --analog_signal_index
+  visualization_plots:
+    type: boolean
+    label: "Write a PDF plot of the wavelet spectrum averaged over channels (default: true)"
+    default: true
+    inputBinding:
+      prefix: --visualization_plots
   frequency:
     type: string
     inputBinding:

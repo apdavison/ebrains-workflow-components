@@ -146,11 +146,11 @@ def wavelet_transform(
     # Save the wavelet coefficients to a pickle file
     _save_wavelet_transform(transformed_signals, output_file, frequency)
 
-    # Plot visualization of the transformed signals
-    for index, (input_signal, wt_signal) in \
-            enumerate(zip(signals, transformed_signals)):
-        _plot_wavelet_transform(input_signal, wt_signal,
-                                index, frequency)
+    # Plot visualization of the transformed signal
+    if visualization_plots:
+        for input_signal, wt_signal in zip(signals, transformed_signals):
+            _plot_wavelet_transform(input_signal, wt_signal,
+                                    analog_signal_index, frequency)
 
 
 if __name__ == "__main__":
