@@ -173,10 +173,8 @@ parent before the next release:
    identity back into `last_released`. A new tool that shares an image with recipes already
    released is the exception: the image is the versioning unit, so set its `current_version` to
    theirs, and it is released with them, at their next version.
-5. **Before a dress rehearsal, check that the parent exists on PPD.** A dress rehearsal
-   (section 5.2) looks up the same `recipe_id` on PPD. PPD is supposed to be synchronised from
-   production regularly, but this should be checked: if the parent is missing on PPD, copy it over
-   from production with the same `@id` (see section 5.2).
+5. **Nothing to do for PPD.** A dress rehearsal (section 5.2) looks up the same `recipe_id` on PPD,
+   and copies the parent over from production if PPD doesn't have it.
 
 ### 3.4 Bucket visibility
 
@@ -202,7 +200,7 @@ Flags:
 |---|---|
 | `--dry-run` / `--release` | Mutually exclusive; one is required. |
 | `--tag <TAG>` | Release tag, e.g. `release-2026.06.30` (required with `--release`). |
-| `--host <HOST>` | KG host override (default: `defaults.kg_host`). Use `core.kg-ppd.ebrains.eu` for tests. |
+| `--host <HOST>` | KG host override (default: `defaults.kg_host`). Use `core.kg-ppd.ebrains.eu` for tests: linked nodes missing there are copied from `defaults.kg_host` (section 5.2). |
 | `--out-dir <DIR>` | Output directory for the files to publish (default: `<repo>/released`). |
 | `--skip-image-tag` | Don't re-tag images in the registry (used by the dress rehearsal). |
 | `--publish-prefix <PREFIX>` | Folder in the bucket to publish under (default: `ewl`). The dress rehearsal uses its own throwaway prefix. |
@@ -306,13 +304,14 @@ Run a pipeline with:
 
 `RELEASE_TEST` is a modifier on a normal release. It changes three things:
 
-- **KG writes go to PPD** (`core.kg-ppd.ebrains.eu`) instead of production. PPD is supposed to be
-  synchronised from production regularly, so that recipe parents, previous versions, and developers'
-  `Person`/`ORCID` nodes resolve there too, but this should be checked before each rehearsal. The
-  release's pre-flight check (section 4) reports any missing parent or linked version without
-  writing anything. Copy missing nodes from production to PPD with the same `@id`s — the KG API
-  creates a node with a given `@id` via `POST /v3/instances/<uuid>?space=<space>`. A missing ORCID
-  link shows up only as a pre-flight note that a `Person` will be created; copy those too.
+- **KG writes go to PPD** (`core.kg-ppd.ebrains.eu`) instead of production. PPD is not synchronised
+  from production regularly, so the release's pre-flight check (section 4) copies from production
+  any node the release links to that PPD lacks: parent recipes,
+  previous versions, pre-existing `has_parts` versions and the host organization. Each keeps its
+  `@id` and space, and its own links to other nodes are copied as they are, without copying the
+  nodes they point to. The copies mirror production, so they are listed in the release record under
+  `synced` and left in place by the cleanup. Developers are not copied: an author whose `Person`
+  isn't on PPD gets a new one, as the pre-flight notes, which the cleanup removes.
 - **Production image tags are skipped** (`--skip-image-tag`).
 - **The write-back commit, git tag, and GitLab Release go to a throwaway `release-test` branch**.
 
@@ -354,7 +353,8 @@ A `--release` run writes `released/releases/<tag>/release-record.json` listing e
 nodes newly created for developer attribution). `release/cleanup_ppd_test.py` consumes that record and
 deletes **exactly** those nodes, unlinking each version from its parent recipe's `has_versions` first,
 and removing the run-created `Person`/`ORCID` nodes after the versions that reference them.
-Pre-existing (resolved) `Person` nodes are never recorded, so cleanup never touches them.
+Pre-existing (resolved) `Person` nodes are never recorded, so cleanup never touches them, and nor
+are the nodes a dress rehearsal copied from production (`synced` in the record).
 
 ```
 python3 release/cleanup_ppd_test.py                       # dry run against the record
