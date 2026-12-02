@@ -13,11 +13,11 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/morph-tool:latest
 
-doc:
-     - "Convert directories"
-     - "supported formats are ASC, SWC and H5"
-     - "all files can be converted within a directory"
-     - "Detailed documentation: https://morph-tool.readthedocs.io/en/latest/index.html#converter"
+doc: |
+  Converts all the neuron morphology files in a directory to SWC, ASC (Neurolucida) or H5, using
+  morph-tool, optionally on several cores. The options are those of morph-tool-convert-file.
+
+  Documentation: https://morph-tool.readthedocs.io/en/latest/index.html#converter
 
 label: morph-tool-convert-folder
 
