@@ -55,6 +55,10 @@ def butterworth_filter(
     analog_signal_index,
     action,
 ):
+    # The first Block is processed if no Block is specified
+    if block_index is None and block_name is None:
+        block_index = 0
+
     # Load Block from which AnalogSignals will be selected
     block = load_data(
         input_file,

@@ -107,6 +107,10 @@ def wavelet_transform(
     start_time,
     stop_time,
 ):
+    # The first Block is processed if no Block is specified
+    if block_index is None and block_name is None:
+        block_index = 0
+
     # Load Block from which AnalogSignals will be selected
     block = load_data(
         input_file,

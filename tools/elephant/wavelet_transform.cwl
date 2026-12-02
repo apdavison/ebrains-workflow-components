@@ -41,8 +41,7 @@ inputs:
       prefix: --output_file
   block_index:
     type: int?
-    label: "Index of the block to process (default: 0)"
-    default: 0
+    label: "Index of the block to process (default: 0 unless `block_name` is given)"
     inputBinding:
       prefix: --block_index
   block_name:
