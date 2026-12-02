@@ -288,6 +288,9 @@ def save_data(
     This function supports saving neo.AnalogSignal, neo.SpikeTrain, neo.Block,
     and neo.Segment objects. For AnalogSignal and SpikeTrain, a new Block and
     Segment are created to contain the data before saving.
+    NWB files require the start time of the session, which is the
+    `session_start_time` annotation of the Block, or else its recording time.
+    If neither is defined, the current time is written.
     """
     valid_actions = {"new", "replace", "update"}
     valid_output_formats = {"NixIO", "NWBIO"}
@@ -339,10 +342,19 @@ def save_data(
         ) as io:
             io.write_block(saved_block)
     elif output_format == "NWBIO":
-        with neo.NWBIO(
-            output_file, mode="w" if action in ["replace", "new"] else "?"
-        ) as io:
-            io.write_block(saved_block)
+        # NWB files require a session start time
+        session_start_time = (
+            saved_block.annotations.get("session_start_time")
+            or saved_block.rec_datetime
+            or datetime.now().astimezone()
+        )
+        io = neo.NWBIO(
+            output_file,
+            mode="w" if action in ["replace", "new"] else "?",
+            session_start_time=session_start_time,
+        )
+        # `write_block` also closes the file
+        io.write_block(saved_block)
 
 
 def quantity_arg(arg: Optional[str]) -> Optional[pq.Quantity]:
@@ -431,6 +443,15 @@ def prepare_data(
 
     if action == "new":
         new_block = neo.Block()
+        if old_block is not None:
+            # Keep the start time of the session, required by NWB files
+            new_block.rec_datetime = old_block.rec_datetime
+            if "session_start_time" in old_block.annotations:
+                new_block.annotate(
+                    session_start_time=old_block.annotations[
+                        "session_start_time"
+                    ]
+                )
         new_segment = neo.Segment()
         new_block.segments.append(new_segment)
         if analog_signal:
