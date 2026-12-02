@@ -74,13 +74,13 @@ inputs:
       prefix: --n_cycles
   sampling_frequency:
     type: float?
-    label: "Sampling rate of the input data in Hz (default: 1.0)"
+    label: "Sampling rate of the input data in Hz (default: 1.0). It is ignored for Neo signals, which define their sampling rate"
     default: 1.0
     inputBinding:
       prefix: --sampling_frequency
   zero_padding:
     type: boolean?
-    label: "Specifies whether the data length is extended by padding zeros (default: True)"
+    label: "Extend the data length by padding zeros (default: true)"
     default: true
     inputBinding:
       prefix: --zero_padding
