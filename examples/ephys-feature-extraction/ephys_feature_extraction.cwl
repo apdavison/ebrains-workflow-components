@@ -111,7 +111,7 @@ s:author:
   - class: s:Person
     s:identifier: https://orcid.org/0000-0002-4793-7541
     s:name: Andrew P. Davison
-s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
 $namespaces:

@@ -128,7 +128,7 @@ s:author:
   - class: s:Person
     s:identifier: https://orcid.org/0000-0003-0503-5264
     s:name: Cristiano Köhler
-s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
 $namespaces:

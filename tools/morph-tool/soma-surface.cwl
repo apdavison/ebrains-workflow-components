@@ -55,7 +55,7 @@ s:author:
   - class: s:Person
     s:identifier: https://kg.ebrains.eu/api/instances/8cd14e38-ccdc-4a0d-8e3c-772ef591b188
     s:name: Florent Bonnier
-s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
 $namespaces:

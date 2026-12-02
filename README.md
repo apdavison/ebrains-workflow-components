@@ -1,7 +1,8 @@
-# EBRAINS Workflow Components
+# EBRAINS Workflow Library (EWL)
 
 This repository contains a library of [CWL](https://www.commonwl.org) components
-for use in building neuroscience data analysis workflows.
+for use in building neuroscience data analysis workflows, together with example
+workflows that combine them.
 
 What makes them "EBRAINS" components?
 - While some of the components can be used in any environment, others are closely tied to the [EBRAINS research infrastructure](https://www.ebrains.eu/), in particular to how data and metadata are stored, and/or require the user to have an EBRAINS account.
@@ -9,9 +10,27 @@ What makes them "EBRAINS" components?
 - The components are (will be soon!) available in the EBRAINS workflow execution environment.
 - Development of this library is funded by the EU Horizon Europe EBRAINS-2.0 grant ([Grant agreement 101147319](https://cordis.europa.eu/project/id/101147319)).
 
-## Status
+## What's here
 
-We are just getting started!
+- **[`tools/`](tools/)**: the components. Each is a CWL wrapper around a tool, with the
+  container image it runs in and a test. They cover downloading data from the EBRAINS
+  Knowledge Graph or from a URL, uploading results to EBRAINS Bucket storage, signal
+  processing with [Elephant](https://elephant.readthedocs.io), electrophysiological feature
+  extraction with [BluePyEfe](https://github.com/BlueBrain/BluePyEfe), neuron morphology
+  processing with [morph-tool](https://github.com/BlueBrain/morph-tool), and network
+  simulation with [NEST](https://www.nest-simulator.org).
+- **[`examples/`](examples/readme.md)**: example workflows that chain the components
+  together, each with an `inputs.yaml` you can edit and run.
+- **[`components.yaml`](components.yaml)** and **[`release/`](release/)**: the release
+  manifest and the code that produces releases.
+
+## Releases
+
+Each [release](https://gitlab.ebrains.eu/workflows/ewl/-/releases) publishes the components
+and examples at permanent URLs in the EBRAINS Data Proxy, with their container images pinned
+by digest, and registers each component and example version in the EBRAINS Knowledge Graph.
+A released component can be used in your own workflow directly from its URL, without cloning
+this repository: see the [users' guide](docs/users.md).
 
 ## Documentation
 
@@ -25,11 +44,11 @@ The example workflows have their own quickstart: [examples/readme.md](examples/r
 
 ## License
 
-MIT
+MIT: see [LICENSE.txt](LICENSE.txt).
 
 ## Authors
 
-see AUTHORS.md
+See [AUTHORS.md](AUTHORS.md).
 
 ## Acknowledgments
 
