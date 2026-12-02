@@ -291,7 +291,7 @@ Never commit a real token in an `inputs.yaml`. Result/data files (`*.json`, `*.n
 
 ## 8. CI at a glance
 
-- **Canonical CI is EBRAINS GitLab** (`gitlab.ebrains.eu/workflows/components`).
+- **Canonical CI is EBRAINS GitLab** (`gitlab.ebrains.eu/workflows/ewl`).
 - **Merge requests** build (if their source is new) and test every tool's image, but push nothing.
   The `check_cwl_images` job checks that every tool CWL references its image as `:latest`.
 - **Pushes to `main`** build any image whose source is new, test it, push it as `:src-<tree>`, and

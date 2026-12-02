@@ -98,7 +98,7 @@ s:author:
   - class: s:Person
     s:identifier: https://orcid.org/0000-0001-7292-1982
     s:name: Moritz Kern
-s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
 $namespaces:
