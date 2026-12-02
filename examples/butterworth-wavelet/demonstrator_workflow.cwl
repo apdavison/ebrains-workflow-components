@@ -48,15 +48,14 @@ inputs:
       type: enum
       symbols: ["filtfilt", "lfilter", "sosfiltfilt"]
     label: "Filter function to use"
-  block_idx:
+  block_index:
     type: int?
-    label: "Index of the block to process (default: 0)"
-    default: 0
-  segment_idx:
+    label: "Index of the block to process (default: 0 unless `block_name` is given)"
+  segment_index:
     type: int?
     label: "Index of the segment to process (default: 0)"
     default: 0
-  analogsignal_idx:
+  analog_signal_index:
     type: int?
     label: "Index of the analog signal to process (default: 0)"
     default: 0
@@ -142,10 +141,10 @@ steps:
       lowpass_frequency: lowpass_frequency
       order: order
       filter_function: filter_function
-      block_idx: block_idx
+      block_index: block_index
       block_name: block_name
-      segment_idx: segment_idx
-      analogsignal_idx: analogsignal_idx
+      segment_index: segment_index
+      analog_signal_index: analog_signal_index
       action: action
     out: [butterworth_output_file]
 
