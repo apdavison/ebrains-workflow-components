@@ -80,15 +80,15 @@ inputs:
     label: "Name of the block to process (optional)"
     inputBinding:
       prefix: --block_name
-    type: int?
   segment_index:
+    type: int?
     label: "Index of the segment to process (default: 0)"
     default: 0
     inputBinding:
-    type: int?
-    label: "Index of the analog signal to process (default: None)"
       prefix: --segment_index
   analog_signal_index:
+    type: int?
+    label: "Index of the analog signal to process (default: 0)"
     default: 0
     inputBinding:
       prefix: --analog_signal_index
