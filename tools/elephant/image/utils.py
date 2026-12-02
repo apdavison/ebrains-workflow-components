@@ -104,42 +104,43 @@ def select_data(
         raise ValueError("spike_train or analog_signal index not provided")
 
     try:
-        if spike_train_index is not None:
-            segments = block.segments[_parse_slice(segment_index)]
-            if not isinstance(segments, list):
-                segments = [segments]
+        segments = block.segments[_parse_slice(segment_index)]
+    except IndexError as e:
+        raise ValueError(
+            f"Provided segment_index {segment_index} is out of range"
+        ) from e
+
+    if spike_train_index is not None:
+        if not isinstance(segments, list):
+            segments = [segments]
+        try:
             return [
                 segment.spiketrains[_parse_slice(spike_train_index)]
                 for segment in segments
             ]
-        elif analog_signal_index is not None:
-            segments = block.segments[_parse_slice(segment_index)]
-            if not isinstance(segments, list):
-                analog_signals = segments.analogsignals[
-                    _parse_slice(analog_signal_index)
-                ]
-                if not isinstance(analog_signals, list):
-                    return [analog_signals]
-                return analog_signals
-            return [
-                segment.analogsignals[_parse_slice(analog_signal_index)]
-                for segment in segments
+        except IndexError as e:
+            raise ValueError(
+                f"Provided spike_train_index {spike_train_index} is out of "
+                "range"
+            ) from e
+
+    try:
+        if not isinstance(segments, list):
+            analog_signals = segments.analogsignals[
+                _parse_slice(analog_signal_index)
             ]
-        else:
-            raise ValueError("spike_train or analog_signal index not provided")
+            if not isinstance(analog_signals, list):
+                return [analog_signals]
+            return analog_signals
+        return [
+            segment.analogsignals[_parse_slice(analog_signal_index)]
+            for segment in segments
+        ]
     except IndexError as e:
-        if "spiketrains" in str(e):
-            raise ValueError(
-                f"Provided spike_train_index {spike_train_index} is out of range"
-            ) from e
-        elif "analogsignals" in str(e):
-            raise ValueError(
-                f"Provided analog_signal_index {analog_signal_index} is out of range"
-            ) from e
-        else:
-            raise ValueError(
-                f"Provided segment_index {segment_index} is out of range"
-            ) from e
+        raise ValueError(
+            f"Provided analog_signal_index {analog_signal_index} is out of "
+            "range"
+        ) from e
 
 
 def _get_blackrock_io(input_file):
