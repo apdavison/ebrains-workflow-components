@@ -222,7 +222,7 @@ def load_data(
                     "input_file and input_format do not match, please provide valid file and correct input format"
                 )
 
-    if block_index and block_name:
+    if block_index is not None and block_name is not None:
         raise ValueError("Can not load by name and index simultaneously")
     elif block_index is not None:
         try:
