@@ -24,22 +24,38 @@ def freq_list(value):
         return np.arange(start, stop, step, dtype=float)
 
 
-CLI = argparse.ArgumentParser()
-CLI.add_argument("--input_file", nargs="?", type=Path, required=True, help="path with file with the input data")
-CLI.add_argument("--input_format", nargs="?", type=str, default=None, help="format of the input data")
-CLI.add_argument("--output_file", nargs="?", type=Path, required=True, help="path to the file where to write data")
-CLI.add_argument("--block_index", nargs="?", type=int, default=0, help="Index of the block to process (default: 0)")
-CLI.add_argument("--block_name", nargs="?", type=str, default=None, help="Name of the block to process (optional)")
-CLI.add_argument("--segment_index", nargs="?", type=int, default=0, help="Index of the segment to process (default: 0)")
-CLI.add_argument("--analog_signal_index", nargs="?", type=int, default=0, help="Index of the analog signal to process (default: 0)")
-CLI.add_argument("--visualization_plots", type=bool, default=True, help="Generate visualization plots for each input signal. It is averaged over channels.")
-CLI.add_argument("--frequency", nargs="?", type=freq_list, required=True, help="Center frequency of the Morlet wavelet in Hz")
-CLI.add_argument("--n_cycles", nargs="?", type=float, default=6.0, help="Size of the mother wavelet (default: 6.0)")
-CLI.add_argument("--sampling_frequency", nargs="?", type=float, default=1.0, help="Sampling rate of the input data in Hz (default: 1.0)")
-CLI.add_argument("--zero_padding", nargs="?", type=bool, default=True, help="Specifies whether the data length is extended by padding zeros (default: True)")
-CLI.add_argument("--start_time", nargs="?", type=float, default=None, help="Start time of the signal slice in seconds")
-CLI.add_argument("--stop_time", nargs="?", type=float, default=None, help="Stop time of the signal slice in seconds")
 CLI = argparse.ArgumentParser(allow_abbrev=False)
+CLI.add_argument("--input_file", type=Path, required=True,
+                 help="path with file with the input data")
+CLI.add_argument("--input_format", type=str, default=None,
+                 help="format of the input data")
+CLI.add_argument("--output_file", type=Path, required=True,
+                 help="path to the file where to write data")
+CLI.add_argument("--block_index", type=int, default=None,
+                 help="Index of the block to process. If neither the index "
+                      "nor the name is given, the first block is processed")
+CLI.add_argument("--block_name", type=str, default=None,
+                 help="Name of the block to process")
+CLI.add_argument("--segment_index", type=int, required=True,
+                 help="Index of the segment to process")
+CLI.add_argument("--analog_signal_index", type=int, required=True,
+                 help="Index of the analog signal to process")
+CLI.add_argument("--visualization_plots", action="store_true",
+                 help="Generate visualization plots for each input signal. "
+                      "It is averaged over channels.")
+CLI.add_argument("--frequency", type=freq_list, required=True,
+                 help="Center frequency of the Morlet wavelet in Hz")
+CLI.add_argument("--n_cycles", type=float, required=True,
+                 help="Size of the mother wavelet")
+CLI.add_argument("--sampling_frequency", type=float, required=True,
+                 help="Sampling rate of the input data in Hz. It is ignored "
+                      "for Neo signals, which define their sampling rate")
+CLI.add_argument("--zero_padding", action="store_true",
+                 help="Extend the data length by padding zeros")
+CLI.add_argument("--start_time", type=float, default=None,
+                 help="Start time of the signal slice in seconds")
+CLI.add_argument("--stop_time", type=float, default=None,
+                 help="Stop time of the signal slice in seconds")
 
 
 def _plot_wavelet_transform(input_signal,
