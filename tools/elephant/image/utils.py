@@ -100,6 +100,9 @@ def select_data(
     It can return either spike trains or analog signals based on the provided indices.
     The indices can be integers, slice objects, or slice strings (e.g., '1:5').
     """
+    if spike_train_index is None and analog_signal_index is None:
+        raise ValueError("spike_train or analog_signal index not provided")
+
     try:
         if spike_train_index is not None:
             segments = block.segments[_parse_slice(segment_index)]
