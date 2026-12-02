@@ -1,0 +1,15 @@
+# The morphology to process: here a reconstruction of a pyramidal neuron in rhesus monkey
+# prefrontal cortex, from NeuroMorpho.org (https://neuromorpho.org/neuron_info.jsp?neuron_name=cnic_001).
+morphology_url: "https://neuromorpho.org/dableFiles/wearne_hof/CNG%20version/cnic_001.CNG.swc"
+# Simplification tolerance, in µm
+epsilon: 0.5
+# Tolerances when comparing morphologies
+rtol: 0.02
+atol: 0.01
+# Where to save the results:
+#   If you have a collab workspace with the URL
+#     https://wiki.ebrains.eu/bin/view/Collabs/this-is-my-workspace
+#   then the bucket_id is "this-is-my-workspace"
+output_folder: results/cnic_001
+bucket_id: "<bucket_id_goes_here>"
+token: "<EBRAINS token goes here>"

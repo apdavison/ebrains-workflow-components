@@ -16,6 +16,10 @@ Available examples:
   and a voltage trace of a single-cell recording from an EBRAINS dataset, extract
   electrophysiological features from them with BluePyEfe, then upload the features
   to EBRAINS Bucket storage.
+- [`morphology-processing/`](morphology-processing/) — download a neuron
+  morphology from NeuroMorpho.org, convert it to H5 and back, simplify it, compare
+  the results with the original and compute its soma surface area with morph-tool,
+  then upload the results to EBRAINS Bucket storage.
 
 ## Running an example
 

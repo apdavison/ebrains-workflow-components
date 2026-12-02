@@ -171,7 +171,7 @@ image_morph_tool:
     IMAGE: morph-tool
     DOCKERFILE: Dockerfile-noesd
     TEST_DIR: tools/morph-tool/test
-    TEST_CMD: test.cwl test-same.yaml
+    TEST_CMD: test.cwl inputs.yaml
 
 image_nest:
   extends: .image
