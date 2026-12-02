@@ -27,7 +27,7 @@ inputs:
     type: string
     label: "EBRAINS IAM token for downloading from KG and uploading to Bucket"
   butterworth_output_file:
-    type: string?
+    type: string
     label: "Output file for Butterworth filter"
   butterworth_output_format:
     type:
