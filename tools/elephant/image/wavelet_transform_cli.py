@@ -123,9 +123,12 @@ def wavelet_transform(
     signals = select_data(
         block, segment_index=segment_index, analog_signal_index=analog_signal_index
     )
-    # To avoid using too much memory, slice the signals if start and stop times are provided
-    if start_time is not None and stop_time is not None:
-        signals = [signal.time_slice(start_time * pq.s, stop_time * pq.s) for signal in signals]
+    # To avoid using too much memory, slice the signals if a start or stop time
+    # is provided. A bound that is not provided is not sliced.
+    if start_time is not None or stop_time is not None:
+        start, stop = (None if time is None else time * pq.s
+                       for time in (start_time, stop_time))
+        signals = [signal.time_slice(start, stop) for signal in signals]
 
     # Iterate over all loaded AnalogSignals
     transformed_signals = [
