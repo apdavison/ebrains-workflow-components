@@ -2,7 +2,7 @@ import unittest
 import shutil
 import tempfile
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 from collections import defaultdict
 from functools import partial
@@ -364,6 +364,27 @@ class ElephantUtilsTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_data(self.new_nix_file, block_index=0, block_name="Data 1")
 
+    def test_load_data_block_selection(self):
+        # Checks if a block is selected either by index or by name, and if
+        # requesting by both fails. The index 0 also counts as an index.
+        for dataset in ("nix_2", "nwb_2"):
+            nwb = "nwb" in dataset
+            data_file = self.dataset_files[dataset]
+            checks = (self._check_block_1_data, self._check_block_2_data)
+            for index, check in enumerate(checks):
+                name = f"Data {index + 1}"
+                with self.subTest(dataset=dataset, index=index, name=name):
+                    check(load_data(data_file, block_index=index), nwb=nwb)
+                    check(load_data(data_file, block_name=name), nwb=nwb)
+
+                    for other_name in ("Data 1", "Data 2"):
+                        with self.assertRaisesRegex(
+                            ValueError, "by name and index simultaneously"
+                        ):
+                            load_data(
+                                data_file, block_index=index, block_name=other_name
+                            )
+
     def test_load_data_detect_input_format(self):
         # Checks if the load function can infer NWB or NIX format from the
         # file name, and load the first block using the correct IO
@@ -631,22 +652,23 @@ class ElephantUtilsTestCase(unittest.TestCase):
 
     def test_select_data_analog_signal_wrong_index(self):
         # Checks if the data selection function raises ValueError when trying
-        # to load an analog signal by index and the information is invalid
+        # to load an analog signal by index and the information is invalid.
+        # The error message names the index that is out of range.
 
         block = self.blocks["nix_2"][1]
 
         # Non-existing segment
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "segment_index 2 "):
             select_data(block, segment_index=2, analog_signal_index=0)
 
         # Non-existing analog signal
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "analog_signal_index 3 "):
             select_data(block, segment_index=0, analog_signal_index=3)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "analog_signal_index 2 "):
             select_data(block, segment_index=1, analog_signal_index=2)
 
-        # Both Non-existing
-        with self.assertRaises(ValueError):
+        # Both Non-existing, where the segment fails first
+        with self.assertRaisesRegex(ValueError, "segment_index 2 "):
             select_data(block, segment_index=2, analog_signal_index=3)
 
     def test_select_data_analog_signal_single_segment_signal_range(self):
@@ -817,7 +839,7 @@ class ElephantUtilsTestCase(unittest.TestCase):
                 seg=segment_index,
                 signal=signal_index,
             ):
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(ValueError, "analog_signal_index 3 "):
                     select_data(
                         self.blocks["nix_2"][1],
                         segment_index=segment_index,
@@ -935,6 +957,21 @@ class ElephantUtilsTestCase(unittest.TestCase):
         assert new_block.segments[0].analogsignals[1].shape == (500, 4)
         assert new_block.segments[0].analogsignals[1].t_stop == 0.5 * pq.s
 
+    def test_prepare_data_session_start_time(self):
+        # Checks if the session start time of the source block is kept. The
+        # annotation is not created if the source does not define it.
+        start_time = datetime(2020, 1, 2, 3, 4, 5)
+        new_signal = [get_analog_signal(40 * pq.Hz, 8, 0.5 * pq.s, "new")]
+
+        annotated = generate_block_1(start_time)
+        new_block = prepare_data(annotated, analog_signal=new_signal, action="new")
+        assert new_block.annotations["session_start_time"] == start_time
+
+        recorded = neo.Block(rec_datetime=start_time)
+        new_block = prepare_data(recorded, analog_signal=new_signal, action="new")
+        assert new_block.rec_datetime == start_time
+        assert "session_start_time" not in new_block.annotations
+
     # Save data tests
 
     def test_save_data_invalid_options(self):
@@ -991,8 +1028,6 @@ class ElephantUtilsTestCase(unittest.TestCase):
                 output_format=output_format,
                 nwb=nwb,
             ):
-                if nwb:
-                    self.skipTest("NWBIO is not fully functional yet")
                 file_name = f"{uuid.uuid4()}.{file_format}"
                 output_file = Path(self.tmp_dir.name) / file_name
                 new_block = generate_block_1(datetime.now())
@@ -1018,6 +1053,36 @@ class ElephantUtilsTestCase(unittest.TestCase):
                 # Load should fail for incorrect format
                 with self.assertRaises(ValueError):
                     load_data(output_file, input_format="NWBIO" if not nwb else "NixIO")
+
+    def test_save_data_nwb_session_start_time(self):
+        # Checks the session start time in NWB files: the annotation of the
+        # block, or else its recording time. The current time is written if
+        # the block does not define any of them.
+        annotated_time = datetime(2020, 1, 2, tzinfo=timezone.utc)
+        recorded_time = datetime(2021, 3, 4, tzinfo=timezone.utc)
+
+        for annotations, rec_datetime, expected in (
+            ({"session_start_time": annotated_time}, recorded_time, annotated_time),
+            ({}, recorded_time, recorded_time),
+            ({}, None, None),
+        ):
+            with self.subTest(annotations=annotations, rec_datetime=rec_datetime):
+                new_block = neo.Block(rec_datetime=rec_datetime, **annotations)
+                new_block.segments.append(neo.Segment())
+                new_block.segments[0].analogsignals.append(
+                    get_analog_signal(40 * pq.Hz, 8, 0.5 * pq.s, "new")
+                )
+                output_file = Path(self.tmp_dir.name) / f"{uuid.uuid4()}.nwb"
+                before = datetime.now(timezone.utc)
+                save_data(new_block, output_file)
+
+                saved_block, = READ_FUNCTIONS["nwb"](output_file)
+                assert saved_block.segments[0].analogsignals[0].shape == (500, 8)
+                saved_time = saved_block.annotations["session_start_time"]
+                if expected is None:
+                    assert before <= saved_time <= datetime.now(timezone.utc)
+                else:
+                    assert saved_time == expected
 
     @unittest.skip
     def test_save_data_new_existing_nix(self):
