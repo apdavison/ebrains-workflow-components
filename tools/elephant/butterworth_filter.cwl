@@ -48,12 +48,12 @@ inputs:
     type: string?
     label: "High-pass cut-off frequency (optional), as a string in the form '<number> <unit>', e.g. '5 kHz'"
     inputBinding:
-      prefix: --highpass
+      prefix: --highpass_frequency
   lowpass_frequency:
     type: string?
     label: "Low-pass cut-off frequency (optional), as a string in the form '<number> <unit>', e.g. '500 Hz'"
     inputBinding:
-      prefix: --lowpass
+      prefix: --lowpass_frequency
   order:
     type: int?
     label: "Order of the Butterworth filter. Typical value: 4"
@@ -69,29 +69,29 @@ inputs:
     inputBinding:
       prefix: --filter_function
     label: "Filter function used"
-  block_idx:
+  block_index:
     type: int?
     label: "Index of the block to process (default: 0)"
     default: 0
     inputBinding:
-      prefix: --block_idx
+      prefix: --block_index
   block_name:
     type: string?
     label: "Name of the block to process (optional)"
     inputBinding:
       prefix: --block_name
-  segment_idx:
     type: int?
+  segment_index:
     label: "Index of the segment to process (default: 0)"
     default: 0
     inputBinding:
-      prefix: --segment_idx
-  analogsignal_idx:
     type: int?
     label: "Index of the analog signal to process (default: None)"
+      prefix: --segment_index
+  analog_signal_index:
     default: 0
     inputBinding:
-      prefix: --analogsignal_idx
+      prefix: --analog_signal_index
   action:
     type: string
     label: "Action on how to store the results with respect to the original data"
