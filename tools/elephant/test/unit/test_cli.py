@@ -14,15 +14,16 @@ from utils import load_data
 SAMPLING_RATE = 1000 * pq.Hz
 
 
-def write_tones(path, frequencies):
-    """Write a NIX file with one AnalogSignal: the sum of sine waves at `frequencies` (Hz), each
-    of amplitude 1, 2 s at 1 kHz."""
+def write_tones(path, *signals):
+    """Write a NIX file with one AnalogSignal per item of `signals`: the sum of sine waves at the
+    frequencies (Hz) in the item, each of amplitude 1, 2 s at 1 kHz."""
     t = np.arange(0, 2, 1 / SAMPLING_RATE.magnitude)
-    data = sum(np.sin(2 * np.pi * f * t) for f in frequencies)
-    signal = neo.AnalogSignal(data[:, np.newaxis], units="mV", sampling_rate=SAMPLING_RATE,
-                              name="tones")
     segment = neo.Segment()
-    segment.analogsignals.append(signal)
+    for frequencies in signals:
+        data = sum(np.sin(2 * np.pi * f * t) for f in frequencies)
+        segment.analogsignals.append(
+            neo.AnalogSignal(data[:, np.newaxis], units="mV", sampling_rate=SAMPLING_RATE,
+                             name="tones"))
     block = neo.Block(name="test block")
     block.segments.append(segment)
     io = neo.NixIO(str(path), mode="ow")
@@ -41,6 +42,37 @@ def two_tone_file(tmp_path):
 def one_tone_file(tmp_path):
     """5 Hz only."""
     return write_tones(tmp_path / "one_tone.nix", [5])
+
+
+@pytest.fixture
+def two_signal_file(tmp_path):
+    """Two signals: 5 Hz only, and 8 Hz plus 100 Hz."""
+    return write_tones(tmp_path / "two_signals.nix", [5], [8, 100])
+
+
+def filter_lowpass(input_file, output_file, **kwargs):
+    """Run the filter with a low-pass of 20 Hz, where `kwargs` replace the default parameters."""
+    parameters = dict(
+        input_file=input_file, input_format="NixIO", output_file=output_file,
+        output_format="NixIO", highpass_frequency=None, lowpass_frequency=20 * pq.Hz,
+        order=4, filter_function="filtfilt", block_index=0, block_name=None,
+        segment_index=0, analog_signal_index=0, action="new",
+    )
+    butterworth_filter_cli.butterworth_filter(**{**parameters, **kwargs})
+
+
+def transform(input_file, output_file, **kwargs):
+    """Run the wavelet transform at 5 Hz, where `kwargs` replace the default parameters, and return
+    the coefficients."""
+    parameters = dict(
+        input_file=input_file, input_format="NixIO", output_file=output_file,
+        block_index=0, block_name=None, segment_index=0, analog_signal_index=0,
+        visualization_plots=False, frequency=np.array([5.0]), n_cycles=6.0,
+        sampling_frequency=SAMPLING_RATE.magnitude, zero_padding=True,
+        start_time=None, stop_time=None,
+    )
+    wavelet_transform_cli.wavelet_transform(**{**parameters, **kwargs})
+    return np.load(output_file)["0"]
 
 
 @pytest.mark.parametrize("value, expected", [
@@ -87,3 +119,65 @@ def test_wavelet_transform_saves_coefficients_and_plot(one_tone_file, tmp_path, 
     power = np.abs(coefficients).reshape(2000, -1)[200:-200].mean(axis=0)
     assert power[0] > 20 * power[1]
     assert (tmp_path / "wavelet_spectrum_0.pdf").exists()
+
+
+def test_butterworth_filter_selects_analog_signal(two_signal_file, tmp_path):
+    output_file = tmp_path / "filtered.nix"
+    filter_lowpass(two_signal_file, output_file, analog_signal_index=1)
+    block = load_data(output_file, input_format="NixIO", block_index=0)
+    assert len(block.segments[0].analogsignals) == 1
+    filtered = np.asarray(block.segments[0].analogsignals[0]).ravel()
+    t = np.arange(len(filtered)) / SAMPLING_RATE.magnitude
+    residual = filtered - np.sin(2 * np.pi * 8 * t)
+    assert np.abs(residual[100:-100]).max() < 0.05   # ignore edge effects
+
+
+@pytest.mark.parametrize("selection", [
+    dict(block_index=None, block_name=None),            # the first block
+    dict(block_index=None, block_name="test block"),
+])
+def test_block_selection(two_tone_file, tmp_path, selection):
+    output_file = tmp_path / "filtered.nix"
+    filter_lowpass(two_tone_file, output_file, **selection)
+    assert output_file.exists()
+    coefficients = transform(two_tone_file, tmp_path / "wavelet.npz", **selection)
+    assert coefficients.shape[0] == 2000
+
+
+@pytest.mark.parametrize("output_name", ["filtered.nix", "filtered.nwb"])
+def test_butterworth_filter_output_format(two_tone_file, tmp_path, output_name):
+    output_file = tmp_path / output_name
+    # the output format is inferred from the file name
+    filter_lowpass(two_tone_file, output_file, output_format=None)
+    block = load_data(output_file, block_index=0)
+    signal, = block.segments[0].analogsignals
+    assert signal.shape == (2000, 1)
+
+
+def test_wavelet_transform_zero_padding(one_tone_file, tmp_path):
+    padded = transform(one_tone_file, tmp_path / "padded.npz", zero_padding=True)
+    unpadded = transform(one_tone_file, tmp_path / "unpadded.npz", zero_padding=False)
+    # without padding, the start and the end of the signal are wrapped, so the edges differ most
+    difference = np.abs(padded - unpadded).ravel()
+    assert difference[0] > 100 * difference[1000]
+
+
+@pytest.mark.parametrize("start_time, stop_time, n_samples", [
+    (None, None, 2000), (0.5, None, 1500), (None, 0.5, 500), (0.5, 1.5, 1000),
+])
+def test_wavelet_transform_time_window(one_tone_file, tmp_path, start_time, stop_time, n_samples):
+    coefficients = transform(one_tone_file, tmp_path / "wavelet.npz", n_cycles=2.0,
+                             start_time=start_time, stop_time=stop_time)
+    assert coefficients.shape[0] == n_samples
+
+
+@pytest.mark.parametrize("visualization_plots, expected", [
+    (False, []),
+    (True, ["wavelet_spectrum_1.pdf"]),    # the index of the selected signal
+])
+def test_wavelet_transform_plot(two_signal_file, tmp_path, monkeypatch, visualization_plots,
+                                expected):
+    monkeypatch.chdir(tmp_path)   # the plot is written to the working directory
+    transform(two_signal_file, tmp_path / "wavelet.npz", analog_signal_index=1,
+              frequency=np.array([5.0, 8.0]), visualization_plots=visualization_plots)
+    assert [path.name for path in tmp_path.glob("*.pdf")] == expected
