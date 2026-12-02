@@ -1,0 +1,21 @@
+# The recording: sweep 657 of the IDRest protocol (a 2 s step of current) for one cell in
+# "Electrophysiological recordings of striatal cholinergic interneuron" (v1), in the EBRAINS
+# Knowledge Graph (https://search.kg.ebrains.eu/instances/7d545473-405d-45f9-b0c4-05b627bf793a).
+# Each trace is a two-column text file: time, and current or voltage. The dataset doesn't state the
+# units; these are inferred from the values (3000 time units in steps of 0.1, a holding current
+# of about -426, a membrane potential of about -74 before the step).
+dataset_version_uuid: "7d545473-405d-45f9-b0c4-05b627bf793a"
+current_file_path: "2019Q3/chin/derived/sbj4-170614_cell6_original__md_20170614_cell_5_6_ChIN/EC2_IDrest_ch2_657.dat"
+voltage_file_path: "2019Q3/chin/derived/sbj4-170614_cell6_original__md_20170614_cell_5_6_ChIN/EC2_IDrest_ch3_657.dat"
+protocol_name: IDRest
+features: Spikecount,mean_frequency,ISI_CV,AP1_amp,AP_width,voltage_base
+current_unit: pA
+voltage_unit: mV
+time_unit: ms
+# Where to save the results:
+#   If you have a collab workspace with the URL
+#     https://wiki.ebrains.eu/bin/view/Collabs/this-is-my-workspace
+#   then the bucket_id is "this-is-my-workspace"
+output_folder: results/chin-cell6-idrest-657
+bucket_id: "<bucket_id_goes_here>"
+token: "<EBRAINS token goes here>"

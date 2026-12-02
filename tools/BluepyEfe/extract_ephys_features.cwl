@@ -52,6 +52,36 @@ inputs:
     inputBinding:
       position: 5
       prefix: --protocol_name
+  current_unit:
+    type: string?
+    label: "Unit of the current (default: pA)"
+    inputBinding:
+      position: 6
+      prefix: --current_unit
+  voltage_unit:
+    type: string?
+    label: "Unit of the voltage (default: mV)"
+    inputBinding:
+      position: 7
+      prefix: --voltage_unit
+  time_unit:
+    type: string?
+    label: "Unit of time (default: s)"
+    inputBinding:
+      position: 8
+      prefix: --time_unit
+  time_step:
+    type: float?
+    label: "Sampling period, in the time unit (default: 0.00025); not used for two-column text files (.dat, .txt), whose time column gives it"
+    inputBinding:
+      position: 9
+      prefix: --time_step
+  ljp:
+    type: float?
+    label: "Liquid junction potential, in mV, subtracted from the voltage (default: 14)"
+    inputBinding:
+      position: 10
+      prefix: --ljp
 outputs:
   output_statistics:
     type: File
@@ -63,7 +93,7 @@ outputs:
     type: stderr
 
 
-s:keywords: ["electrophysiology", "feature extraction"]
+s:keywords: ["data analysis", "electrophysiology", "feature extraction"]
 s:author:
   - class: s:Person
     s:identifier: https://orcid.org/0000-0001-7292-1982
