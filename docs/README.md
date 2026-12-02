@@ -1,6 +1,6 @@
 # Documentation
 
-Documentation for the EBRAINS Workflow components Library (EWL): a collection of
+Documentation for the EBRAINS Workflow Library (EWL): a collection of
 [CWL](https://www.commonwl.org) tools and example workflows for neuroscience data analysis in the
 [EBRAINS](https://www.ebrains.eu/) research infrastructure.
 
