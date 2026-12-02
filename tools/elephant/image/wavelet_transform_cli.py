@@ -39,6 +39,7 @@ CLI.add_argument("--sampling_frequency", nargs="?", type=float, default=1.0, hel
 CLI.add_argument("--zero_padding", nargs="?", type=bool, default=True, help="Specifies whether the data length is extended by padding zeros (default: True)")
 CLI.add_argument("--start_time", nargs="?", type=float, default=None, help="Start time of the signal slice in seconds")
 CLI.add_argument("--stop_time", nargs="?", type=float, default=None, help="Stop time of the signal slice in seconds")
+CLI = argparse.ArgumentParser(allow_abbrev=False)
 
 
 def _plot_wavelet_transform(input_signal,
@@ -130,5 +131,5 @@ def wavelet_transform(
 
 
 if __name__ == "__main__":
-    args, unknown = CLI.parse_known_args()
+    args = CLI.parse_args()
     wavelet_transform(**vars(args))

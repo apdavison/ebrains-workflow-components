@@ -21,6 +21,7 @@ CLI.add_argument("--block_name", nargs="?", type=str, default=None, help="Name o
 CLI.add_argument("--segment_index", nargs="?", type=int, default=0, help="Index of the segment to process (default: 0)")
 CLI.add_argument("--analog_signal_index", nargs="?", type=int, default=0, help="Index of the analog signal to process (default: 0)")
 CLI.add_argument("--action", nargs="?", type=str, required=True, help="Action on how to store the results with respect to the original data")
+CLI = argparse.ArgumentParser(allow_abbrev=False)
 
 
 def butterworth_filter(
@@ -72,5 +73,5 @@ def butterworth_filter(
 
 
 if __name__ == "__main__":
-    args, unknown = CLI.parse_known_args()
+    args = CLI.parse_args()
     butterworth_filter(**vars(args))
