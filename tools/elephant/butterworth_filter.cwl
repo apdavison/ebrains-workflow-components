@@ -30,7 +30,7 @@ inputs:
     inputBinding:
       prefix: --input_format
   output_file:
-    type: string?
+    type: string
     label: "Path to the output file"
     inputBinding:
       prefix: --output_file
@@ -55,7 +55,7 @@ inputs:
     inputBinding:
       prefix: --lowpass_frequency
   order:
-    type: int?
+    type: int
     label: "Order of the Butterworth filter. Typical value: 4"
     inputBinding:
       prefix: --order
