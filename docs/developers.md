@@ -30,7 +30,7 @@ purpose-built Docker image.** Each tool lives under `tools/<tool>/` with a consi
 `examples/` holds full multi-step `Workflow`s that wire several `tools/` components together via
 relative `run:` paths and `outputSource` data flow (see
 [`examples/butterworth-wavelet/demonstrator_workflow.cwl`](../examples/butterworth-wavelet/demonstrator_workflow.cwl), and
-[users.md section 4](users.md#4-building-your-own-workflow-from-components) for a step-by-step
+[users.md section 5](users.md#5-building-your-own-workflow-from-components) for a step-by-step
 explanation of how workflows are composed from the components).
 
 Several tools talk to EBRAINS services and require an **EBRAINS IAM/OIDC bearer token** passed in as
