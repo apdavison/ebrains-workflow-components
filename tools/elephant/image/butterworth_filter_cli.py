@@ -35,7 +35,11 @@ CLI.add_argument("--analog_signal_index", type=int, required=True,
                  help="Index of the analog signal to process")
 CLI.add_argument("--action", type=str, required=True,
                  help="Action on how to store the results with respect to "
-                      "the original data")
+                      "the original data: 'new' stores only the results, "
+                      "'replace' stores a copy of the input file with the "
+                      "data of the block replaced by the results, and "
+                      "'update' stores a copy of the input file with the "
+                      "results added to the segment")
 
 
 def butterworth_filter(
@@ -84,10 +88,12 @@ def butterworth_filter(
     ]
 
     # Prepare a Block to save the filtered AnalogSignals
-    new_block = prepare_data(block, analog_signal=filtered_signals, action=action)
+    new_block = prepare_data(block, analog_signal=filtered_signals, action=action,
+                             segment_index=segment_index)
 
     # Save Block
-    save_data(new_block, output_file, output_format=output_format, action=action)
+    save_data(new_block, output_file, output_format=output_format, action=action,
+              source_file=input_file, source_format=input_format)
 
 
 if __name__ == "__main__":

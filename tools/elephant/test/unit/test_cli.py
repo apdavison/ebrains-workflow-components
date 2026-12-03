@@ -9,7 +9,7 @@ import quantities as pq
 
 import butterworth_filter_cli
 import wavelet_transform_cli
-from utils import load_data
+from utils import load_data, save_data
 
 SAMPLING_RATE = 1000 * pq.Hz
 
@@ -152,6 +152,38 @@ def test_butterworth_filter_output_format(two_tone_file, tmp_path, output_name):
     block = load_data(output_file, block_index=0)
     signal, = block.segments[0].analogsignals
     assert signal.shape == (2000, 1)
+
+
+@pytest.mark.parametrize("extension", ["nix", "nwb"])
+@pytest.mark.parametrize("action, n_signals", [("new", 1), ("replace", 1), ("update", 3)])
+def test_butterworth_filter_action(two_signal_file, tmp_path, extension, action, n_signals):
+    input_file = tmp_path / f"input.{extension}"
+    save_data(load_data(two_signal_file, input_format="NixIO", block_index=0), input_file)
+    contents = input_file.read_bytes()
+
+    output_file = tmp_path / f"output.{extension}"
+    filter_lowpass(input_file, output_file, input_format=None, output_format=None,
+                   analog_signal_index=1, action=action)
+    assert input_file.read_bytes() == contents
+
+    original = load_data(input_file, block_index=0).segments[0].analogsignals
+    saved = load_data(output_file, block_index=0).segments[0].analogsignals
+    assert len(saved) == n_signals
+    # the signals have the same name, so the order is also the same in NWB files
+    *kept, filtered = [np.asarray(signal).ravel() for signal in saved]
+    for signal, kept_signal in zip(original, kept):
+        np.testing.assert_array_equal(kept_signal, np.asarray(signal).ravel())
+    t = np.arange(len(filtered)) / SAMPLING_RATE.magnitude
+    residual = filtered - np.sin(2 * np.pi * 8 * t)
+    assert np.abs(residual[100:-100]).max() < 0.05   # ignore edge effects
+
+
+@pytest.mark.parametrize("action", ["replace", "update"])
+def test_butterworth_filter_action_different_formats(two_tone_file, tmp_path, action):
+    output_file = tmp_path / "output.nwb"
+    with pytest.raises(ValueError, match="same format"):
+        filter_lowpass(two_tone_file, output_file, output_format="NWBIO", action=action)
+    assert not output_file.exists()
 
 
 def test_wavelet_transform_zero_padding(one_tone_file, tmp_path):
