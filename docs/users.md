@@ -34,7 +34,7 @@ cwl-runner --podman --outdir results demonstrator_workflow.cwl inputs.yaml
 
 Results are written to the directory given by `--outdir` (here, `results/`). For the demonstrator
 that includes the Butterworth-filter output, the wavelet-transform output, and the wavelet spectrum
-PDFs. See [`examples/readme.md`](../examples/readme.md) for the list of examples, and the comments in
+PDFs. See [`examples/README.md`](../examples/README.md) for the list of examples, and the comments in
 the demonstrator's [`inputs.yaml`](../examples/butterworth-wavelet/inputs.yaml) for its parameters.
 
 If a run fails, re-run with `--debug` for detailed logging, and check that your container engine is

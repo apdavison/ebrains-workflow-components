@@ -241,7 +241,7 @@ any author for whom no KG `Person` is found (one will be created). Then, per cha
      image pinned by digest and top-level `s:identifier`/`s:version`/`s:dateCreated` injected;
    - `releases/<tag>/examples/<example>/` — each example, pinned, with its `run:` targets rewritten
      to the component URLs (source CWLs keep relative paths), plus the other files git tracks in its
-     directory (e.g. `inputs.yaml`), unchanged, and the examples' index, `examples/readme.md`;
+     directory (e.g. `inputs.yaml`), unchanged, and the examples' index, `examples/README.md`;
    - `releases/<tag>/README.md` — the URL of every component and example version in the release.
 5. **Publish** to the Data Proxy (skipped under `--skip-bucket-upload`): components first, then the
    tag folder. Component versions are immutable: a file already published with identical content is

@@ -714,7 +714,7 @@ def write_bundle(components, manifest, released_components, released_workflows, 
         releases/<tag>/examples/...             every released example, pinned, with its run: targets
                                                 rewritten to the component URLs, plus the other files
                                                 in its directory (e.g. inputs.yaml) and the examples'
-                                                index, examples/readme.md
+                                                index, examples/README.md
 
     Returns {"components": {key: {version, path}}, "examples": {key: {version, path}}}, paths
     relative to the publish prefix; README.md and release-record.json are written later."""
@@ -755,8 +755,8 @@ def write_bundle(components, manifest, released_components, released_workflows, 
                       transform=lambda text, cwl=e["cwl"]: rewrite_run_targets(
                           text, cwl, components, versions, urls.components_base))
         _copy_example_files(e["cwl"], tag_dir)
-        if (ROOT / "examples/readme.md").exists():
-            shutil.copy2(ROOT / "examples/readme.md", tag_dir / "examples/readme.md")
+        if (ROOT / "examples/README.md").exists():
+            shutil.copy2(ROOT / "examples/README.md", tag_dir / "examples/README.md")
         published["examples"][key] = {"version": version, "path": rel}
     return published
 

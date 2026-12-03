@@ -232,7 +232,7 @@ the essentials for a new tool:
 ## 5. Adding an example workflow
 
 Example workflows live under `examples/` as CWL `Workflow`s that chain `tools/` components, each in
-its own subdirectory, `examples/<example>/`, listed in [`examples/readme.md`](../examples/readme.md).
+its own subdirectory, `examples/<example>/`, listed in [`examples/README.md`](../examples/README.md).
 [`examples/butterworth-wavelet/demonstrator_workflow.cwl`](../examples/butterworth-wavelet/demonstrator_workflow.cwl)
 is the reference.
 

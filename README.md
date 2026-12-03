@@ -19,7 +19,7 @@ What makes them "EBRAINS" components?
   extraction with [BluePyEfe](https://github.com/BlueBrain/BluePyEfe), neuron morphology
   processing with [morph-tool](https://github.com/BlueBrain/morph-tool), and network
   simulation with [NEST](https://www.nest-simulator.org).
-- **[`examples/`](examples/readme.md)**: example workflows that chain the components
+- **[`examples/`](examples/README.md)**: example workflows that chain the components
   together, each with an `inputs.yaml` you can edit and run.
 - **[`components.yaml`](components.yaml)** and **[`release/`](release/)**: the release
   manifest and the code that produces releases.
@@ -40,7 +40,7 @@ Full documentation lives in [`docs/`](docs/README.md):
 - **[Developers](docs/developers.md)** — adding new components and example workflows.
 - **[Maintainers](docs/maintainers.md)** — cutting releases (digest-pinning, Knowledge Graph registration, bundle publishing).
 
-The example workflows have their own quickstart: [examples/readme.md](examples/readme.md).
+The example workflows have their own quickstart: [examples/README.md](examples/README.md).
 
 ## License
 
