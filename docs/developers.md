@@ -30,7 +30,7 @@ purpose-built Docker image.** Each tool lives under `tools/<tool>/` with a consi
 `examples/` holds full multi-step `Workflow`s that wire several `tools/` components together via
 relative `run:` paths and `outputSource` data flow (see
 [`examples/butterworth-wavelet/demonstrator_workflow.cwl`](../examples/butterworth-wavelet/demonstrator_workflow.cwl), and
-[users.md section 4](users.md#4-building-your-own-workflow-from-components) for a step-by-step
+[users.md section 5](users.md#5-building-your-own-workflow-from-components) for a step-by-step
 explanation of how workflows are composed from the components).
 
 Several tools talk to EBRAINS services and require an **EBRAINS IAM/OIDC bearer token** passed in as
@@ -232,7 +232,7 @@ the essentials for a new tool:
 ## 5. Adding an example workflow
 
 Example workflows live under `examples/` as CWL `Workflow`s that chain `tools/` components, each in
-its own subdirectory, `examples/<example>/`, listed in [`examples/readme.md`](../examples/readme.md).
+its own subdirectory, `examples/<example>/`, listed in [`examples/README.md`](../examples/README.md).
 [`examples/butterworth-wavelet/demonstrator_workflow.cwl`](../examples/butterworth-wavelet/demonstrator_workflow.cwl)
 is the reference.
 
@@ -291,7 +291,7 @@ Never commit a real token in an `inputs.yaml`. Result/data files (`*.json`, `*.n
 
 ## 8. CI at a glance
 
-- **Canonical CI is EBRAINS GitLab** (`gitlab.ebrains.eu/workflows/components`).
+- **Canonical CI is EBRAINS GitLab** (`gitlab.ebrains.eu/workflows/ewl`).
 - **Merge requests** build (if their source is new) and test every tool's image, but push nothing.
   The `check_cwl_images` job checks that every tool CWL references its image as `:latest`.
 - **Pushes to `main`** build any image whose source is new, test it, push it as `:src-<tree>`, and

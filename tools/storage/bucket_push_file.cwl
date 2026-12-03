@@ -3,7 +3,11 @@
 cwlVersion: v1.2
 class: CommandLineTool
 baseCommand: bucket_push_file.py
-label: "Push a folder to an EBRAINS Collaboratory Bucket"
+label: "Push files to an EBRAINS Collaboratory Bucket"
+doc: |
+  Uploads one or more files to a folder in an EBRAINS Collaboratory Bucket, through the EBRAINS
+  Data Proxy. It needs an EBRAINS token with write access to the bucket. For each uploaded file it
+  outputs its location (URL) and checksum.
 requirements:
   NetworkAccess:
      networkAccess: true
@@ -56,7 +60,7 @@ s:author:
   - class: s:Person
     s:identifier: https://orcid.org/0000-0002-4793-7541
     s:name: Andrew P. Davison
-s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
 

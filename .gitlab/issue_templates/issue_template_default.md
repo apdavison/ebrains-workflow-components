@@ -34,7 +34,7 @@
 :x: = To do / not started
 :bangbang: = Problem/impossible
 
-| Feature | CWL [help](https://gitlab.ebrains.eu/workflows/components/-/wikis/Standards) | CLI | Tested Version | Docker URL [help](https://gitlab.ebrains.eu/workflows/components/-/wikis/Docker%20containers) | Comments |
+| Feature | CWL [help](https://gitlab.ebrains.eu/workflows/ewl/-/wikis/Standards) | CLI | Tested Version | Docker URL [help](https://gitlab.ebrains.eu/workflows/ewl/-/wikis/Docker%20containers) | Comments |
 | ------ | ------ | ------ | ------ | ------ | ------ |
 |        | :x: | :x: | :x: | :x: | :x: |
 

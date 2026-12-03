@@ -11,10 +11,14 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/bluepyefe:latest
 
-doc:
-     - "Extract batches of electrical features of experimental or simulated electrophysiology recordings using BluePyEfe and the eFel library."
-     - "Functionality is provided via a command line interface to BluePyEfe."
-     - "Detailed documentation: https://bluepyefe.readthedocs.io/en/latest/_autosummary/bluepyefe.extract.html"
+doc: |
+  Extracts electrophysiological features (eFEL features, such as the spike count or action
+  potential amplitude) from a single-cell intracellular recording, using BluePyEfe. The recording
+  is given as two files, one with the injected current and one with the recorded voltage; the
+  features to extract are given as a comma-separated list of eFEL feature names. The features
+  extracted for the named protocol are saved as a JSON file.
+
+  Documentation: https://bluepyefe.readthedocs.io/en/latest/_autosummary/bluepyefe.extract.html
 
 label: bluepyefe-extract-ephys-features
 
@@ -48,6 +52,36 @@ inputs:
     inputBinding:
       position: 5
       prefix: --protocol_name
+  current_unit:
+    type: string?
+    label: "Unit of the current (default: pA)"
+    inputBinding:
+      position: 6
+      prefix: --current_unit
+  voltage_unit:
+    type: string?
+    label: "Unit of the voltage (default: mV)"
+    inputBinding:
+      position: 7
+      prefix: --voltage_unit
+  time_unit:
+    type: string?
+    label: "Unit of time (default: s)"
+    inputBinding:
+      position: 8
+      prefix: --time_unit
+  time_step:
+    type: float?
+    label: "Sampling period, in the time unit (default: 0.00025); not used for two-column text files (.dat, .txt), whose time column gives it"
+    inputBinding:
+      position: 9
+      prefix: --time_step
+  ljp:
+    type: float?
+    label: "Liquid junction potential, in mV, subtracted from the voltage (default: 14)"
+    inputBinding:
+      position: 10
+      prefix: --ljp
 outputs:
   output_statistics:
     type: File
@@ -59,12 +93,12 @@ outputs:
     type: stderr
 
 
-s:keywords: ["electrophysiology", "feature extraction"]
+s:keywords: ["data analysis", "electrophysiology", "feature extraction"]
 s:author:
   - class: s:Person
     s:identifier: https://orcid.org/0000-0001-7292-1982
     s:name: Moritz Kern
-s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
 $namespaces:

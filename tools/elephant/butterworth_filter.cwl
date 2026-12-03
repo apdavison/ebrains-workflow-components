@@ -11,9 +11,15 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/elephant:latest
 
-doc:
-     - "Butterworth filtering"
-     - "Detailed function documentation: https://elephant.readthedocs.io/en/latest/reference/_toctree/signal_processing/elephant.signal_processing.butter.html"
+doc: |
+  Filters a signal from a data file that Neo can read, with a Butterworth filter, using Elephant.
+  With only a high-pass frequency it is a high-pass filter, with only a low-pass frequency a
+  low-pass filter, and with both a band-pass filter (or band-stop, if the high-pass frequency is
+  the higher one). One analog signal is processed, selected by block, segment and signal index.
+  The filtered signal is written to a NIX or NWB file, as a new file or by replacing or updating
+  an existing one (`action`: new, replace or update).
+
+  Documentation: https://elephant.readthedocs.io/en/latest/reference/_toctree/signal_processing/elephant.signal_processing.butter.html
 
 label: elephant-butterworth-filter
 
@@ -118,7 +124,7 @@ s:author:
   - class: s:Person
     s:identifier: https://orcid.org/0000-0003-0503-5264
     s:name: Cristiano Köhler
-s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
 $namespaces:

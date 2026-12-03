@@ -13,9 +13,12 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/morph-tool:latest
 
-doc:
-     - "Simplify the sections of a morphology"
-     - "Detailed documentation: https://morph-tool.readthedocs.io/en/latest/index.html"
+doc: |
+  Simplifies the sections of a neuron morphology, using morph-tool, by removing points that
+  deviate from a straight line by less than a tolerance (epsilon), with the
+  Ramer–Douglas–Peucker algorithm.
+
+  Documentation: https://morph-tool.readthedocs.io/en/latest/index.html
 
 label: morph-tool-simplify
 
@@ -57,7 +60,7 @@ s:author:
   - class: s:Person
     s:identifier: https://kg.ebrains.eu/api/instances/8cd14e38-ccdc-4a0d-8e3c-772ef591b188
     s:name: Florent Bonnier
-s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
 $namespaces:

@@ -29,7 +29,7 @@ artifact. For each recipe that has changed since its last release, the release:
    release's examples in its tag folder, `ewl/releases/<tag>/`, referencing the components by those
    URLs, exactly as a user's own workflow should.
 4. **Writes the results back** into `components.yaml` and emits a `release-record.json`.
-5. **Creates a GitLab Release** (git tag + release notes + asset links to the bucket).
+5. **Creates a GitLab Release** (git tag + release notes listing the new versions and their URLs).
 
 Key principles:
 
@@ -173,15 +173,13 @@ parent before the next release:
    identity back into `last_released`. A new tool that shares an image with recipes already
    released is the exception: the image is the versioning unit, so set its `current_version` to
    theirs, and it is released with them, at their next version.
-5. **Before a dress rehearsal, check that the parent exists on PPD.** A dress rehearsal
-   (section 5.2) looks up the same `recipe_id` on PPD. PPD is supposed to be synchronised from
-   production regularly, but this should be checked: if the parent is missing on PPD, copy it over
-   from production with the same `@id` (see section 5.2).
+5. **Nothing to do for PPD.** A dress rehearsal (section 5.2) looks up the same `recipe_id` on PPD,
+   and copies the parent over from production if PPD doesn't have it.
 
 ### 3.4 Bucket visibility
 
-The `ebrains-workflows` bucket is **public**, so every published CWL, and the GitLab Release's asset
-links, are anonymously downloadable: no EBRAINS token is needed to fetch or run a released CWL.
+The `ebrains-workflows` bucket is **public**, so every published CWL, and the URLs in the GitLab
+Release's notes, are anonymously downloadable: no EBRAINS token is needed to fetch or run a released CWL.
 (Publishing still requires the service account's credentials; only reads are open.)
 
 ---
@@ -202,7 +200,7 @@ Flags:
 |---|---|
 | `--dry-run` / `--release` | Mutually exclusive; one is required. |
 | `--tag <TAG>` | Release tag, e.g. `release-2026.06.30` (required with `--release`). |
-| `--host <HOST>` | KG host override (default: `defaults.kg_host`). Use `core.kg-ppd.ebrains.eu` for tests. |
+| `--host <HOST>` | KG host override (default: `defaults.kg_host`). Use `core.kg-ppd.ebrains.eu` for tests: linked nodes missing there are copied from `defaults.kg_host` (section 5.2). |
 | `--out-dir <DIR>` | Output directory for the files to publish (default: `<repo>/released`). |
 | `--skip-image-tag` | Don't re-tag images in the registry (used by the dress rehearsal). |
 | `--publish-prefix <PREFIX>` | Folder in the bucket to publish under (default: `ewl`). The dress rehearsal uses its own throwaway prefix. |
@@ -243,7 +241,7 @@ any author for whom no KG `Person` is found (one will be created). Then, per cha
      image pinned by digest and top-level `s:identifier`/`s:version`/`s:dateCreated` injected;
    - `releases/<tag>/examples/<example>/` — each example, pinned, with its `run:` targets rewritten
      to the component URLs (source CWLs keep relative paths), plus the other files git tracks in its
-     directory (e.g. `inputs.yaml`), unchanged, and the examples' index, `examples/readme.md`;
+     directory (e.g. `inputs.yaml`), unchanged, and the examples' index, `examples/README.md`;
    - `releases/<tag>/README.md` — the URL of every component and example version in the release.
 5. **Publish** to the Data Proxy (skipped under `--skip-bucket-upload`): components first, then the
    tag folder. Component versions are immutable: a file already published with identical content is
@@ -306,13 +304,14 @@ Run a pipeline with:
 
 `RELEASE_TEST` is a modifier on a normal release. It changes three things:
 
-- **KG writes go to PPD** (`core.kg-ppd.ebrains.eu`) instead of production. PPD is supposed to be
-  synchronised from production regularly, so that recipe parents, previous versions, and developers'
-  `Person`/`ORCID` nodes resolve there too, but this should be checked before each rehearsal. The
-  release's pre-flight check (section 4) reports any missing parent or linked version without
-  writing anything. Copy missing nodes from production to PPD with the same `@id`s — the KG API
-  creates a node with a given `@id` via `POST /v3/instances/<uuid>?space=<space>`. A missing ORCID
-  link shows up only as a pre-flight note that a `Person` will be created; copy those too.
+- **KG writes go to PPD** (`core.kg-ppd.ebrains.eu`) instead of production. PPD is not synchronised
+  from production regularly, so the release's pre-flight check (section 4) copies from production
+  any node the release links to that PPD lacks: parent recipes,
+  previous versions, pre-existing `has_parts` versions and the host organization. Each keeps its
+  `@id` and space, and its own links to other nodes are copied as they are, without copying the
+  nodes they point to. The copies mirror production, so they are listed in the release record under
+  `synced` and left in place by the cleanup. Developers are not copied: an author whose `Person`
+  isn't on PPD gets a new one, as the pre-flight notes, which the cleanup removes.
 - **Production image tags are skipped** (`--skip-image-tag`).
 - **The write-back commit, git tag, and GitLab Release go to a throwaway `release-test` branch**.
 
@@ -336,9 +335,10 @@ Two jobs run in the `release` stage:
 
 - **`release`** — installs dependencies, runs `release/release.py --release --tag <TAG>`, commits the
   `components.yaml` write-back (`Release <TAG> [skip ci]`, so it doesn't retrigger CI), pushes it to
-  `main`, and passes the tag/SHA/bucket URL to the next job via a dotenv artifact.
-- **`publish_release`** — creates the GitLab Release for `<TAG>` at the write-back commit, with asset
-  links to the bundle and `release-record.json` on the bucket.
+  `main`, and passes the tag/SHA to the next job via a dotenv artifact.
+- **`publish_release`** — creates the GitLab Release for `<TAG>` at the write-back commit, with
+  `released/release-notes.md` (written by the release job) as its notes: the versions new in this
+  release with their URLs, and a link to the release index.
 
 Both jobs require the `docker-runner` tag; make sure a runner with that tag is available.
 
@@ -354,7 +354,8 @@ A `--release` run writes `released/releases/<tag>/release-record.json` listing e
 nodes newly created for developer attribution). `release/cleanup_ppd_test.py` consumes that record and
 deletes **exactly** those nodes, unlinking each version from its parent recipe's `has_versions` first,
 and removing the run-created `Person`/`ORCID` nodes after the versions that reference them.
-Pre-existing (resolved) `Person` nodes are never recorded, so cleanup never touches them.
+Pre-existing (resolved) `Person` nodes are never recorded, so cleanup never touches them, and nor
+are the nodes a dress rehearsal copied from production (`synced` in the record).
 
 ```
 python3 release/cleanup_ppd_test.py                       # dry run against the record
@@ -384,6 +385,6 @@ After a release (or dress rehearsal):
   with `cwltool --validate` after uploading).
 - **Manifest** — `components.yaml` write-back shows the bumped `current_version` and updated
   `last_released` for the changed recipes only.
-- **GitLab Release** — the tag, notes, and asset links (release index, component versions, release
-  record) exist, and the bucket links download anonymously (the bucket is public — see §3.4).
+- **GitLab Release** — the tag exists, and the notes list the new versions, whose URLs download
+  anonymously (the bucket is public — see §3.4).
 - **Idempotency** — re-running a release with no source changes mints **no** new versions.

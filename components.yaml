@@ -30,7 +30,7 @@
 
 defaults:
   registry: docker-registry.ebrains.eu/workflow-components
-  repo_url: https://gitlab.ebrains.eu/workflows/components   # source repo; the release builds
+  repo_url: https://gitlab.ebrains.eu/workflows/ewl   # source repo; the release builds
                                        # homepage/documentation/repository URLs at the release tag
   kg_host: core.kg.ebrains.eu          # production default; override (e.g. PPD) for test pipelines
   kg_space: computation                # fairgraph default space for WorkflowRecipe(Version) nodes
@@ -48,147 +48,177 @@ components:
     cwl: tools/BluepyEfe/extract_ephys_features.cwl
     image: docker-registry.ebrains.eu/workflow-components/bluepyefe
     recipe_id: https://kg.ebrains.eu/api/instances/aeb4aed3-e831-4afb-b526-eb0ada39fa43
-    current_version: "0.2"
+    current_version: "0.3"
     last_released:
 
-      version_id: https://kg.ebrains.eu/api/instances/afdfac34-3905-4251-b212-791e465df644
-      release_date: "2026-11-04"
-      image_digest: sha256:ba6e320bfb11eac3b73dd2a698b08f46cf344bef46e8cd4a6362cd1c958845a0
-      source_tree: 9f5c7047aa17ce1226f738eb580160f789ef2ea5
-      cwl_blob: 91e4319369b6e3efcd9427555f663d34b418f4e5
+      version_id: https://kg.ebrains.eu/api/instances/9f98880e-acfa-40b9-8fa0-70434a79b2ee
+      release_date: "2026-12-02"
+      image_digest: sha256:b6484b0e7b7d9c4f7f9d4697e842d932477096d3b98da3131358c5408f334461
+      source_tree: 0464bd9a43a033e876e73ac8a747e93a645de3b1
+      cwl_blob: d646c9f0e38bf0790aa493c2267741c81821d80c
   elephant-butterworth-filter:
     type: tool
     cwl: tools/elephant/butterworth_filter.cwl
     image: docker-registry.ebrains.eu/workflow-components/elephant
     recipe_id: https://kg.ebrains.eu/api/instances/c2b7000f-3b68-44dc-859d-9c34b3dabd1e
-    current_version: "0.2"
+    current_version: "0.3"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/f87598d2-82fb-4162-8e3f-a8a7fdcd80b6
-      release_date: "2026-11-04"
+      version_id: https://kg.ebrains.eu/api/instances/bbda96a4-a823-447b-a485-37d59d06438e
+      release_date: "2026-12-02"
       image_digest: sha256:fd55bf022d68f01c293b9bd952fabc601ccc45bd4729ee1131171f2a3e2bf80d
       source_tree: 1a2f6028f699388b26513f88fd752e149dca3f5f
-      cwl_blob: 82f06b1d47c9fca6ae9e4201df70381106cf823b
+      cwl_blob: eafcfb469f3ba7d592a47e28acdd71cbc3f95bfa
   elephant-wavelet-transform:
     type: tool
     cwl: tools/elephant/wavelet_transform.cwl
     image: docker-registry.ebrains.eu/workflow-components/elephant
     recipe_id: https://kg.ebrains.eu/api/instances/8b4bf911-6183-4eda-8380-a31639326469
-    current_version: "0.2"
+    current_version: "0.3"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/e354241a-d1ef-41cc-838a-d49496df1fc8
-      release_date: "2026-11-04"
+      version_id: https://kg.ebrains.eu/api/instances/6e909f55-85db-4676-8bf1-66b959f1436a
+      release_date: "2026-12-02"
       image_digest: sha256:fd55bf022d68f01c293b9bd952fabc601ccc45bd4729ee1131171f2a3e2bf80d
       source_tree: 1a2f6028f699388b26513f88fd752e149dca3f5f
-      cwl_blob: e84838613a9f238ae6fa3cde3d3f76a998c35110
+      cwl_blob: fcd5810d80d7b9f084f47402a404c8b1865cc414
   kg-download-datafile:
     type: tool
     cwl: tools/kg/download_KG_datafile.cwl
     image: docker-registry.ebrains.eu/workflow-components/kg
     recipe_id: https://kg.ebrains.eu/api/instances/52301b07-183e-45d8-957d-b7783486b132
-    current_version: "0.3"
+    current_version: "0.4"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/d25405c2-5531-4b24-a74a-4970188a37f1
-      release_date: "2026-11-04"
-      image_digest: sha256:5ded9b2ed1082727a413e6a40a0393152f9208aa8f1bd4b612254233a8014a98
-      source_tree: cd14ed9df79df1afb4a39ebb16ff5af6653298c0
-      cwl_blob: f90c6cf8b8b318e47c677ea58f70ee951384b63d
+      version_id: https://kg.ebrains.eu/api/instances/771a26bf-3186-4b9a-a4ca-f74fdd484b11
+      release_date: "2026-12-02"
+      image_digest: sha256:9af9ceb2c134dcdc926811fce03b0181c6ef7cee1d2daee2c5c39a6ee3d5a06a
+      source_tree: c6a514c63d0b7519b26a8704dfdd6bc43b4fcb53
+      cwl_blob: 4b9c9e2701e7d7062cda51a74968d065c99c6c72
   morph-tool-convert-file:
     type: tool
     cwl: tools/morph-tool/convert-file.cwl
     image: docker-registry.ebrains.eu/workflow-components/morph-tool
     recipe_id: https://kg.ebrains.eu/api/instances/b9f82f88-550f-4e0a-8299-9501108e6d84
-    current_version: "0.2"
+    current_version: "0.3"
     last_released:
 
-      version_id: https://kg.ebrains.eu/api/instances/c0ae60e6-842d-477f-9791-4b3253e240c5
-      release_date: "2026-11-04"
+      version_id: https://kg.ebrains.eu/api/instances/e48c48b9-2454-468f-9a6b-3949befe5c63
+      release_date: "2026-12-02"
       image_digest: sha256:6dd67798551157a118b15b77acf18f2542374461c6a6139e14b4cb66e81a70f8
       source_tree: daead6f005db9e1de5a202b017aa204c39ea5509
-      cwl_blob: b03c6eb0987b207c1b5079b1cfc4bae2861b3421
+      cwl_blob: 6b19b6c87f3594cc0c8df042869514da0b8e31bf
   morph-tool-convert-folder:
     type: tool
     cwl: tools/morph-tool/convert-folder.cwl
     image: docker-registry.ebrains.eu/workflow-components/morph-tool
     recipe_id: https://kg.ebrains.eu/api/instances/9e9b0fd2-97dd-404d-bd4f-97f00237d753
-    current_version: "0.2"
+    current_version: "0.3"
     last_released:
 
-      version_id: https://kg.ebrains.eu/api/instances/b99e5732-db0e-48bb-a6f5-93aea58c9860
-      release_date: "2026-11-04"
+      version_id: https://kg.ebrains.eu/api/instances/7c9615eb-b7c6-4851-a0cb-918e714d40a9
+      release_date: "2026-12-02"
       image_digest: sha256:6dd67798551157a118b15b77acf18f2542374461c6a6139e14b4cb66e81a70f8
       source_tree: daead6f005db9e1de5a202b017aa204c39ea5509
-      cwl_blob: 8189980bb0016c0e61266e0ea1e617f4af1f6b2d
+      cwl_blob: 2ec736ab1e1c88ac11c339b86b77cc5f120f43f1
   morph-tool-diff:
     type: tool
     cwl: tools/morph-tool/diff.cwl
     image: docker-registry.ebrains.eu/workflow-components/morph-tool
     recipe_id: https://kg.ebrains.eu/api/instances/95ba4ee8-235e-407c-bbf7-80c959d0807c
-    current_version: "0.2"
+    current_version: "0.3"
     last_released:
 
-      version_id: https://kg.ebrains.eu/api/instances/170a1eaa-0d5a-4d5c-9997-255e5b876a89
-      release_date: "2026-11-04"
+      version_id: https://kg.ebrains.eu/api/instances/e2274bf1-ab00-42d7-97a5-64b42abe5d81
+      release_date: "2026-12-02"
       image_digest: sha256:6dd67798551157a118b15b77acf18f2542374461c6a6139e14b4cb66e81a70f8
       source_tree: daead6f005db9e1de5a202b017aa204c39ea5509
-      cwl_blob: 7b3b370081a0cf163c2b1c9711b7d9a118794c57
+      cwl_blob: 1acc5f1df562c7a8068914bfbe51a8014aad7fd5
   morph-tool-simplify:
     type: tool
     cwl: tools/morph-tool/simplify.cwl
     image: docker-registry.ebrains.eu/workflow-components/morph-tool
     recipe_id: https://kg.ebrains.eu/api/instances/6efbaa5f-3589-4f8f-b1cd-733338d03b4a
-    current_version: "0.2"
+    current_version: "0.3"
     last_released:
 
-      version_id: https://kg.ebrains.eu/api/instances/67f1b06c-fc1d-47fa-ba2f-10e03b8b9863
-      release_date: "2026-11-04"
+      version_id: https://kg.ebrains.eu/api/instances/4eac4706-e629-4705-b096-b297d9e54bcb
+      release_date: "2026-12-02"
       image_digest: sha256:6dd67798551157a118b15b77acf18f2542374461c6a6139e14b4cb66e81a70f8
       source_tree: daead6f005db9e1de5a202b017aa204c39ea5509
-      cwl_blob: f824242e34df7c88d9f422d5bde59f15d14d6cb7
+      cwl_blob: d92b769e2238fd8f9e04cad08bbbd3aa2f2c5dc1
   morph-tool-soma-surface:
     type: tool
     cwl: tools/morph-tool/soma-surface.cwl
     image: docker-registry.ebrains.eu/workflow-components/morph-tool
     recipe_id: https://kg.ebrains.eu/api/instances/34ba2e7c-7e8d-4376-b3f4-07cdab77a2a3
-    current_version: "0.2"
+    current_version: "0.3"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/5823f297-8732-40ea-a98f-7ff34842a918
-      release_date: "2026-11-04"
+      version_id: https://kg.ebrains.eu/api/instances/29d2a8e5-2575-45f7-951c-6b9bc0a67c45
+      release_date: "2026-12-02"
       image_digest: sha256:6dd67798551157a118b15b77acf18f2542374461c6a6139e14b4cb66e81a70f8
       source_tree: daead6f005db9e1de5a202b017aa204c39ea5509
-      cwl_blob: 3fcbc29e4797745959ee3dcc09d4030d32f869af
+      cwl_blob: 4a0e7bbd737d410b874309ad64a59284b710c0c6
   nest-simulation:
     type: tool
     cwl: tools/nest/nest_simulation.cwl
     image: docker-registry.ebrains.eu/workflow-components/nest
     recipe_id: https://kg.ebrains.eu/api/instances/8414af9f-ee4c-4e24-b4e3-45aecf3919d3
-    current_version: "0.1"
+    current_version: "0.2"
     last_released:
 
-      version_id: https://kg.ebrains.eu/api/instances/cd0440df-2663-472a-b221-c5b8bf3a16ae
-      release_date: "2026-11-04"
+      version_id: https://kg.ebrains.eu/api/instances/b896e6a7-0514-4f1a-885b-6968e3f6510d
+      release_date: "2026-12-02"
       image_digest: sha256:ab0295e88a0276e2846afd13eaea7ee95ae261905a9ad350175e1f0a01eecac2
       source_tree: 92dbff163bf8cd0199384748e13bf55a988da257
-      cwl_blob: 11a9753fcf41ee6717d4031f0356b7261f40af30
+      cwl_blob: b999c9cb02cc4f60247709d10a8eb4a8ac3140dc
   storage-bucket-push-file:
     type: tool
     cwl: tools/storage/bucket_push_file.cwl
     image: docker-registry.ebrains.eu/workflow-components/storage
     recipe_id: https://kg.ebrains.eu/api/instances/6d9611a3-23db-4be0-a59b-9307af4c0a9b
-    current_version: "0.2"
+    current_version: "0.3"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/78eb06b8-fcba-400a-8dc1-86d713747b28
-      release_date: "2026-11-04"
-      image_digest: sha256:9906e9c45737f29e4c5413fa1f51362ab91c8f1ca4a71e323669883ab342d1a9
-      source_tree: 98661c9aacb49c9a71d6d547263ab99719b0dc95
-      cwl_blob: 5809943df1bc053954be5636fe994aaa86a1ae70
+      version_id: https://kg.ebrains.eu/api/instances/11967a14-ff5d-419b-8113-fb62ea008ada
+      release_date: "2026-12-02"
+      image_digest: sha256:404a884fa59f6855e7d18e94837dbeeb0af4a12b5b9de40ddf1cba23324a9aa0
+      source_tree: c1d202f8e232a2507b81708cd92f04c99dadd966
+      cwl_blob: c36fb30f062fccd954c47adc3007f3e25b9223be
+  storage-download-url:
+    type: tool
+    cwl: tools/storage/download_url.cwl
+    image: docker-registry.ebrains.eu/workflow-components/storage
+    recipe_id: https://kg.ebrains.eu/api/instances/2913e810-5eb5-4967-8d6c-9c18fda0a471
+    current_version: "0.3"   # in lockstep with storage-bucket-push-file, which shares its image
+    last_released:
+      version_id: https://kg.ebrains.eu/api/instances/067ef242-b6d8-415a-9766-0d27864e6a9f
+      release_date: "2026-12-02"
+      image_digest: sha256:404a884fa59f6855e7d18e94837dbeeb0af4a12b5b9de40ddf1cba23324a9aa0
+      source_tree: c1d202f8e232a2507b81708cd92f04c99dadd966
+      cwl_blob: fdd93650d73ed88c34260df16e375cc1de9d6879
 examples:
 
   demonstrator-workflow:
     type: workflow
     cwl: examples/butterworth-wavelet/demonstrator_workflow.cwl
     recipe_id: https://kg.ebrains.eu/api/instances/8b3b17f6-72d2-4dc4-a2a9-c250b704ad92
-    current_version: "0.3"
+    current_version: "0.4"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/b70d2eda-174b-4b48-95b9-cd793ca0950a
-      release_date: "2026-11-04"
-      cwl_blob: c5c01355dfcdb0e51099d5d888ae0ca15eb0ba48
+      version_id: https://kg.ebrains.eu/api/instances/40d4639d-5d69-4e57-92d1-02916b3a9b76
+      release_date: "2026-12-02"
+      cwl_blob: 240ddda4683da2f7121fb83fd2ac2d39c122caa2
+  ephys-feature-extraction:
+    type: workflow
+    cwl: examples/ephys-feature-extraction/ephys_feature_extraction.cwl
+    recipe_id: https://kg.ebrains.eu/api/instances/7673a691-e445-4db1-a96d-13c284f0caa1
+    current_version: "0.1"
+    last_released:
+      version_id: https://kg.ebrains.eu/api/instances/bf823ffa-0ea5-4e28-b925-252941d558f3
+      release_date: "2026-12-02"
+      cwl_blob: 8e52baad41ddfc56e3a3bf5a24266ec4a708a075
+  morphology-processing:
+    type: workflow
+    cwl: examples/morphology-processing/morphology_processing.cwl
+    recipe_id: https://kg.ebrains.eu/api/instances/2e41dad4-33a0-4d8c-91ee-18d980decccf
+    current_version: "0.1"
+    last_released:
+      version_id: https://kg.ebrains.eu/api/instances/00628b70-f450-4289-883a-903a1163445b
+      release_date: "2026-12-02"
+      cwl_blob: a1a71b216f20c7061c452c2e829524f6ef3c2651

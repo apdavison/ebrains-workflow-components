@@ -1,8 +1,8 @@
 # Users' guide — running examples and building workflows
 
-This guide is for **users** who want to run the example workflows or compose their own workflows from the
-library's components. To add a new component see [developers.md](developers.md); to publish releases
-see [maintainers.md](maintainers.md).
+This guide is for **users** who want to run the example workflows or compose their own workflows
+from the library's components. To add a new component see [developers.md](developers.md); to publish
+releases see [maintainers.md](maintainers.md).
 
 ---
 
@@ -14,39 +14,70 @@ see [maintainers.md](maintainers.md).
 - **An EBRAINS account**: needed for tools that talk to EBRAINS services (the `kg` and `storage`
   tools) requiring user authentication.
 
+You don't need a copy of the [EWL source repository](https://gitlab.ebrains.eu/workflows/ewl): every
+released component and example is published at a permanent URL, and a CWL runner can run it from
+there.
+
 ---
 
-## 2. Running an example workflow
+## 2. Releases and component URLs
 
-Example workflows live under `examples/`, each in its own subdirectory with its CWL workflow and an
-`inputs.yaml`. To run the demonstrator workflow, from its directory:
+Each [release](https://gitlab.ebrains.eu/workflows/ewl/-/releases) publishes its components and
+examples in the EBRAINS Data Proxy bucket `ebrains-workflows`:
+
+- each **component version** at a permanent URL,
+  `https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/<component>/<version>/<file>.cwl`;
+- each release's **examples**, with their `inputs.yaml`, in the release's tag folder,
+  `https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/releases/<tag>/examples/`.
+
+A released component pins its container image by `@sha256:` digest and carries a version identity
+registered in the Knowledge Graph, and a published version never changes. So a workflow that uses
+released components gives a **reproducible, citable** record of what ran, and runs the same anywhere.
+No download or EBRAINS token is needed to fetch a released file: cwltool, and the EBRAINS workflow
+runners, fetch it themselves.
+
+To find a URL:
+
+- each [GitLab Release](https://gitlab.ebrains.eu/workflows/ewl/-/releases) lists the versions new or
+  modified in it, with their URLs;
+- each release's tag folder has a `README.md` listing the URL of every component and example version
+  in that release;
+- or browse all published component versions at
+  `https://data-proxy.ebrains.eu/ebrains-workflows?prefix=ewl/components/`.
+
+Use the `rgw.cscs.ch` URLs, on the object store behind the Data Proxy, not the Data Proxy's own file
+URLs (`https://data-proxy.ebrains.eu/api/v1/buckets/...`): the Data Proxy rejects the `HEAD` request
+cwltool uses to check that a file exists, so validation fails with "undefined reference".
+
+---
+
+## 3. Running an example workflow
+
+Download the example's `inputs.yaml` from the release's tag folder, edit it (see
+[section 4](#4-the-ebrains-token) for the token), and run the example from its URL. For the
+demonstrator workflow in release `release-2026.12.02` (use the latest release's tag instead):
 
 ```bash
-cd examples/butterworth-wavelet
-cwl-runner --outdir results demonstrator_workflow.cwl inputs.yaml
+BASE=https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/releases/release-2026.12.02/examples
+curl -O $BASE/butterworth-wavelet/inputs.yaml
+# edit inputs.yaml, then:
+cwl-runner --outdir results $BASE/butterworth-wavelet/demonstrator_workflow.cwl inputs.yaml
 ```
 
-Use Podman instead of Docker with:
-
-```bash
-cwl-runner --podman --outdir results demonstrator_workflow.cwl inputs.yaml
-```
+Use Podman instead of Docker with `cwl-runner --podman ...`.
 
 Results are written to the directory given by `--outdir` (here, `results/`). For the demonstrator
 that includes the Butterworth-filter output, the wavelet-transform output, and the wavelet spectrum
-PDFs. See [`examples/readme.md`](../examples/readme.md) for the list of examples, and the comments in
-the demonstrator's [`inputs.yaml`](../examples/butterworth-wavelet/inputs.yaml) for its parameters.
+PDFs. See the comments in each example's `inputs.yaml` for its parameters, and the
+[list of examples](https://gitlab.ebrains.eu/workflows/ewl/-/blob/main/examples/README.md) for what
+each one does.
 
 If a run fails, re-run with `--debug` for detailed logging, and check that your container engine is
-running and your `inputs.yaml` is well-formed:
-
-```bash
-cwl-runner --debug --outdir results demonstrator_workflow.cwl inputs.yaml
-```
+running and your `inputs.yaml` is well-formed.
 
 ---
 
-## 3. The EBRAINS token
+## 4. The EBRAINS token
 
 Tools that read from the Knowledge Graph or write to Bucket storage (`kg`, `storage`) require an
 **EBRAINS IAM bearer token**, passed as an ordinary workflow input (commonly named `token` in the
@@ -75,16 +106,16 @@ List of current tools requiring a token:
 
 ---
 
-## 4. Building your own workflow from components
+## 5. Building your own workflow from components
 
 A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from this library:
 
-1. **Pick your components.** Browse `components.yaml` for the catalogue, and read each tool's `.cwl`
-   `label`/`doc` and its `inputs`/`outputs` to see what it consumes and produces. Tools live under
-   `tools/<tool>/`.
+1. **Pick your components.** Browse a release's `README.md` (see [section
+   2](#2-releases-and-component-urls)) for the catalogue, and read each component's `label`/`doc`
+   and its `inputs`/`outputs` to see what it consumes and produces.
 
-2. **Reference each tool with `run:`** and connect steps with `outputSource` — the output of one step
-   becomes the input of the next. A minimal two-step sketch:
+2. **Reference each component by its URL with `run:`** and connect steps with `outputSource` — the
+   output of one step becomes the input of the next. A minimal two-step sketch:
 
    ```yaml
    cwlVersion: v1.2
@@ -103,7 +134,7 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
 
    steps:
      download:
-       run: tools/kg/download_KG_datafile.cwl
+       run: https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/kg-download-datafile/0.4/download_KG_datafile.cwl
        in:
          dataset_version_uuid: input_dataset
          datafile_path: input_file
@@ -111,54 +142,43 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
        out: [downloaded_data]
 
      filter:
-       run: tools/elephant/butterworth_filter.cwl
+       run: https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/elephant-butterworth-filter/0.3/butterworth_filter.cwl
        in:
          input_file: download/downloaded_data
          # ... other inputs ...
        out: [butterworth_output_file]
    ```
 
-   The [demonstrator workflow](../examples/butterworth-wavelet/demonstrator_workflow.cwl) is a complete, four-step
-   example (download → Butterworth filter → wavelet transform → push to Bucket).
+   Each release's examples are published in exactly this form: copy one as the starting point for
+   your own workflow. The demonstrator workflow is a complete, four-step example (download →
+   Butterworth filter → wavelet transform → push to Bucket).
 
-3. **Choose source vs released CWLs.**
-   - **Released CWLs** are published at permanent URLs in the EBRAINS Data Proxy bucket, one per component
-     version. They pin their image by `@sha256:` digest and carry a version identity registered in
-     the Knowledge Graph, and a published version never changes. Use these for your own workflows:
-     they give a **reproducible, citable** record of what ran, and the same file runs anywhere.
-   - **Source CWLs** (in `tools/` in a clone of this repository) refer to their Docker image by a
-     **mutable tag** (`...:latest`). They always track the latest build: convenient when you're
-     developing the components themselves, but not a fixed record of what ran.
+3. **Run it** like an example: `cwl-runner --outdir results my_workflow.cwl my_inputs.yaml`.
 
-   The choice is made in each step's `run:` line. To use a released component, give its URL:
+---
 
-   ```yaml
-       download:
-         run: https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/kg-download-datafile/0.3/download_KG_datafile.cwl
-   ```
+## 6. Alternative: local copies of the component CWL files
 
-   The URL has the form
-   `https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/<component>/<version>/<file>.cwl`,
-   on the object store behind the Data Proxy. Don't use the Data Proxy's own file URL
-   (`https://data-proxy.ebrains.eu/api/v1/buckets/...`) in `run:`: it rejects the `HEAD` request
-   cwltool uses to check that the file exists, so validation fails with "undefined reference". No
-   download or EBRAINS token is needed: cwltool, and the EBRAINS workflow runners, fetch the file
-   themselves. To find a component's URL:
-   - each release's tag folder, `ewl/releases/<tag>/`, has a `README.md` listing the URL of every
-     component and example version in that release (it's linked from the corresponding
-     [GitLab Release](https://gitlab.ebrains.eu/workflows/components/-/releases));
-   - or browse all published versions at
-     `https://data-proxy.ebrains.eu/ebrains-workflows?prefix=ewl/components/`.
+You can also copy component CWL files to your own machine, or use them from a clone of the [EWL
+source repository](https://gitlab.ebrains.eu/workflows/ewl) (under `tools/`), and reference them in
+`run:` by a path relative to your workflow file:
 
-   Each release's examples, in the same tag folder, are published in exactly this form, with their
-   `inputs.yaml`: copy one as the starting point for your own workflow.
+```yaml
+    download:
+      run: ../../tools/kg/download_KG_datafile.cwl
+```
 
-   Inside a clone of this repository, you can instead give a path relative to your workflow file to
-   use a source CWL (this is what the examples do in the repository itself):
+This is what the examples in the source repository do, as it's convenient when developing the
+components. For your own workflows, it has downsides:
 
-   ```yaml
-       download:
-         run: ../../tools/kg/download_KG_datafile.cwl
-   ```
+- **The source CWL files aren't pinned.** In the source repository, a component refers to its
+  container image by a mutable tag (`...:latest`), so the same workflow can run different software
+  from one day to the next.
+- **Nothing records which version ran.** A local file has no version identity in the Knowledge Graph,
+  so the provenance of your results points at a path on your machine rather than at a citable
+  component version. This holds even for a local copy of a released file, which also loses its link
+  to the published original if you edit it.
+- **You have to keep the copies up to date yourself**, and the components on the source repository's
+  `main` branch may include changes that haven't been released yet.
 
-   See [maintainers.md](maintainers.md) for how releases are produced.
+See [maintainers.md](maintainers.md) for how releases are produced.

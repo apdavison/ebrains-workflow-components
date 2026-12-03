@@ -293,6 +293,26 @@ def make_client(host):
     return KGClient(host=host)
 
 
+KG_META = "https://core.kg.ebrains.eu/vocab/"   # properties the KG manages itself (space, etc.)
+
+
+def copy_node(source, target, uri):
+    """Copy the KG node `uri` from the `source` client's KG to the `target` client's, with the same
+    @id and in the same space, for a dress rehearsal on a KG that lags behind production. The node's
+    own properties are copied as they are, including its links to other nodes, which are not followed.
+    Returns the node's space, or None if the source doesn't have it."""
+    from fairgraph.utility import adapt_namespaces_3to4
+    data = source.instance_from_full_uri(uri, use_cache=False, release_status="any")
+    if data is None:
+        return None
+    space = data[KG_META + "meta/space"]
+    payload = {k: v for k, v in data.items() if k != "@id" and not k.startswith(KG_META)}
+    adapt_namespaces_3to4(payload)  # create_new_instance converts back if the target needs it
+    target.create_new_instance(payload, space, instance_id=str(source.uuid_from_uri(uri)))
+    target.cache.pop(uri, None)
+    return space
+
+
 def crane_tag(image_ref, tag):
     subprocess.run(["crane", "tag", image_ref, tag], check=True)
 
@@ -694,7 +714,7 @@ def write_bundle(components, manifest, released_components, released_workflows, 
         releases/<tag>/examples/...             every released example, pinned, with its run: targets
                                                 rewritten to the component URLs, plus the other files
                                                 in its directory (e.g. inputs.yaml) and the examples'
-                                                index, examples/readme.md
+                                                index, examples/README.md
 
     Returns {"components": {key: {version, path}}, "examples": {key: {version, path}}}, paths
     relative to the publish prefix; README.md and release-record.json are written later."""
@@ -735,8 +755,8 @@ def write_bundle(components, manifest, released_components, released_workflows, 
                       transform=lambda text, cwl=e["cwl"]: rewrite_run_targets(
                           text, cwl, components, versions, urls.components_base))
         _copy_example_files(e["cwl"], tag_dir)
-        if (ROOT / "examples/readme.md").exists():
-            shutil.copy2(ROOT / "examples/readme.md", tag_dir / "examples/readme.md")
+        if (ROOT / "examples/README.md").exists():
+            shutil.copy2(ROOT / "examples/README.md", tag_dir / "examples/README.md")
         published["examples"][key] = {"version": version, "path": rel}
     return published
 
@@ -754,6 +774,25 @@ def write_release_index(out_dir, urls, published, rel_date):
               for k, v in sorted(published["examples"].items())]
     path = out_dir / "releases" / urls.tag / "README.md"
     path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n")
+    return path
+
+
+def write_release_notes(out_dir, urls, published, new_keys, rel_date):
+    """release-notes.md at the top of out_dir (so it is not uploaded): the GitLab Release's
+    description, listing the versions new in this release and linking to the full index."""
+    new = [(k, v) for kind in ("components", "examples")
+           for k, v in sorted(published[kind].items()) if k in new_keys]
+    lines = [f"Released {rel_date.isoformat()}. Use a component in your own workflow by its URL "
+             f"(`run: <URL>`); the [examples]({urls.browse(f'releases/{urls.tag}/')}) show the pattern.",
+             "", "## New or modified in this release", "", "| Recipe | Version | URL |", "|---|---|---|"]
+    lines += [f"| {k} | {v['version']} | {urls.base}/{v['path']} |" for k, v in new]
+    lines += ["", f"The [release index]({urls.release_base}/README.md) lists every component and "
+              "example version in this release, including those unchanged since earlier releases.", "",
+              "The source code archives below are the repository at the release commit, whose CWL "
+              "files run the `:latest` container images rather than the pinned ones; to use a released "
+              "version, use its URL."]
+    path = out_dir / "release-notes.md"
     path.write_text("\n".join(lines) + "\n")
     return path
 
@@ -855,16 +894,19 @@ def check_published_examples(urls, published):
 
 
 def write_release_record(out_dir, tag, host, space, rel_date, created, bucket_url=None,
-                         created_persons=None, browse_url=None, published=None, components_browse_url=None):
+                         created_persons=None, browse_url=None, published=None, components_browse_url=None,
+                         synced=None):
     """Write a machine-readable record of every KG node created this run, into the bundle. Cleanup
     consumes this for exact, run-scoped deletion (never rediscovering from has_versions, which also
     holds pre-existing versions). `created_persons` are Person/ORCID nodes newly created for
-    developer attribution (resolved, pre-existing Persons are not recorded). Returns the record path."""
+    developer attribution (resolved, pre-existing Persons are not recorded). `synced` are the nodes a
+    dress rehearsal copied from production; they mirror production, so cleanup leaves them. Returns
+    the record path."""
     out_dir.mkdir(parents=True, exist_ok=True)
     record = {"tag": tag, "host": host, "space": space,
               "release_date": rel_date.isoformat(), "bucket_url": bucket_url, "browse_url": browse_url,
               "components_browse_url": components_browse_url, "published": published or {},
-              "created": created, "created_persons": created_persons or []}
+              "created": created, "created_persons": created_persons or [], "synced": synced or []}
     path = out_dir / "release-record.json"
     path.write_text(json.dumps(record, indent=2) + "\n")
     return path
@@ -882,14 +924,34 @@ def workflow_part_ids(e, components, released_components):
     return part_ids
 
 
-def preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id, check_paths=True):
+def preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id, check_paths=True,
+              sync_client=None):
     """Check, read-only, everything the release will link to before anything is written: each parent
     WorkflowRecipe, each previous version (is_new_version_of), each pre-existing has_parts version, and
     the host organization. Exits with the full list of problems if any is missing, so a release never
     leaves half-created nodes behind. Also reports authors that would get a new Person (not an error:
-    authors genuinely absent from the KG are created, but usually an ORCID just isn't linked yet)."""
+    authors genuinely absent from the KG are created, but usually an ORCID just isn't linked yet).
+
+    With `sync_client` (a dress rehearsal), a missing node is first copied from that client's KG, with
+    the same @id; only the nodes that are still missing are problems. This is the one write the check
+    makes. Returns the copied nodes, [{"id", "space"}], for the release record."""
     from fairgraph.openminds.computation import WorkflowRecipe, WorkflowRecipeVersion
+    from fairgraph.openminds.core import Organization
     client = ctx.client
+    synced = []
+
+    def found(cls, uri):
+        if cls.from_id(uri, client, release_status="any") is not None:
+            return True
+        if sync_client is None:
+            return False
+        space = copy_node(sync_client, client, uri)
+        if space is None:
+            return False
+        synced.append({"id": uri, "space": space})
+        print(f"  copied {cls.__name__} {uri} from {sync_client.host} (space '{space}')")
+        return cls.from_id(uri, client, release_status="any") is not None
+
     to_release = []  # (key, recipe_id, cwl, previous version @id, pre-existing has_parts @ids)
     for p in image_plan.values():
         if p["status"] in ("new", "changed"):
@@ -911,14 +973,17 @@ def preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id,
 
     problems = []
     if host_org_id and ctx.host_org is None:
-        problems.append(f"host organization {host_org_id} (defaults.host_org_id) not found")
+        if found(Organization, host_org_id):
+            ctx.host_org = Organization.from_id(host_org_id, client, release_status="any")
+        else:
+            problems.append(f"host organization {host_org_id} (defaults.host_org_id) not found")
     for key, recipe_id, cwl, prev_id, parts in to_release:
-        if WorkflowRecipe.from_id(recipe_id, client, release_status="any") is None:
+        if not found(WorkflowRecipe, recipe_id):
             problems.append(f"{key}: parent WorkflowRecipe {recipe_id} not found")
-        if prev_id and WorkflowRecipeVersion.from_id(prev_id, client, release_status="any") is None:
+        if prev_id and not found(WorkflowRecipeVersion, prev_id):
             problems.append(f"{key}: previous version {prev_id} (last_released) not found")
         for vid in parts:
-            if WorkflowRecipeVersion.from_id(vid, client, release_status="any") is None:
+            if not found(WorkflowRecipeVersion, vid):
                 problems.append(f"{key}: has_parts version {vid} not found")
         for name, ident in cwl_authors(cwl):
             if ident not in ctx.person_cache:
@@ -938,17 +1003,23 @@ def preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id,
                     if fetch_public(f"{ctx.urls.base}/{rel}") is not None:
                         problems.append(f"{key}: {ctx.urls.base}/{rel} is already published")
     if problems:
-        sys.exit("ERROR: pre-flight check failed; nothing has been written:\n  "
+        copied = (f"; only the {len(synced)} node(s) copied from {sync_client.host} above"
+                  if synced else "")
+        sys.exit(f"ERROR: pre-flight check failed; nothing has been written{copied}:\n  "
                  + "\n  ".join(problems))
+    if synced:
+        print(f"Copied {len(synced)} missing node(s) from {sync_client.host}.")
     print(f"Pre-flight check passed: {len(to_release)} recipe(s) to release, all KG links resolve.\n")
+    return synced
 
 
 def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, out_dir, client, space,
                repo_url, host, bucket, host_org_id=None, tag_images=True, upload_bundle=True,
-               publish_prefix="ewl"):
+               publish_prefix="ewl", sync_client=None):
     ctx = ReleaseContext(client, space, repo_url, tag, rel_date, bucket, host_org_id, publish_prefix)
     do_upload = upload_bundle and bool(ctx.bucket)
-    preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id, check_paths=do_upload)
+    synced = preflight(ctx, image_plan, workflow_plan, components, manifest, host_org_id,
+                       check_paths=do_upload, sync_client=sync_client)
     run_record = []  # every KG node created this run, for exact cleanup/rollback
     released_components = {}
     for repo, p in image_plan.items():
@@ -989,11 +1060,13 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
     published = write_bundle(components, manifest, released_components, released_workflows, out_dir,
                              rel_date, ctx.urls)
     write_release_index(out_dir, ctx.urls, published, rel_date)
+    write_release_notes(out_dir, ctx.urls, published, set(released_components) | set(released_workflows),
+                        rel_date)
     record_path = write_release_record(
         out_dir / "releases" / tag, tag, host, space, rel_date, run_record,
         ctx.release_base if do_upload else None, created_persons=list(ctx.created_persons.values()),
         browse_url=ctx.release_browse if do_upload else None, published=published,
-        components_browse_url=ctx.urls.browse("components/") if do_upload else None)
+        components_browse_url=ctx.urls.browse("components/") if do_upload else None, synced=synced)
     if do_upload:
         print(f"\nPublishing to bucket '{ctx.bucket}' under {ctx.urls.prefix}/ ...")
         upload_bundle_to_bucket(out_dir, ctx.urls, client.token)
@@ -1065,10 +1138,14 @@ def main():
     out_dir = Path(args.out_dir) if args.out_dir else ROOT / "released"
     print(f"RELEASE  tag={args.tag}  kg={host}  space={space}  bucket={bucket}  out={out_dir}\n")
     client = make_client(host)
+    # a release to another KG than production (a dress rehearsal on PPD) copies over from production
+    # any node it links to that the other KG lacks
+    prod_host = defaults.get("kg_host")
+    sync_client = make_client(prod_host) if prod_host and host != prod_host else None
     do_release(image_plan, workflow_plan, components, manifest, args.tag, date.today(), out_dir, client,
                space, repo_url, host, bucket, host_org_id=host_org_id,
                tag_images=not args.skip_image_tag, upload_bundle=not args.skip_bucket_upload,
-               publish_prefix=args.publish_prefix)
+               publish_prefix=args.publish_prefix, sync_client=sync_client)
 
 
 if __name__ == "__main__":

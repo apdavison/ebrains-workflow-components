@@ -3,24 +3,24 @@ cwlVersion: v1.2
 
 ##### MORPH-TOOL #####
 ##### Test Workflow  #####
-## Test the component on exactly same files ##
 class: Workflow
 
-# hints:
-#   DockerRequirement:
-#     dockerImageId: docker-registry.ebrains.eu/workflow-components/morph-tool
-
-doc:
-     - "Test the component on exactly same files"
+doc: |
+  Tests the morph-tool components on two different morphologies. The diff is run twice, comparing
+  the first morphology with itself and with the second one, and the test fails unless the first
+  comparison reports them identical and the second reports a difference.
 
 label: morph-tool-test-workflow
+
+requirements:
+  InlineJavascriptRequirement: {}
 
 # The inputs for this process.
 inputs:
 
   input_file_morph1: File
-  
-  input_file_morph2: File?
+
+  input_file_morph2: File
 
   rtol: float
   
@@ -50,6 +50,17 @@ inputs:
   
 
 steps:
+    test-diff-same:
+        run: ../diff.cwl
+        in:
+            input_file_morph1: input_file_morph1
+            input_file_morph2: input_file_morph1
+            rtol: rtol
+            atol: atol
+            quiet: quiet
+            noquiet: noquiet
+        out: [identical, output_stdout, output_stderr]
+
     test-diff:
         run: ../diff.cwl
         in:
@@ -59,7 +70,26 @@ steps:
             atol: atol
             quiet: quiet
             noquiet: noquiet
-        out: [output_stdout, output_stderr]
+        out: [identical, output_stdout, output_stderr]
+
+    check-diff:
+        run:
+            class: ExpressionTool
+            inputs:
+                same: boolean
+                different: boolean
+            outputs:
+                ok: boolean
+            expression: |
+                ${
+                  if (!inputs.same) { throw "diff reported a morphology different from itself"; }
+                  if (inputs.different) { throw "diff reported two different morphologies as identical"; }
+                  return {"ok": true};
+                }
+        in:
+            same: test-diff-same/identical
+            different: test-diff/identical
+        out: [ok]
 
     test-simplify:
         run: ../simplify.cwl
@@ -117,6 +147,9 @@ outputs:
         type: File
         outputSource: test-convert-file/output_file
 
+    diff_checked:
+        type: boolean
+        outputSource: check-diff/ok
     diff_stdout:
         type: File
         outputSource: test-diff/output_stdout

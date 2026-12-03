@@ -11,9 +11,11 @@ hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/nest:latest
 
-doc:
-     - "NEST Simulation"
-     - "This component instantiates a network model and runs a simulation with NEST 3.10. The model specification is shared with NEST Desktop. However, the component saves outputs to files."
+doc: |
+  Runs a simulation of a spiking neuronal network with NEST 3.10. The network and the simulation
+  settings come from a JSON file exported from NEST Desktop; the simulation time can be set to
+  override it. Data from spike recorders, multimeters and voltmeters are saved as ASCII files in
+  the output folder.
 
 label: nest-simulation
 
@@ -49,7 +51,7 @@ s:author:
   - class: s:Person
     s:identifier: https://orcid.org/0000-0003-0503-5264
     s:name: Cristiano Köhler
-s:codeRepository: https://gitlab.ebrains.eu/workflows/components
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
 $namespaces:

@@ -1,22 +1,16 @@
-The workflow **test.cwl** tests all features of morph-tool, unless compare-folder, with 2 different files
+The workflow **test.cwl** tests the morph-tool components, except convert-folder, with 2 different files
 - **2013_03_06_cell08_876_H41_05_Cell2.ASC** ([DOI](https://doi.org/10.25493/HW89-4SD))
 - **2013_03_06_cell11_1125_H41_06.ASC** ([DOI](https://doi.org/10.25493/D9AF-Z08))
 
-To test the file difference you can run:
+Run it as CI does:
 
 ```
-cwltool test.cwl test-different.yaml
+cwltool test.cwl inputs.yaml
 ```
 
-This test should return an error that is expected, Morph-Tool returns an failure exit code when the 2 compared morphologies are different.
+The diff is run twice, comparing the first morphology with itself and with the second one, and the
+test fails unless the first comparison reports the morphologies identical and the second reports a
+difference (the `identical` output of diff.cwl).
 
-This test is passed when the same files are compared :
-
-```
-cwltool test.cwl test-same.yaml
-```
-
-that compares the same files together.
-
-The feature **simplify** uses a deprecated test on arrays, that raises an error for Python > 3.9.
-
+The other steps use the first morphology. The second can't be simplified to SWC as it is: it has a
+section with a single child, which SWC can't represent, so it would need sanitizing first.
