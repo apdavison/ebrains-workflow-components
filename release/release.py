@@ -778,6 +778,25 @@ def write_release_index(out_dir, urls, published, rel_date):
     return path
 
 
+def write_release_notes(out_dir, urls, published, new_keys, rel_date):
+    """release-notes.md at the top of out_dir (so it is not uploaded): the GitLab Release's
+    description, listing the versions new in this release and linking to the full index."""
+    new = [(k, v) for kind in ("components", "examples")
+           for k, v in sorted(published[kind].items()) if k in new_keys]
+    lines = [f"Released {rel_date.isoformat()}. Use a component in your own workflow by its URL "
+             f"(`run: <URL>`); the [examples]({urls.browse(f'releases/{urls.tag}/')}) show the pattern.",
+             "", "## New or modified in this release", "", "| Recipe | Version | URL |", "|---|---|---|"]
+    lines += [f"| {k} | {v['version']} | {urls.base}/{v['path']} |" for k, v in new]
+    lines += ["", f"The [release index]({urls.release_base}/README.md) lists every component and "
+              "example version in this release, including those unchanged since earlier releases.", "",
+              "The source code archives below are the repository at the release commit, whose CWL "
+              "files run the `:latest` container images rather than the pinned ones; to use a released "
+              "version, use its URL."]
+    path = out_dir / "release-notes.md"
+    path.write_text("\n".join(lines) + "\n")
+    return path
+
+
 def write_back_manifest(released_components, released_workflows, rel_date):
     """Update current_version + last_released in components.yaml in place, preserving comments."""
     try:
@@ -1041,6 +1060,8 @@ def do_release(image_plan, workflow_plan, components, manifest, tag, rel_date, o
     published = write_bundle(components, manifest, released_components, released_workflows, out_dir,
                              rel_date, ctx.urls)
     write_release_index(out_dir, ctx.urls, published, rel_date)
+    write_release_notes(out_dir, ctx.urls, published, set(released_components) | set(released_workflows),
+                        rel_date)
     record_path = write_release_record(
         out_dir / "releases" / tag, tag, host, space, rel_date, run_record,
         ctx.release_base if do_upload else None, created_persons=list(ctx.created_persons.values()),

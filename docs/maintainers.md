@@ -29,7 +29,7 @@ artifact. For each recipe that has changed since its last release, the release:
    release's examples in its tag folder, `ewl/releases/<tag>/`, referencing the components by those
    URLs, exactly as a user's own workflow should.
 4. **Writes the results back** into `components.yaml` and emits a `release-record.json`.
-5. **Creates a GitLab Release** (git tag + release notes + asset links to the bucket).
+5. **Creates a GitLab Release** (git tag + release notes listing the new versions and their URLs).
 
 Key principles:
 
@@ -178,8 +178,8 @@ parent before the next release:
 
 ### 3.4 Bucket visibility
 
-The `ebrains-workflows` bucket is **public**, so every published CWL, and the GitLab Release's asset
-links, are anonymously downloadable: no EBRAINS token is needed to fetch or run a released CWL.
+The `ebrains-workflows` bucket is **public**, so every published CWL, and the URLs in the GitLab
+Release's notes, are anonymously downloadable: no EBRAINS token is needed to fetch or run a released CWL.
 (Publishing still requires the service account's credentials; only reads are open.)
 
 ---
@@ -335,9 +335,10 @@ Two jobs run in the `release` stage:
 
 - **`release`** — installs dependencies, runs `release/release.py --release --tag <TAG>`, commits the
   `components.yaml` write-back (`Release <TAG> [skip ci]`, so it doesn't retrigger CI), pushes it to
-  `main`, and passes the tag/SHA/bucket URL to the next job via a dotenv artifact.
-- **`publish_release`** — creates the GitLab Release for `<TAG>` at the write-back commit, with asset
-  links to the bundle and `release-record.json` on the bucket.
+  `main`, and passes the tag/SHA to the next job via a dotenv artifact.
+- **`publish_release`** — creates the GitLab Release for `<TAG>` at the write-back commit, with
+  `released/release-notes.md` (written by the release job) as its notes: the versions new in this
+  release with their URLs, and a link to the release index.
 
 Both jobs require the `docker-runner` tag; make sure a runner with that tag is available.
 
@@ -384,6 +385,6 @@ After a release (or dress rehearsal):
   with `cwltool --validate` after uploading).
 - **Manifest** — `components.yaml` write-back shows the bumped `current_version` and updated
   `last_released` for the changed recipes only.
-- **GitLab Release** — the tag, notes, and asset links (release index, component versions, release
-  record) exist, and the bucket links download anonymously (the bucket is public — see §3.4).
+- **GitLab Release** — the tag exists, and the notes list the new versions, whose URLs download
+  anonymously (the bucket is public — see §3.4).
 - **Idempotency** — re-running a release with no source changes mints **no** new versions.

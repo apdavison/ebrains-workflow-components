@@ -230,8 +230,8 @@ release_dry_run:
 #                                          write-back commit + let release-cli create the tag
 # The write-back commit is authored as the user who triggered the pipeline, via the predefined
 # GITLAB_USER_NAME / GITLAB_USER_EMAIL variables. The pinned bundle is uploaded to the EBRAINS
-# Data Proxy bucket (defaults.bucket) using the service account's KG token, and the GitLab Release
-# links there.
+# Data Proxy bucket (defaults.bucket) using the service account's KG token; the GitLab Release
+# lists the new versions with their URLs there (released/release-notes.md).
 release:
   stage: release
   rules:
@@ -268,10 +268,6 @@ release:
     - git push origin $PUSH_SPEC
     - echo "RELEASE_TAG=$TAG" >> release.env
     - echo "RELEASE_SHA=$(git rev-parse HEAD)" >> release.env
-    - RECORD="released/releases/$TAG/release-record.json"
-    - echo "RELEASE_BUCKET_URL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("bucket_url") or "")' "$RECORD")" >> release.env
-    - echo "RELEASE_BROWSE_URL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("browse_url") or "")' "$RECORD")" >> release.env
-    - echo "RELEASE_COMPONENTS_URL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("components_browse_url") or "")' "$RECORD")" >> release.env
   artifacts:
     paths:
       - released/
@@ -294,12 +290,5 @@ publish_release:
     tag_name: "$RELEASE_TAG"
     ref: "$RELEASE_SHA"
     name: "$RELEASE_TAG"
-    description: "Automated release of digest-pinned, KG-registered CWL components. The pinned bundle and release-record.json are attached below."
-    assets:
-      links:
-        - name: "Release index and examples (EBRAINS Data Proxy)"
-          url: "$RELEASE_BROWSE_URL"
-        - name: "Component versions (EBRAINS Data Proxy)"
-          url: "$RELEASE_COMPONENTS_URL"
-        - name: "Release record (KG nodes created)"
-          url: "$RELEASE_BUCKET_URL/release-record.json"
+    # a file path, read from the release job's artifacts
+    description: "./released/release-notes.md"

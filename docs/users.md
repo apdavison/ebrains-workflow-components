@@ -145,8 +145,9 @@ A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from
    download or EBRAINS token is needed: cwltool, and the EBRAINS workflow runners, fetch the file
    themselves. To find a component's URL:
    - each release's tag folder, `ewl/releases/<tag>/`, has a `README.md` listing the URL of every
-     component and example version in that release (it's linked from the corresponding
-     [GitLab Release](https://gitlab.ebrains.eu/workflows/ewl/-/releases));
+     component and example version in that release, and each
+     [GitLab Release](https://gitlab.ebrains.eu/workflows/ewl/-/releases) lists the versions new in
+     it, with their URLs;
    - or browse all published versions at
      `https://data-proxy.ebrains.eu/ebrains-workflows?prefix=ewl/components/`.
 
