@@ -871,7 +871,7 @@ class ElephantUtilsTestCase(unittest.TestCase):
     def test_prepare_data_invalid_options(self):
         # Checks if the function fails with ValueError for incorrect write
         # options. No block should be generated.
-        # Valid options are "new", "replace", "add".
+        # Valid options are "new", "replace", "update".
         # At least one data element must be provided.
 
         old_block = self.blocks["nix_1"][0]
@@ -971,6 +971,41 @@ class ElephantUtilsTestCase(unittest.TestCase):
         new_block = prepare_data(recorded, analog_signal=new_signal, action="new")
         assert new_block.rec_datetime == start_time
         assert "session_start_time" not in new_block.annotations
+
+    def test_prepare_data_replace_block(self):
+        # Checks if the data of the block is replaced by the new data, in a
+        # single segment, and if the information on the block and on the source
+        # segment are kept.
+        old_block = generate_block_2(datetime.now())
+        source_segment = old_block.segments[1]
+        new_signal = get_analog_signal(40 * pq.Hz, 8, 0.5 * pq.s, "new")
+
+        new_block = prepare_data(
+            old_block, analog_signal=[new_signal], action="replace", segment_index=1
+        )
+        assert new_block.name == "Data 2"
+        assert new_block.description == old_block.description
+        segment, = new_block.segments
+        assert segment.name == "Segment 2.2"
+        assert segment.description == source_segment.description
+        assert [signal.name for signal in segment.analogsignals] == ["new"]
+        assert len(segment.spiketrains) == 0
+
+    def test_prepare_data_update_block(self):
+        # Checks if the new data is added to the source segment, after the
+        # existing data, and if the existing data is kept.
+        old_block = generate_block_2(datetime.now())
+        new_signal = get_analog_signal(40 * pq.Hz, 8, 0.5 * pq.s, "new")
+
+        new_block = prepare_data(
+            old_block, analog_signal=[new_signal], action="update", segment_index=1
+        )
+        names = [
+            [signal.name for signal in segment.analogsignals]
+            for segment in new_block.segments
+        ]
+        assert names == [["AS 1.1", "AS 1.2", "AS 1.3"], ["AS 2.1", "AS 2.2", "new"]]
+        assert [len(segment.spiketrains) for segment in new_block.segments] == [45, 10]
 
     # Save data tests
 
@@ -1100,63 +1135,145 @@ class ElephantUtilsTestCase(unittest.TestCase):
         # same with or without format specification.
         pass
 
-    @unittest.skip
+    def _check_save_data_existing(self, file_format, num_blocks, action):
+        # Saves results computed from each block to a copy of the file, and
+        # checks the modified block. The results have all the information of
+        # the source signal, including its identifier in the NIX file. The other
+        # blocks and the order of the blocks in the file must not change.
+        source_file = self.dataset_files[f"{file_format}_{num_blocks}"]
+        read = READ_FUNCTIONS[file_format]
+        nwb = file_format == "nwb"
+
+        for index in range(num_blocks):
+            with self.subTest(index=index):
+                output_file = Path(self.tmp_dir.name) / f"{uuid.uuid4()}.{file_format}"
+                shutil.copy(source_file, output_file)
+
+                block = load_data(output_file, block_index=index)
+                source = block.segments[0].analogsignals[0]
+                result = source.duplicate_with_new_data(source.magnitude + 1)
+                new_block = prepare_data(block, analog_signal=[result], action=action)
+                save_data(new_block, output_file, action=action)
+
+                original, saved = read(source_file), read(output_file)
+                assert [b.name for b in saved] == [b.name for b in original]
+                for other in set(range(num_blocks)) - {index}:
+                    (self._check_block_1_data, self._check_block_2_data)[other](
+                        saved[other], nwb=nwb
+                    )
+
+                original_block, saved_block = original[index], saved[index]
+                kept = list(saved_block.segments[0].analogsignals)
+                position = -1
+                if nwb and action == "update":
+                    # The signals are read in the order of their names, which end
+                    # with the index of the signal when it was written
+                    n_original = len(original_block.segments[0].analogsignals)
+                    position, = [
+                        i for i, signal in enumerate(kept)
+                        if signal.name.endswith(f" {n_original}")
+                    ]
+                saved_result = kept.pop(position)
+                np.testing.assert_array_equal(saved_result.magnitude, result.magnitude)
+                if action == "replace":
+                    assert len(saved_block.segments) == 1
+                    assert kept == []
+                    assert len(saved_block.segments[0].spiketrains) == 0
+                    continue
+
+                assert len(saved_block.segments) == len(original_block.segments)
+                for first, second in zip(original_block.segments, saved_block.segments):
+                    signals = (
+                        kept if second is saved_block.segments[0]
+                        else second.analogsignals
+                    )
+                    assert len(first.analogsignals) == len(signals)
+                    for signal_1, signal_2 in zip(first.analogsignals, signals):
+                        np.testing.assert_array_equal(
+                            signal_1.magnitude, signal_2.magnitude
+                        )
+                    assert len(first.spiketrains) == len(second.spiketrains)
+                    for train_1, train_2 in zip(first.spiketrains, second.spiketrains):
+                        np.testing.assert_array_equal(
+                            train_1.magnitude, train_2.magnitude
+                        )
+
     def test_save_data_replace_existing_file_nix_single_block(self):
         # Checks if the save function saves a new block to an existing NIX file
         # with a single block. This should replace the existing data in the
         # file with the new data provided.
-        pass
+        self._check_save_data_existing("nix", 1, "replace")
 
-    @unittest.skip
     def test_save_data_replace_existing_file_nix_multiple_block(self):
         # Checks if the save function saves a new block to an existing NIX file
         # with multiple blocks. This should replace only the existing
         # block whose new data is being provided.
-        pass
+        self._check_save_data_existing("nix", 2, "replace")
 
-    @unittest.skip
     def test_save_data_replace_existing_file_nwb_single_block(self):
         # Checks if the save function saves a new block to an existing NWB file
         # with a single block. This should replace the existing data in the
         # file with the new data provided.
-        pass
+        self._check_save_data_existing("nwb", 1, "replace")
 
-    @unittest.skip
     def test_save_data_replace_existing_file_nwb_multiple_block(self):
         # Checks if the save function saves a new block to an existing NWB file
         # with multiple blocks. This should replace only the existing
         # block whose new data is being provided.
-        pass
+        self._check_save_data_existing("nwb", 2, "replace")
 
-    @unittest.skip
     def test_save_data_update_existing_file_nix_single_block(self):
         # Checks if the save function saves the block to an existing NIX file
         # with a single block when using the "update" action.
         # This should update the block in the file to add any new data.
-        pass
+        self._check_save_data_existing("nix", 1, "update")
 
-    @unittest.skip
     def test_save_data_update_existing_file_nix_multiple_block(self):
         # Checks if the save function saves the block to an existing NIX file
         # with multiple block when using the "update" action.
         # This should update the modified block in the file to add any new
         # data.
-        pass
+        self._check_save_data_existing("nix", 2, "update")
 
-    @unittest.skip
     def test_save_data_update_existing_file_nwb_single_block(self):
         # Checks if the save function saves the block to an existing NWB file
         # with a single block when using the "update" action.
         # This should update the block in the file to add any new data.
-        pass
+        self._check_save_data_existing("nwb", 1, "update")
 
-    @unittest.skip
     def test_save_data_update_existing_file_nwb_multiple_block(self):
         # Checks if the save function saves the block to an existing NWB file
         # with multiple block when using the "update" action.
         # This should update the modified block in the file to add any new
         # data.
-        pass
+        self._check_save_data_existing("nwb", 2, "update")
+
+    def test_save_data_existing_file_invalid(self):
+        # Checks if "replace" and "update" fail if there is no file to modify,
+        # or if the source file does not have the format of the output file, and
+        # if "replace" fails if the block is not in the file. No file should be
+        # saved, and the existing file should not change.
+        new_block = generate_block_1(datetime.now())
+        new_file = Path(self.tmp_dir.name) / f"{uuid.uuid4()}.nix"
+        for action in ("replace", "update"):
+            with self.assertRaisesRegex(ValueError, "does not exist"):
+                save_data(new_block, new_file, action=action)
+            for source_format in (None, "NWBIO"):
+                with self.assertRaisesRegex(ValueError, "same format"):
+                    save_data(
+                        new_block,
+                        new_file,
+                        action=action,
+                        source_file=self.dataset_files["nwb_1"],
+                        source_format=source_format,
+                    )
+        assert not new_file.exists()
+
+        shutil.copy(self.dataset_files["nix_2"], new_file)
+        with self.assertRaisesRegex(ValueError, "not in file"):
+            save_data(new_block, new_file, action="replace")
+        names = [block.name for block in READ_FUNCTIONS["nix"](new_file)]
+        assert names == ["Data 1", "Data 2"]
 
     @classmethod
     def tearDownClass(cls):
