@@ -840,8 +840,10 @@ def fetch_public(url):
 
 
 # served with these content types, so that cwltool doesn't warn, for every file it fetches, that it
-# got binary/octet-stream (the object store's default)
-CONTENT_TYPES = {".cwl": "text/yaml", ".yaml": "text/yaml", ".yml": "text/yaml", ".md": "text/markdown",
+# got binary/octet-stream (the object store's default). The charset matters: without one, text/* is
+# decoded as ISO-8859-1, which turns UTF-8 characters such as an en dash into characters YAML rejects.
+CONTENT_TYPES = {".cwl": "text/yaml; charset=utf-8", ".yaml": "text/yaml; charset=utf-8",
+                 ".yml": "text/yaml; charset=utf-8", ".md": "text/markdown; charset=utf-8",
                  ".json": "application/json"}
 
 
