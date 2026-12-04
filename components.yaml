@@ -85,13 +85,13 @@ components:
     cwl: tools/kg/download_KG_datafile.cwl
     image: docker-registry.ebrains.eu/workflow-components/kg
     recipe_id: https://kg.ebrains.eu/api/instances/52301b07-183e-45d8-957d-b7783486b132
-    current_version: "0.4"
+    current_version: "0.5"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/771a26bf-3186-4b9a-a4ca-f74fdd484b11
-      release_date: "2026-12-02"
-      image_digest: sha256:9af9ceb2c134dcdc926811fce03b0181c6ef7cee1d2daee2c5c39a6ee3d5a06a
-      source_tree: c6a514c63d0b7519b26a8704dfdd6bc43b4fcb53
-      cwl_blob: 4b9c9e2701e7d7062cda51a74968d065c99c6c72
+      version_id: https://kg.ebrains.eu/api/instances/01910242-7d24-4c61-85b3-55310dcb2d3e
+      release_date: "2026-12-04"
+      image_digest: sha256:27a5f69a07e793b65a4f45f37bade0911d43cb1e38d808f775549d15ca0b17fa
+      source_tree: 0dd7cc3e5d7e0019a149ae4fd51045762c85f37f
+      cwl_blob: 1722b59e4706a94681a5fd5e27ac517931463f3e
   morph-tool-convert-file:
     type: tool
     cwl: tools/morph-tool/convert-file.cwl
@@ -174,31 +174,36 @@ components:
     cwl: tools/storage/bucket_push_file.cwl
     image: docker-registry.ebrains.eu/workflow-components/storage
     recipe_id: https://kg.ebrains.eu/api/instances/6d9611a3-23db-4be0-a59b-9307af4c0a9b
-    current_version: "0.3"
+    current_version: "0.4"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/11967a14-ff5d-419b-8113-fb62ea008ada
-      release_date: "2026-12-02"
-      image_digest: sha256:404a884fa59f6855e7d18e94837dbeeb0af4a12b5b9de40ddf1cba23324a9aa0
-      source_tree: c1d202f8e232a2507b81708cd92f04c99dadd966
-      cwl_blob: c36fb30f062fccd954c47adc3007f3e25b9223be
+      version_id: https://kg.ebrains.eu/api/instances/8ecaf6be-1cf3-4dc4-9dd7-ac927a3ecf46
+      release_date: "2026-12-04"
+      image_digest: sha256:fd220bb7cfcff44a008267b742b2f1d0e42e329bc22b39f931b66cc1bcd05e37
+      source_tree: 19d87526d00d7a87bea376e599d44cc1dbda3fb1
+      cwl_blob: 7c7c21f3eda67f4c4a2762485982a2c093530512
   storage-bucket-check-access:
     type: tool
     cwl: tools/storage/bucket_check_access.cwl
     image: docker-registry.ebrains.eu/workflow-components/storage
     recipe_id: https://kg.ebrains.eu/api/instances/1c30693f-6cbb-4a93-8ad3-a96b955ce37c
-    current_version: "0.3"   # in lockstep with storage-bucket-push-file, which shares its image
-    last_released: null
+    current_version: "0.4"   # in lockstep with storage-bucket-push-file, which shares its image
+    last_released:
+      version_id: https://kg.ebrains.eu/api/instances/68a7d546-8875-4f77-8a9f-6cadbdcf03a8
+      release_date: "2026-12-04"
+      image_digest: sha256:fd220bb7cfcff44a008267b742b2f1d0e42e329bc22b39f931b66cc1bcd05e37
+      source_tree: 19d87526d00d7a87bea376e599d44cc1dbda3fb1
+      cwl_blob: 935c6c5e21d0fca759387788bf1d9c5dabb8e708
   storage-download-url:
     type: tool
     cwl: tools/storage/download_url.cwl
     image: docker-registry.ebrains.eu/workflow-components/storage
     recipe_id: https://kg.ebrains.eu/api/instances/2913e810-5eb5-4967-8d6c-9c18fda0a471
-    current_version: "0.3"   # in lockstep with storage-bucket-push-file, which shares its image
+    current_version: "0.4"   # in lockstep with storage-bucket-push-file, which shares its image
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/067ef242-b6d8-415a-9766-0d27864e6a9f
-      release_date: "2026-12-02"
-      image_digest: sha256:404a884fa59f6855e7d18e94837dbeeb0af4a12b5b9de40ddf1cba23324a9aa0
-      source_tree: c1d202f8e232a2507b81708cd92f04c99dadd966
+      version_id: https://kg.ebrains.eu/api/instances/bb915d21-3d12-4f69-8dc5-4020f3a70a4b
+      release_date: "2026-12-04"
+      image_digest: sha256:fd220bb7cfcff44a008267b742b2f1d0e42e329bc22b39f931b66cc1bcd05e37
+      source_tree: 19d87526d00d7a87bea376e599d44cc1dbda3fb1
       cwl_blob: fdd93650d73ed88c34260df16e375cc1de9d6879
 examples:
 
@@ -206,26 +211,26 @@ examples:
     type: workflow
     cwl: examples/butterworth-wavelet/demonstrator_workflow.cwl
     recipe_id: https://kg.ebrains.eu/api/instances/8b3b17f6-72d2-4dc4-a2a9-c250b704ad92
-    current_version: "0.4"
+    current_version: "0.5"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/40d4639d-5d69-4e57-92d1-02916b3a9b76
-      release_date: "2026-12-02"
-      cwl_blob: 240ddda4683da2f7121fb83fd2ac2d39c122caa2
+      version_id: https://kg.ebrains.eu/api/instances/b79e809f-c62d-41ce-91fd-ad15c0d74f06
+      release_date: "2026-12-04"
+      cwl_blob: b827cd6f84fb1bd25967c604590e87ad4c537b67
   ephys-feature-extraction:
     type: workflow
     cwl: examples/ephys-feature-extraction/ephys_feature_extraction.cwl
     recipe_id: https://kg.ebrains.eu/api/instances/7673a691-e445-4db1-a96d-13c284f0caa1
-    current_version: "0.1"
+    current_version: "0.2"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/bf823ffa-0ea5-4e28-b925-252941d558f3
-      release_date: "2026-12-02"
-      cwl_blob: 8e52baad41ddfc56e3a3bf5a24266ec4a708a075
+      version_id: https://kg.ebrains.eu/api/instances/e2791bb4-e627-452f-a95e-c4bba29b7a09
+      release_date: "2026-12-04"
+      cwl_blob: 665e1f5c34e4ce9923160801f66dc4a4b886071d
   morphology-processing:
     type: workflow
     cwl: examples/morphology-processing/morphology_processing.cwl
     recipe_id: https://kg.ebrains.eu/api/instances/2e41dad4-33a0-4d8c-91ee-18d980decccf
-    current_version: "0.1"
+    current_version: "0.2"
     last_released:
-      version_id: https://kg.ebrains.eu/api/instances/00628b70-f450-4289-883a-903a1163445b
-      release_date: "2026-12-02"
-      cwl_blob: a1a71b216f20c7061c452c2e829524f6ef3c2651
+      version_id: https://kg.ebrains.eu/api/instances/bae5c974-e98d-4aec-bde1-22dc29257400
+      release_date: "2026-12-04"
+      cwl_blob: 88b162a808fef6ad72971125aa7bec8196f30be2
