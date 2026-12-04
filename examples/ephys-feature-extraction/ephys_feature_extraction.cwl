@@ -51,6 +51,9 @@ inputs:
   time_unit:
     type: string?
     label: "Unit of time (default: s)"
+  ljp:
+    type: float?
+    label: "Liquid junction potential, in mV, subtracted from the voltage (default: 14)"
   bucket_id:
     type: string
     label: "Name of the EBRAINS Bucket to upload the results to"
@@ -107,6 +110,7 @@ steps:
       current_unit: current_unit
       voltage_unit: voltage_unit
       time_unit: time_unit
+      ljp: ljp
       output_file:
         source: voltage_file_path
         valueFrom: $(self.split("/").pop().replace(/\.[^.]*$/, "") + "-features.json")
