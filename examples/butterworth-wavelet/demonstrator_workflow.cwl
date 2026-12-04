@@ -1,6 +1,10 @@
 #!/usr/bin/env cwl-runner
 cwlVersion: v1.2
 class: Workflow
+# keeps the token out of cwltool's logs, including --debug output; other runners ignore this hint
+hints:
+  cwltool:Secrets:
+    secrets: [token]
 
 label: Demonstrator workflow #001
 doc: |
@@ -123,9 +127,21 @@ outputs:
     outputSource: push_bucket/remote_files
 
 steps:
+  # the download steps wait for this check, so that a wrong bucket or missing write access fails
+  # the run before any processing, even when an engine runs steps in parallel
+  check_bucket:
+    run: ../../tools/storage/bucket_check_access.cwl
+    in:
+      token: token
+      bucket_id: bucket_id
+      target_folder: output_folder
+    out: [checked_bucket_id]
+
   download_data:
     run: ../../tools/kg/download_KG_datafile.cwl
     in:
+      # not passed to the tool: makes this step wait for the bucket check
+      wait_for_bucket_check: check_bucket/checked_bucket_id
       dataset_version_uuid: input_dataset
       datafile_path: input_file
       token: token
@@ -167,7 +183,7 @@ steps:
     run: ../../tools/storage/bucket_push_file.cwl
     in:
       token: token
-      bucket_id: bucket_id
+      bucket_id: check_bucket/checked_bucket_id
       target_folder: output_folder
       files: step_wavelet_transform/visualization_plots_pdf
     out: [remote_files]
@@ -190,6 +206,7 @@ s:programmingLanguage: Python
 
 $namespaces:
  s: https://schema.org/
+ cwltool: http://commonwl.org/cwltool#
 
 $schemas:
  - https://schema.org/version/latest/schemaorg-current-http.rdf

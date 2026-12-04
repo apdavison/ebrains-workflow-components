@@ -23,35 +23,40 @@ Available examples:
 
 ## Running an example
 
-1. Ensure you have `cwl-runner` (i.e. `cwltool`) and a container management
-   engine, such as Docker or Podman, installed.
+1. Install `cwltool` (`pip install cwltool`) and a container engine, such as
+   Docker or Podman.
 
-2. Edit the example's `inputs.yaml` file to set the required parameters.
-   In particular, you will need to provide a valid EBRAINS auth token.
-   This can be obtained from various places, such as the EBRAINS Lab or the
-   KG Editor app.
+2. Edit the example's `inputs.yaml` file to set the required parameters:
 
-3. From inside the example's folder, run the workflow with `cwl-runner`:
+   - `token`: a valid EBRAINS token, from the EBRAINS Lab or the KG Editor
+     (see the users' guide);
+   - `bucket_id`: the bucket of a Collab in which you have the editor (or
+     administrator) role. Every example uploads its results there, and checks
+     that it can before it starts processing.
+
+3. From inside the example's folder, run the workflow with `cwltool`:
 
    ```bash
    cd butterworth-wavelet
-   cwl-runner --outdir results demonstrator_workflow.cwl inputs.yaml
+   cwltool --outdir results demonstrator_workflow.cwl inputs.yaml
    ```
 
    If using Podman:
 
    ```bash
-   cwl-runner --podman --outdir results demonstrator_workflow.cwl inputs.yaml
+   cwltool --podman --outdir results demonstrator_workflow.cwl inputs.yaml
    ```
 
-   The results will be written to the directory given by `--outdir`.
-   See each example's own notes for a description of its outputs.
+   The results will be written to the directory given by `--outdir`, and
+   uploaded to the bucket. See each example's own notes for a description of
+   its outputs.
 
 ## Requirements
 
-- `cwl-runner` (e.g. `cwltool`)
+- `cwltool` (or another CWL runner)
 - Docker or Podman
 - Access to the EBRAINS Docker registry
+- An EBRAINS account with the editor role in a Collab
 
 ## Troubleshooting
 
@@ -60,3 +65,5 @@ If you encounter issues:
 1. Ensure your container engine is running.
 2. Check the format of your `inputs.yaml` file.
 3. Run with the `--debug` flag for detailed logging.
+
+See the troubleshooting section of the users' guide for specific errors.

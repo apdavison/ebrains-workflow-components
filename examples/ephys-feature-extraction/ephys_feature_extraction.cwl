@@ -1,6 +1,10 @@
 #!/usr/bin/env cwl-runner
 cwlVersion: v1.2
 class: Workflow
+# keeps the token out of cwltool's logs, including --debug output; other runners ignore this hint
+hints:
+  cwltool:Secrets:
+    secrets: [token]
 
 label: Electrophysiological feature extraction
 doc: |
@@ -63,9 +67,21 @@ outputs:
     outputSource: push_bucket/remote_files
 
 steps:
+  # the download steps wait for this check, so that a wrong bucket or missing write access fails
+  # the run before any processing, even when an engine runs steps in parallel
+  check_bucket:
+    run: ../../tools/storage/bucket_check_access.cwl
+    in:
+      token: token
+      bucket_id: bucket_id
+      target_folder: output_folder
+    out: [checked_bucket_id]
+
   download_current:
     run: ../../tools/kg/download_KG_datafile.cwl
     in:
+      # not passed to the tool: makes this step wait for the bucket check
+      wait_for_bucket_check: check_bucket/checked_bucket_id
       token: token
       dataset_version_uuid: dataset_version_uuid
       datafile_path: current_file_path
@@ -74,6 +90,8 @@ steps:
   download_voltage:
     run: ../../tools/kg/download_KG_datafile.cwl
     in:
+      # not passed to the tool: makes this step wait for the bucket check
+      wait_for_bucket_check: check_bucket/checked_bucket_id
       token: token
       dataset_version_uuid: dataset_version_uuid
       datafile_path: voltage_file_path
@@ -98,7 +116,7 @@ steps:
     run: ../../tools/storage/bucket_push_file.cwl
     in:
       token: token
-      bucket_id: bucket_id
+      bucket_id: check_bucket/checked_bucket_id
       target_folder: output_folder
       files:
         source: extract_features/output_statistics
@@ -116,6 +134,7 @@ s:programmingLanguage: Python
 
 $namespaces:
  s: https://schema.org/
+ cwltool: http://commonwl.org/cwltool#
 
 $schemas:
  - https://schema.org/version/latest/schemaorg-current-http.rdf

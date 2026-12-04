@@ -16,6 +16,9 @@ time_unit: ms
 #   If you have a collab workspace with the URL
 #     https://wiki.ebrains.eu/bin/view/Collabs/this-is-my-workspace
 #   then the bucket_id is "this-is-my-workspace"
+#   The account behind the token needs the editor (or administrator) role in that
+#   Collab, to upload to its bucket. The workflow checks this before it starts processing.
 output_folder: results/chin-cell6-idrest-657
 bucket_id: "<bucket_id_goes_here>"
+# Your EBRAINS token: see section 4 of the users' guide for how to get one
 token: "<EBRAINS token goes here>"

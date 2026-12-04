@@ -181,6 +181,13 @@ components:
       image_digest: sha256:404a884fa59f6855e7d18e94837dbeeb0af4a12b5b9de40ddf1cba23324a9aa0
       source_tree: c1d202f8e232a2507b81708cd92f04c99dadd966
       cwl_blob: c36fb30f062fccd954c47adc3007f3e25b9223be
+  storage-bucket-check-access:
+    type: tool
+    cwl: tools/storage/bucket_check_access.cwl
+    image: docker-registry.ebrains.eu/workflow-components/storage
+    recipe_id: https://kg.ebrains.eu/api/instances/1c30693f-6cbb-4a93-8ad3-a96b955ce37c
+    current_version: "0.3"   # in lockstep with storage-bucket-push-file, which shares its image
+    last_released: null
   storage-download-url:
     type: tool
     cwl: tools/storage/download_url.cwl
