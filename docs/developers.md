@@ -29,7 +29,7 @@ purpose-built Docker image.** Each tool lives under `tools/<tool>/` with a consi
 
 `examples/` holds full multi-step `Workflow`s that wire several `tools/` components together via
 relative `run:` paths and `outputSource` data flow (see
-[`examples/butterworth-wavelet/demonstrator_workflow.cwl`](../examples/butterworth-wavelet/demonstrator_workflow.cwl), and
+[`examples/butterworth-wavelet/demonstrator_workflow.cwl`](https://gitlab.ebrains.eu/workflows/ewl/-/blob/main/examples/butterworth-wavelet/demonstrator_workflow.cwl), and
 [users.md section 5](users.md#5-building-your-own-workflow-from-components) for a step-by-step
 explanation of how workflows are composed from the components).
 
@@ -106,7 +106,7 @@ from exactly that source tree; releases pin it as such, and CI never overwrites 
 ### 2.3 Write the CWL
 
 Model it on an existing tool such as
-[`tools/kg/download_KG_datafile.cwl`](../tools/kg/download_KG_datafile.cwl). Requirements:
+[`tools/kg/download_KG_datafile.cwl`](https://gitlab.ebrains.eu/workflows/ewl/-/blob/main/tools/kg/download_KG_datafile.cwl). Requirements:
 
 - **Reference the tool's image as `:latest`**:
   `dockerPull: docker-registry.ebrains.eu/workflow-components/<tool>:latest`. The release rewrites
@@ -205,7 +205,7 @@ so a new image, and nothing else does. The template excludes these jobs from rel
 ## 4. Registering the tool in the release process
 
 Add an entry for the recipe in `components.yaml` so it can be versioned and registered in the KG.
-See [maintainers.md section 2](maintainers.md#2-the-manifest--componentsyaml) for the full field reference;
+See [maintainers.md section 2](maintainers.md#2-the-manifest-componentsyaml) for the full field reference;
 the essentials for a new tool:
 
 ```yaml
@@ -232,8 +232,8 @@ the essentials for a new tool:
 ## 5. Adding an example workflow
 
 Example workflows live under `examples/` as CWL `Workflow`s that chain `tools/` components, each in
-its own subdirectory, `examples/<example>/`, listed in [`examples/README.md`](../examples/README.md).
-[`examples/butterworth-wavelet/demonstrator_workflow.cwl`](../examples/butterworth-wavelet/demonstrator_workflow.cwl)
+its own subdirectory, `examples/<example>/`, listed in [`examples/README.md`](https://gitlab.ebrains.eu/workflows/ewl/-/blob/main/examples/README.md).
+[`examples/butterworth-wavelet/demonstrator_workflow.cwl`](https://gitlab.ebrains.eu/workflows/ewl/-/blob/main/examples/butterworth-wavelet/demonstrator_workflow.cwl)
 is the reference.
 
 - Reference each step's tool with a **relative `run:` path**, e.g.,

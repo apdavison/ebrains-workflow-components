@@ -12,4 +12,4 @@ Documentation for the EBRAINS Workflow Library (EWL): a collection of
 | Add or change a component, or add an example workflow | [developers.md](developers.md) |
 | Publish a release | [maintainers.md](maintainers.md) |
 
-For the project overview and license, see the top-level [README](../README.md).
+For the project overview and license, see the top-level [README](https://gitlab.ebrains.eu/workflows/ewl/-/blob/main/README.md).

@@ -54,7 +54,7 @@ Key principles:
 
 ---
 
-## 2. The manifest — `components.yaml`
+## 2. The manifest: `components.yaml`
 
 `components.yaml` at the repo root is the single source of truth: the release engine reads it to
 learn which recipes exist and their current state, and writes back the outcome of each release. It
@@ -184,7 +184,7 @@ Release's notes, are anonymously downloadable: no EBRAINS token is needed to fet
 
 ---
 
-## 4. The engine — `release/release.py`
+## 4. The engine: `release/release.py`
 
 The CI jobs are thin wrappers around `release/release.py`. You can also run it locally against PPD
 for debugging (with the service account env vars set).

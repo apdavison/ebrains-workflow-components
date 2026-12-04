@@ -1,0 +1,77 @@
+/* EBRAINS colours (EBRAINS Design System tokens) for the MkDocs readthedocs theme.
+   Brand green is too light for text on white, so links use green-800 and brand green is kept for
+   accents on the dark sidebar. */
+:root {
+  --brand-black: #07140D;
+  --brand-green: #00FF9D;
+  --brand-green-dark: #00C87B;
+  --green-800: #007734;
+}
+
+/* sidebar and the mobile top bar */
+.wy-nav-side,
+.wy-side-nav-search,
+.wy-nav-top {
+  background-color: var(--brand-black);
+}
+.wy-side-nav-search {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.wy-side-nav-search .ebrains-home {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 12px;
+  color: #fff;
+  text-align: left;
+}
+.wy-side-nav-search > a.ebrains-home img.logo {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.wy-side-nav-search .site-title {
+  font-size: 120%;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.wy-side-nav-search input[type="text"] {
+  border-color: var(--brand-green-dark);
+}
+.wy-nav-top a {
+  color: #fff;
+}
+.wy-menu-vertical p.caption,
+.wy-menu-vertical header {
+  color: var(--brand-green);
+}
+.wy-menu-vertical a:hover {
+  background-color: rgba(0, 255, 157, 0.12);
+}
+.wy-menu-vertical li.current > a,
+.wy-menu-vertical li.toctree-l1.current > a {
+  border-left: 4px solid var(--brand-green);
+}
+
+/* links in the page body */
+a,
+a:visited,
+.rst-content a code {
+  color: var(--green-800);
+}
+a:hover {
+  color: var(--brand-green-dark);
+}
+
+/* the bar at the foot of the sidebar (repository link, previous/next) */
+.rst-versions,
+.rst-versions .rst-current-version {
+  background-color: var(--brand-black);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.rst-versions a {
+  color: var(--brand-green);
+}

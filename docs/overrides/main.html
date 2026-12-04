@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{#- the EBRAINS mark beside the site name; with theme.logo set, the theme would show the logo alone #}
+{%- block site_name %}
+  <a href="{{ nav.homepage.url|url }}" class="ebrains-home">
+    <img src="{{ 'img/ebrains-mark.svg'|url }}" class="logo" alt=""/>
+    <span class="site-title">EBRAINS Workflow Library (EWL)</span>
+  </a>
+{%- endblock %}

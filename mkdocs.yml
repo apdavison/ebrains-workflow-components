@@ -1,0 +1,34 @@
+site_name: EBRAINS Workflow Library (EWL)
+repo_url: https://gitlab.ebrains.eu/workflows/ewl
+repo_name: workflows/ewl
+edit_uri: -/edit/main/docs/
+
+docs_dir: docs
+exclude_docs: |
+  requirements.txt
+  overrides/
+
+nav:
+  - Home: README.md
+  - Users' guide: users.md
+  - Developers' guide: developers.md
+  - Maintainers' guide: maintainers.md
+
+theme:
+  name: readthedocs
+  custom_dir: docs/overrides
+
+extra_css:
+  - css/ebrains.css
+
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
+
+# report every broken link or anchor; Read the Docs fails the build on warnings
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
