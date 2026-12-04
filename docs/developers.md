@@ -35,7 +35,11 @@ explanation of how workflows are composed from the components).
 
 Several tools talk to EBRAINS services and require an **EBRAINS IAM/OIDC bearer token** passed in as
 a workflow input (e.g., the `kg` and `storage` tools); the `kg` tool uses `fairgraph` to resolve KG
-dataset UUIDs to downloadable files.
+dataset UUIDs to downloadable files. Keep the token off the command line, where `ps` and cwltool's
+log would show it: stage it in a file with `InitialWorkDirRequirement` and pass the file's name to
+the tool, and mark the input as a secret with the `cwltool:Secrets` hint
+([`tools/storage/bucket_push_file.cwl`](https://gitlab.ebrains.eu/workflows/ewl/-/blob/main/tools/storage/bucket_push_file.cwl)
+shows both).
 
 ---
 
@@ -242,7 +246,13 @@ is the reference.
   keep relative paths in the repository, so that running an example locally or in CI tests the
   components you're changing.
 - Connect steps with `outputSource` (a step output feeds the next step's input).
-- Expose an EBRAINS `token` input and thread it into any `kg`/`storage` steps.
+- Expose an EBRAINS `token` input and thread it into any `kg`/`storage` steps, and declare it with
+  the `cwltool:Secrets` hint in the workflow too, so that `--debug` logs leave it out.
+- If the workflow uploads its results, add a `storage-bucket-check-access` step and feed its
+  `checked_bucket_id` output to the upload step, and also to every step that has no other step
+  upstream, as an input the tool doesn't declare (e.g. `wait_for_bucket_check`). Those steps then
+  wait for the check, so that a missing write access fails the run before any processing, even when
+  an engine runs steps in parallel.
 - Provide an `inputs.yaml` alongside it (never commit a real token — see §6).
 
 To register the example for release, add it under the `examples:` section of `components.yaml` with
