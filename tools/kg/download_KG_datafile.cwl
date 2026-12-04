@@ -10,14 +10,20 @@ doc: |
 hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/kg:latest
+  # keeps the token out of cwltool's logs; other runners ignore this hint
+  cwltool:Secrets:
+    secrets: [token]
 requirements:
   InlineJavascriptRequirement: {}
+  # the token goes to the tool in a file, not on the command line, where `ps` and logs would show it
+  InitialWorkDirRequirement:
+    listing:
+      - entryname: ebrains_token
+        entry: $(inputs.token)
+arguments: [--token-file, ebrains_token]
 inputs:
   token:
     type: string
-    inputBinding:
-      position: 1
-      prefix: --token
   dataset_version_uuid:
     type: string
     inputBinding:
@@ -50,6 +56,7 @@ s:programmingLanguage: Python
 
 $namespaces:
  s: https://schema.org/
+ cwltool: http://commonwl.org/cwltool#
 
 $schemas:
  - https://schema.org/version/latest/schemaorg-current-http.rdf

@@ -11,9 +11,18 @@ doc: |
 requirements:
   NetworkAccess:
      networkAccess: true
+  # the token goes to the tool in a file, not on the command line, where `ps` and logs would show it
+  InitialWorkDirRequirement:
+    listing:
+      - entryname: ebrains_token
+        entry: $(inputs.token)
 hints:
   DockerRequirement:
     dockerPull: docker-registry.ebrains.eu/workflow-components/storage:latest
+  # keeps the token out of cwltool's logs; other runners ignore this hint
+  cwltool:Secrets:
+    secrets: [token]
+arguments: [--token-file, ebrains_token]
 
 inputs:
   bucket_id:
@@ -26,8 +35,6 @@ inputs:
       position: 2
   token:
     type: string
-    inputBinding:
-      position: 3
   files:
     type:
         type: array
@@ -66,6 +73,7 @@ s:programmingLanguage: Python
 
 $namespaces:
  s: https://schema.org/
+ cwltool: http://commonwl.org/cwltool#
 
 $schemas:
  - https://schema.org/version/latest/schemaorg-current-http.rdf
