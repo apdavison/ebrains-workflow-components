@@ -174,47 +174,47 @@ List of current tools requiring a token:
 A workflow is a CWL `Workflow` that chains `CommandLineTool`s. To build one from this library:
 
 1. **Pick your components.** Browse a release's `README.md` (see [section
-   2](#2-releases-and-component-urls)) for the catalogue, and read each component's `label`/`doc`
-   and its `inputs`/`outputs` to see what it consumes and produces.
+    2](#2-releases-and-component-urls)) for the catalogue, and read each component's `label`/`doc`
+    and its `inputs`/`outputs` to see what it consumes and produces.
 
 2. **Reference each component by its URL with `run:`** and connect steps with `outputSource` — the
-   output of one step becomes the input of the next. A minimal two-step sketch:
+    output of one step becomes the input of the next. A minimal two-step sketch:
 
-   ```yaml
-   cwlVersion: v1.2
-   class: Workflow
+    ```yaml
+    cwlVersion: v1.2
+    class: Workflow
 
-   inputs:
-     input_dataset: string
-     input_file: string
-     token: string
-     # ... filter parameters ...
+    inputs:
+      input_dataset: string
+      input_file: string
+      token: string
+      # ... filter parameters ...
 
-   outputs:
-     filtered_output_file:
-       type: File
-       outputSource: filter/butterworth_output_file
+    outputs:
+      filtered_output_file:
+        type: File
+        outputSource: filter/butterworth_output_file
 
-   steps:
-     download:
-       run: https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/kg-download-datafile/0.4/download_KG_datafile.cwl
-       in:
-         dataset_version_uuid: input_dataset
-         datafile_path: input_file
-         token: token
-       out: [downloaded_data]
+    steps:
+      download:
+        run: https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/kg-download-datafile/0.4/download_KG_datafile.cwl
+        in:
+          dataset_version_uuid: input_dataset
+          datafile_path: input_file
+          token: token
+        out: [downloaded_data]
 
-     filter:
-       run: https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/elephant-butterworth-filter/0.3/butterworth_filter.cwl
-       in:
-         input_file: download/downloaded_data
-         # ... other inputs ...
-       out: [butterworth_output_file]
-   ```
+      filter:
+        run: https://rgw.cscs.ch/ebrains:ebrains-workflows/ewl/components/elephant-butterworth-filter/0.3/butterworth_filter.cwl
+        in:
+          input_file: download/downloaded_data
+          # ... other inputs ...
+        out: [butterworth_output_file]
+    ```
 
-   Each release's examples are published in exactly this form: copy one as the starting point for
-   your own workflow. The demonstrator workflow is a complete, four-step example (download →
-   Butterworth filter → wavelet transform → push to Bucket).
+    Each release's examples are published in exactly this form: copy one as the starting point for
+    your own workflow. The demonstrator workflow is a complete, four-step example (download →
+    Butterworth filter → wavelet transform → push to Bucket).
 
 3. **Run it** like an example: `cwltool --outdir results my_workflow.cwl my_inputs.yaml`.
 

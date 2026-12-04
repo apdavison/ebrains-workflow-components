@@ -76,22 +76,22 @@ own dependencies: tests run with a cwltool outside the image, so don't install c
 
 - **Base image:** use an exact version in `FROM`, e.g., `python:3.11.11-slim`, not `python:3.11`.
 - **Dependencies:** keep two files.
-  - **The top-level file** lists what the tool itself needs, with version ranges where they
-    matter: `requirements.txt` for pip, or `environment.yml` for conda.
-  - **The lock file** pins every package: `requirements.txt.lock`, or `conda-linux-64.lock` for
-    conda.
-  - **The Dockerfile installs only the lock file**, e.g., `pip install --no-cache-dir -r
-    requirements.txt.lock`. Don't upgrade pip in the Dockerfile either.
+    - **The top-level file** lists what the tool itself needs, with version ranges where they
+      matter: `requirements.txt` for pip, or `environment.yml` for conda.
+    - **The lock file** pins every package: `requirements.txt.lock`, or `conda-linux-64.lock` for
+      conda.
+    - **The Dockerfile installs only the lock file**, e.g., `pip install --no-cache-dir -r
+      requirements.txt.lock`. Don't upgrade pip in the Dockerfile either.
 - **After changing the top-level file**, regenerate the lock, and review its diff before
-  committing:
+    committing:
 
-  ```bash
-  tools/relock.sh <tool>            # CONTAINER_ENGINE=podman tools/relock.sh <tool> for Podman
-  ```
+    ```bash
+    tools/relock.sh <tool>            # CONTAINER_ENGINE=podman tools/relock.sh <tool> for Podman
+    ```
 
-  The script resolves the top-level file inside the tool's own base image, for `linux/amd64`, and
-  writes the lock. It doesn't build the image, and it's only needed after changing
-  dependencies. It needs Docker or Podman, a POSIX shell and network access, but not Python.
+    The script resolves the top-level file inside the tool's own base image, for `linux/amd64`, and
+    writes the lock. It doesn't build the image, and it's only needed after changing
+    dependencies. It needs Docker or Podman, a POSIX shell and network access, but not Python.
 
 While iterating, build locally using any Docker tag, and point the CWL's `dockerPull` at it:
 

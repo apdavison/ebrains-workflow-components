@@ -139,42 +139,46 @@ When a developer adds a new recipe to `components.yaml` (see
 parent before the next release:
 
 1. **Check whether a parent already exists.** Search the KG (e.g. in the
-   [KG Editor](https://editor.kg.ebrains.eu)) for a `WorkflowRecipe` with the tool's name — some tools
-   were registered manually before the release pipeline existed. If one exists, use its `@id` and skip
-   to step 3.
+    [KG Editor](https://editor.kg.ebrains.eu)) for a `WorkflowRecipe` with the tool's name — some tools
+    were registered manually before the release pipeline existed. If one exists, use its `@id` and skip
+    to step 3.
+
 2. **Create the parent in the production KG**, in the `computation` space, with an account that has
-   write access to it. openMINDS requires `full_name`, `short_name`, `description`, and `developers`
-   (plus `has_versions`, which the first release fills in). The `full_name` is copied onto every
-   version the release registers. With fairgraph:
+    write access to it. openMINDS requires `full_name`, `short_name`, `description`, and `developers`
+    (plus `has_versions`, which the first release fills in). The `full_name` is copied onto every
+    version the release registers. With fairgraph:
 
-   ```python
-   from fairgraph import KGClient
-   from fairgraph.openminds.computation import WorkflowRecipe
-   from fairgraph.openminds.core import Person
+    ```python
+    from fairgraph import KGClient
+    from fairgraph.openminds.computation import WorkflowRecipe
+    from fairgraph.openminds.core import Person
 
-   # pass host explicitly: KGClient defaults to PPD
-   client = KGClient(host="core.kg.ebrains.eu", token="<EBRAINS token>")
-   recipe = WorkflowRecipe(
-       full_name="Elephant Butterworth filter",
-       short_name="elephant-butterworth-filter",   # the recipe's key in components.yaml
-       description="Apply a Butterworth filter to a Neo data file using Elephant.",
-       developers=[Person.from_id("<KG Person @id>", client, release_status="any")],
-   )
-   recipe.save(client, space="computation", recursive=False)
-   print(recipe.id)
-   ```
+    # pass host explicitly: KGClient defaults to PPD
+    client = KGClient(host="core.kg.ebrains.eu", token="<EBRAINS token>")
+    recipe = WorkflowRecipe(
+        full_name="Elephant Butterworth filter",
+        short_name="elephant-butterworth-filter",   # the recipe's key in components.yaml
+        description="Apply a Butterworth filter to a Neo data file using Elephant.",
+        developers=[Person.from_id("<KG Person @id>", client, release_status="any")],
+    )
+    recipe.save(client, space="computation", recursive=False)
+    print(recipe.id)
+    ```
 
-   Alternatively, create a new `WorkflowRecipe` instance in the `computation` space in the KG Editor
-   with the same fields, and copy its `@id` after saving.
+    Alternatively, create a new `WorkflowRecipe` instance in the `computation` space in the KG Editor
+    with the same fields, and copy its `@id` after saving.
+
 3. **Record the `@id` in `recipe_id`**, in the full form used by the existing entries
-   (`https://kg.ebrains.eu/api/instances/<uuid>`).
+    (`https://kg.ebrains.eu/api/instances/<uuid>`).
+
 4. **Set `current_version`** to the version the first release should carry (normally `"0.1"`) and
-   `last_released: null`. The first release registers exactly that version (no bump) and writes its
-   identity back into `last_released`. A new tool that shares an image with recipes already
-   released is the exception: the image is the versioning unit, so set its `current_version` to
-   theirs, and it is released with them, at their next version.
+    `last_released: null`. The first release registers exactly that version (no bump) and writes its
+    identity back into `last_released`. A new tool that shares an image with recipes already
+    released is the exception: the image is the versioning unit, so set its `current_version` to
+    theirs, and it is released with them, at their next version.
+
 5. **Nothing to do for PPD.** A dress rehearsal (section 5.2) looks up the same `recipe_id` on PPD,
-   and copies the parent over from production if PPD doesn't have it.
+    and copies the parent over from production if PPD doesn't have it.
 
 ### 3.4 Bucket visibility
 

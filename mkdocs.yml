@@ -23,6 +23,8 @@ extra_css:
 
 markdown_extensions:
   - admonition
+  # fenced code blocks inside list items
+  - pymdownx.superfences
   - toc:
       permalink: true
 
