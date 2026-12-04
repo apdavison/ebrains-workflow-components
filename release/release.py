@@ -839,6 +839,16 @@ def fetch_public(url):
     return r.content
 
 
+# served with these content types, so that cwltool doesn't warn, for every file it fetches, that it
+# got binary/octet-stream (the object store's default)
+CONTENT_TYPES = {".cwl": "text/yaml", ".yaml": "text/yaml", ".yml": "text/yaml", ".md": "text/markdown",
+                 ".json": "application/json"}
+
+
+def content_type(rel):
+    return CONTENT_TYPES.get(Path(rel).suffix.lower(), "application/octet-stream")
+
+
 def upload_bundle_to_bucket(out_dir, urls, token):
     """Upload the bundle, mirroring out_dir under the publish prefix, with the Data Proxy's two-step
     PUT (ask for a signed URL, then PUT the bytes). Components go first, so that example URLs resolve
@@ -850,7 +860,7 @@ def upload_bundle_to_bucket(out_dir, urls, token):
     def put(rel, data):
         r = requests.put(f"{urls.api}/{rel}", headers=headers)
         r.raise_for_status()
-        resp = requests.put(r.json()["url"], data=data)
+        resp = requests.put(r.json()["url"], data=data, headers={"Content-Type": content_type(rel)})
         resp.raise_for_status()
 
     # check every component before uploading any, so a conflict leaves nothing half-published
