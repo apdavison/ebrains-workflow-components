@@ -22,7 +22,8 @@ block_index: 0
 segment_index: 0
 # Index of the analog signal to process
 analog_signal_index: 0
-# Action to perform (new file or add to existing file)
+# Action on how to store the filtered signal: a new file with only the
+# filtered signal, which is the signal that the wavelet transform processes
 action: "new"
 wavelet_output_file_path: "output_wavelet.npz"
 # Frequency range for wavelet analysis, start,stop,step

@@ -64,7 +64,7 @@ inputs:
     label: "Name of the block to process (optional)"
   action:
     type: string
-    label: "Action on how to store the results with respect to the original data"
+    label: "Action on how to store the filtered signal with respect to the original data: new, replace or update. The wavelet transform processes the first signal of the first block, which is the filtered signal only with new"
   wavelet_output_file_path:
     type: string
     label: "Output file for wavelet transform"
