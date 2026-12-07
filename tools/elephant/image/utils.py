@@ -284,7 +284,7 @@ def save_data(
           in the file are kept.
         - "update": Write the updated Block to the existing file. The other
           Blocks in the file are kept, and a Block that is not in the file is
-          added.
+          added. Only NIX files can be updated.
         Default is "new".
     source_file : str or pathlib.Path, optional
         File to copy to `output_file` before a "replace" or "update", if
@@ -298,8 +298,8 @@ def save_data(
         If the action is invalid, the output format is invalid, the file exists
         and action is "new", the file doesn't exist and action is "replace" or
         "update" without a source file in the output format, the Block is not
-        in the file and action is "replace", or if the output format can't be
-        inferred.
+        in the file and action is "replace", action is "update" and the output
+        format is NWB, or if the output format can't be inferred.
 
     Notes
     -----
@@ -313,9 +313,9 @@ def save_data(
     NIX files, and by name in NWB files. An existing file is rewritten with the
     contents that are read by Neo, except for an "update" of a NIX file, which
     keeps the other contents.
-    The signals in an existing NWB file are renamed when it is rewritten. They
-    are read in the order of their names, so the indices of the signals can
-    change after an "update".
+    The signals in an existing NWB file are renamed when it is rewritten.
+    Neo does not keep the order of the Blocks and Segments of an NWB file that
+    is rewritten with added data, so an "update" of an NWB file is rejected.
     """
     valid_actions = {"new", "replace", "update"}
     valid_output_formats = {"NixIO", "NWBIO"}
@@ -335,6 +335,9 @@ def save_data(
             raise ValueError(
                 "Could not infer output format from file extension and none was provided."
             )
+    # Neo reorders the Blocks and Segments of an NWB file with added data
+    if action == "update" and output_format == "NWBIO":
+        raise ValueError("Action 'update' is not supported for NWB files.")
 
     if action == "new" and output_file.exists():
         raise ValueError(f"File {output_file} already exists and action is 'new'.")

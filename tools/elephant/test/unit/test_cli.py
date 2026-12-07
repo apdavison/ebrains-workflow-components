@@ -154,8 +154,11 @@ def test_butterworth_filter_output_format(two_tone_file, tmp_path, output_name):
     assert signal.shape == (2000, 1)
 
 
-@pytest.mark.parametrize("extension", ["nix", "nwb"])
-@pytest.mark.parametrize("action, n_signals", [("new", 1), ("replace", 1), ("update", 3)])
+# NWB files cannot be updated
+@pytest.mark.parametrize("extension, action, n_signals", [
+    ("nix", "new", 1), ("nix", "replace", 1), ("nix", "update", 3),
+    ("nwb", "new", 1), ("nwb", "replace", 1),
+])
 def test_butterworth_filter_action(two_signal_file, tmp_path, extension, action, n_signals):
     input_file = tmp_path / f"input.{extension}"
     save_data(load_data(two_signal_file, input_format="NixIO", block_index=0), input_file)
@@ -169,7 +172,6 @@ def test_butterworth_filter_action(two_signal_file, tmp_path, extension, action,
     original = load_data(input_file, block_index=0).segments[0].analogsignals
     saved = load_data(output_file, block_index=0).segments[0].analogsignals
     assert len(saved) == n_signals
-    # the signals have the same name, so the order is also the same in NWB files
     *kept, filtered = [np.asarray(signal).ravel() for signal in saved]
     for signal, kept_signal in zip(original, kept):
         np.testing.assert_array_equal(kept_signal, np.asarray(signal).ravel())
@@ -180,9 +182,22 @@ def test_butterworth_filter_action(two_signal_file, tmp_path, extension, action,
 
 @pytest.mark.parametrize("action", ["replace", "update"])
 def test_butterworth_filter_action_different_formats(two_tone_file, tmp_path, action):
-    output_file = tmp_path / "output.nwb"
+    # NWB input and NIX output, as NWB files cannot be updated
+    input_file = tmp_path / "input.nwb"
+    save_data(load_data(two_tone_file, input_format="NixIO", block_index=0), input_file)
+    output_file = tmp_path / "output.nix"
     with pytest.raises(ValueError, match="same format"):
-        filter_lowpass(two_tone_file, output_file, output_format="NWBIO", action=action)
+        filter_lowpass(input_file, output_file, input_format="NWBIO", action=action)
+    assert not output_file.exists()
+
+
+def test_butterworth_filter_update_nwb(two_signal_file, tmp_path):
+    input_file = tmp_path / "input.nwb"
+    save_data(load_data(two_signal_file, input_format="NixIO", block_index=0), input_file)
+    output_file = tmp_path / "output.nwb"
+    with pytest.raises(ValueError, match="not supported for NWB"):
+        filter_lowpass(input_file, output_file, input_format=None, output_format=None,
+                       action="update")
     assert not output_file.exists()
 
 

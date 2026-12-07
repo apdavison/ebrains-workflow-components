@@ -39,7 +39,8 @@ CLI.add_argument("--action", type=str, required=True,
                       "'replace' stores a copy of the input file with the "
                       "data of the block replaced by the results, and "
                       "'update' stores a copy of the input file with the "
-                      "results added to the segment")
+                      "results added to the segment. 'update' is not "
+                      "available for NWB files")
 
 
 def butterworth_filter(

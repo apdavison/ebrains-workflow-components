@@ -1164,16 +1164,7 @@ class ElephantUtilsTestCase(unittest.TestCase):
 
                 original_block, saved_block = original[index], saved[index]
                 kept = list(saved_block.segments[0].analogsignals)
-                position = -1
-                if nwb and action == "update":
-                    # The signals are read in the order of their names, which end
-                    # with the index of the signal when it was written
-                    n_original = len(original_block.segments[0].analogsignals)
-                    position, = [
-                        i for i, signal in enumerate(kept)
-                        if signal.name.endswith(f" {n_original}")
-                    ]
-                saved_result = kept.pop(position)
+                saved_result = kept.pop()
                 np.testing.assert_array_equal(saved_result.magnitude, result.magnitude)
                 if action == "replace":
                     assert len(saved_block.segments) == 1
@@ -1235,18 +1226,23 @@ class ElephantUtilsTestCase(unittest.TestCase):
         # data.
         self._check_save_data_existing("nix", 2, "update")
 
-    def test_save_data_update_existing_file_nwb_single_block(self):
-        # Checks if the save function saves the block to an existing NWB file
-        # with a single block when using the "update" action.
-        # This should update the block in the file to add any new data.
-        self._check_save_data_existing("nwb", 1, "update")
+    def test_save_data_update_nwb_unsupported(self):
+        # Checks if the "update" action fails for NWB files, as Neo does not
+        # keep the order of the blocks and segments of an updated NWB file.
+        # Neither an existing file nor a copy of the source file should be
+        # written.
+        block = load_data(self.dataset_files["nwb_1"], block_index=0)
+        output_file = Path(self.tmp_dir.name) / f"{uuid.uuid4()}.nwb"
+        with self.assertRaisesRegex(ValueError, "not supported for NWB"):
+            save_data(block, output_file, action="update",
+                      source_file=self.dataset_files["nwb_1"])
+        assert not output_file.exists()
 
-    def test_save_data_update_existing_file_nwb_multiple_block(self):
-        # Checks if the save function saves the block to an existing NWB file
-        # with multiple block when using the "update" action.
-        # This should update the modified block in the file to add any new
-        # data.
-        self._check_save_data_existing("nwb", 2, "update")
+        shutil.copy(self.dataset_files["nwb_1"], output_file)
+        contents = output_file.read_bytes()
+        with self.assertRaisesRegex(ValueError, "not supported for NWB"):
+            save_data(block, output_file, action="update")
+        assert output_file.read_bytes() == contents
 
     def test_save_data_existing_file_invalid(self):
         # Checks if "replace" and "update" fail if there is no file to modify,

@@ -18,8 +18,8 @@ doc: |
   the higher one). One analog signal is processed, selected by block, segment and signal index.
   The filtered signal is written to a NIX or NWB file (`action`): a file with only the filtered
   signal (new), or a copy of the input file where it replaces all data of the block (replace) or
-  is added to the segment (update). In NIX files it is added after the existing signals. The
-  signals in NWB files are sorted by name, so their indices can change. Replace and update require
+  is added to the segment, after the existing signals (update). Update is not available for NWB
+  files, as Neo does not keep the order of their blocks and segments. Replace and update require
   the input file to have the same format as the output file.
 
   Documentation: https://elephant.readthedocs.io/en/latest/reference/_toctree/signal_processing/elephant.signal_processing.butter.html
@@ -102,7 +102,7 @@ inputs:
       prefix: --analog_signal_index
   action:
     type: string
-    label: "Action on how to store the results with respect to the original data: new, replace or update"
+    label: "Action on how to store the results with respect to the original data: new, replace, or update (update only for NIX files)"
     inputBinding:
       prefix: --action
 outputs:
