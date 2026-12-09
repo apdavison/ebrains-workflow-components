@@ -146,15 +146,21 @@ cause a new release.
 - **Fixtures:** the tool's whole `test/` directory is mounted read-only, so unit tests can reuse
   the workflow test's sample data, e.g., `Path(__file__).resolve().parent.parent / "<file>"`.
   Write any output to a temporary directory (pytest's `tmp_path`).
-- **Dependencies:** pytest is installed for the test run only, not in the image. Put any extra
-  test-only packages in `test/unit/requirements.txt`.
+- **CWL files:** the tool's directory is also mounted read-only, at `/tool`, and the `TOOL_DIR`
+  environment variable points to it, so unit tests can read the tool's CWL files, e.g.,
+  `Path(os.environ["TOOL_DIR"]) / "<tool>.cwl"`. `tools/elephant/test/unit/test_cwl_cli.py` uses
+  this to check each CWL file against the argument parser of its script.
+- **Dependencies:** pytest is installed for the test run only, in a throwaway container, not in
+  the image. Put any extra test-only packages in `test/unit/requirements.txt`; they are installed
+  the same way. Packages that the image already contains are used as they are.
 - **No network:** don't rely on network access or tokens. Replace external services with fakes,
   using pytest's `monkeypatch`; `tools/kg/test/unit/` and `tools/storage/test/unit/` are examples.
 
 To run them locally against an image you've built:
 
 ```bash
-docker run --rm -e PYTHONPATH=/usr/src/app -v "$PWD/tools/<tool>/test:/test:ro" -w /tmp \
+docker run --rm -e PYTHONPATH=/usr/src/app -v "$PWD/tools/<tool>/test:/test:ro" \
+  -e TOOL_DIR=/tool -v "$PWD/tools/<tool>:/tool:ro" -w /tmp \
   --entrypoint sh docker-registry.ebrains.eu/workflow-components/<tool>:<tag> \
   -c 'pip install --quiet pytest && python -m pytest -p no:cacheprovider /test/unit'
 ```
