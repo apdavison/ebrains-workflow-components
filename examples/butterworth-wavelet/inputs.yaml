@@ -17,12 +17,13 @@ lowpass_frequency: "110.0 Hz"
 order: 4
 filter_function: "filtfilt"
 # Index of the block to process
-block_idx: 0
+block_index: 0
 # Index of the segment to process
-segment_idx: 0
+segment_index: 0
 # Index of the analog signal to process
-analogsignal_idx: 1
-# Action to perform (new file or add to existing file)
+analog_signal_index: 0
+# Action on how to store the filtered signal: a new file with only the
+# filtered signal, which is the signal that the wavelet transform processes
 action: "new"
 wavelet_output_file_path: "output_wavelet.npz"
 # Frequency range for wavelet analysis, start,stop,step

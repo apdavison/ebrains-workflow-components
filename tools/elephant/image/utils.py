@@ -1,3 +1,5 @@
+import shutil
+from datetime import datetime
 from pathlib import Path
 from os.path import splitext
 from typing import List, Optional, Union
@@ -99,43 +101,47 @@ def select_data(
     It can return either spike trains or analog signals based on the provided indices.
     The indices can be integers, slice objects, or slice strings (e.g., '1:5').
     """
+    if spike_train_index is None and analog_signal_index is None:
+        raise ValueError("spike_train or analog_signal index not provided")
+
     try:
-        if spike_train_index is not None:
-            segments = block.segments[_parse_slice(segment_index)]
-            if not isinstance(segments, list):
-                segments = [segments]
+        segments = block.segments[_parse_slice(segment_index)]
+    except IndexError as e:
+        raise ValueError(
+            f"Provided segment_index {segment_index} is out of range"
+        ) from e
+
+    if spike_train_index is not None:
+        if not isinstance(segments, list):
+            segments = [segments]
+        try:
             return [
                 segment.spiketrains[_parse_slice(spike_train_index)]
                 for segment in segments
             ]
-        elif analog_signal_index is not None:
-            segments = block.segments[_parse_slice(segment_index)]
-            if not isinstance(segments, list):
-                analog_signals = segments.analogsignals[
-                    _parse_slice(analog_signal_index)
-                ]
-                if not isinstance(analog_signals, list):
-                    return [analog_signals]
-                return analog_signals
-            return [
-                segment.analogsignals[_parse_slice(analog_signal_index)]
-                for segment in segments
+        except IndexError as e:
+            raise ValueError(
+                f"Provided spike_train_index {spike_train_index} is out of "
+                "range"
+            ) from e
+
+    try:
+        if not isinstance(segments, list):
+            analog_signals = segments.analogsignals[
+                _parse_slice(analog_signal_index)
             ]
-        else:
-            raise ValueError("spike_train or analog_signal index not provided")
+            if not isinstance(analog_signals, list):
+                return [analog_signals]
+            return analog_signals
+        return [
+            segment.analogsignals[_parse_slice(analog_signal_index)]
+            for segment in segments
+        ]
     except IndexError as e:
-        if "spiketrains" in str(e):
-            raise ValueError(
-                f"Provided spike_train_index {spike_train_index} is out of range"
-            ) from e
-        elif "analogsignals" in str(e):
-            raise ValueError(
-                f"Provided analog_signal_index {analog_signal_index} is out of range"
-            ) from e
-        else:
-            raise ValueError(
-                f"Provided segment_index {segment_index} is out of range"
-            ) from e
+        raise ValueError(
+            f"Provided analog_signal_index {analog_signal_index} is out of "
+            "range"
+        ) from e
 
 
 def _get_blackrock_io(input_file):
@@ -218,7 +224,7 @@ def load_data(
                     "input_file and input_format do not match, please provide valid file and correct input format"
                 )
 
-    if block_index and block_name:
+    if block_index is not None and block_name is not None:
         raise ValueError("Can not load by name and index simultaneously")
     elif block_index is not None:
         try:
@@ -256,6 +262,8 @@ def save_data(
     output_file: Union[str, Path],
     output_format: Optional[str] = None,
     action: str = "new",
+    source_file: Optional[Union[str, Path]] = None,
+    source_format: Optional[str] = None,
 ) -> None:
     """
     Save data to a file in a specified format.
@@ -272,22 +280,42 @@ def save_data(
     action : str, optional
         The action to take if the file already exists. Valid options are:
         - "new": Create a new file, raise an error if it already exists.
-        - "replace": Replace the existing file.
-        - "update": Update the existing file.
+        - "replace": Replace the Block in the existing file. The other Blocks
+          in the file are kept.
+        - "update": Write the updated Block to the existing file. The other
+          Blocks in the file are kept, and a Block that is not in the file is
+          added. Only NIX files can be updated.
         Default is "new".
+    source_file : str or pathlib.Path, optional
+        File to copy to `output_file` before a "replace" or "update", if
+        `output_file` does not exist.
+    source_format : str, optional
+        Format of `source_file`. If None, it is inferred from the file.
 
     Raises
     ------
     ValueError
         If the action is invalid, the output format is invalid, the file exists
         and action is "new", the file doesn't exist and action is "replace" or
-        "update", or if the output format can't be inferred.
+        "update" without a source file in the output format, the Block is not
+        in the file and action is "replace", action is "update" and the output
+        format is NWB, or if the output format can't be inferred.
 
     Notes
     -----
     This function supports saving neo.AnalogSignal, neo.SpikeTrain, neo.Block,
     and neo.Segment objects. For AnalogSignal and SpikeTrain, a new Block and
     Segment are created to contain the data before saving.
+    NWB files require the start time of the session, which is the
+    `session_start_time` annotation of the Block, or else its recording time.
+    If neither is defined, the current time is written.
+    Blocks in an existing file are identified by the `nix_name` annotation in
+    NIX files, and by name in NWB files. An existing file is rewritten with the
+    contents that are read by Neo, except for an "update" of a NIX file, which
+    keeps the other contents.
+    The signals in an existing NWB file are renamed when it is rewritten.
+    Neo does not keep the order of the Blocks and Segments of an NWB file that
+    is rewritten with added data, so an "update" of an NWB file is rejected.
     """
     valid_actions = {"new", "replace", "update"}
     valid_output_formats = {"NixIO", "NWBIO"}
@@ -307,13 +335,25 @@ def save_data(
             raise ValueError(
                 "Could not infer output format from file extension and none was provided."
             )
+    # Neo reorders the Blocks and Segments of an NWB file with added data
+    if action == "update" and output_format == "NWBIO":
+        raise ValueError("Action 'update' is not supported for NWB files.")
 
     if action == "new" and output_file.exists():
         raise ValueError(f"File {output_file} already exists and action is 'new'.")
-    elif action == "replace" and not output_file.exists():
-        raise ValueError(f"File {output_file} does not exist and action is 'replace'.")
-    elif action == "update" and not output_file.exists():
-        raise ValueError(f"File {output_file} does not exist and action is 'update'.")
+    elif action != "new" and not output_file.exists():
+        if source_file is None:
+            raise ValueError(
+                f"File {output_file} does not exist and action is '{action}'."
+            )
+        if source_format is None:
+            source_format = neo.list_candidate_ios(source_file)[0].__name__
+        if source_format != output_format:
+            raise ValueError(
+                f"Action '{action}' requires the input and output files to "
+                f"have the same format, provided: {source_format} and "
+                f"{output_format}"
+            )
 
     if isinstance(data, (neo.AnalogSignal, neo.SpikeTrain)):
         saved_block = neo.Block()
@@ -333,16 +373,47 @@ def save_data(
     if not output_dir.exists():
         output_dir.mkdir(parents=True)
 
+    blocks = [saved_block]
+    if action != "new":
+        if not output_file.exists():
+            shutil.copyfile(source_file, output_file)
+
+        # Find the Block in the file
+        blocks = load_data(output_file, input_format=output_format)
+        if output_format == "NixIO":
+            block_ids = [block.annotations["nix_name"] for block in blocks]
+            saved_block_id = saved_block.annotations.get("nix_name")
+        else:
+            block_ids = [block.name for block in blocks]
+            saved_block_id = saved_block.name
+
+        if saved_block_id in block_ids:
+            blocks[block_ids.index(saved_block_id)] = saved_block
+        elif action == "update":
+            blocks.append(saved_block)
+        else:
+            raise ValueError(
+                f"Block is not in file {output_file} and action is 'replace'."
+            )
+
+    # All Blocks are written, as writing a single Block changes their order
     if output_format == "NixIO":
         with neo.NixIO(
             output_file, mode="ow" if action in ["replace", "new"] else "rw"
         ) as io:
-            io.write_block(saved_block)
+            io.write_all_blocks(blocks)
     elif output_format == "NWBIO":
-        with neo.NWBIO(
-            output_file, mode="w" if action in ["replace", "new"] else "?"
-        ) as io:
-            io.write_block(saved_block)
+        # NWB files require a session start time
+        session_start_time = (
+            blocks[0].annotations.get("session_start_time")
+            or blocks[0].rec_datetime
+            or datetime.now().astimezone()
+        )
+        io = neo.NWBIO(
+            output_file, mode="w", session_start_time=session_start_time
+        )
+        # `write_all_blocks` also closes the file
+        io.write_all_blocks(blocks)
 
 
 def quantity_arg(arg: Optional[str]) -> Optional[pq.Quantity]:
@@ -389,6 +460,7 @@ def prepare_data(
     analog_signal: Optional[List[neo.AnalogSignal]] = None,
     spike_train: Optional[List[neo.SpikeTrain]] = None,
     action: Optional[str] = None,
+    segment_index: int = 0,
 ) -> neo.Block:
     """
     Prepare data for saving or updating a Neo Block.
@@ -396,16 +468,22 @@ def prepare_data(
     Parameters
     ----------
     old_block : neo.Block or None
-        Existing Neo Block to be updated. Required for 'replace' and 'add' actions.
+        Existing Neo Block to be updated. Required for 'replace' and 'update'
+        actions, which modify it.
     analog_signal : list of neo.AnalogSignal or None, optional
         List of AnalogSignals to be added or used for replacement.
     spike_train : list of neo.SpikeTrain or None, optional
         List of SpikeTrains to be added or used for replacement.
-    action : {'new', 'replace', 'add'}, optional
+    action : {'new', 'replace', 'update'}, optional
         Action to perform on the data:
         - 'new': Create a new Block with provided data.
-        - 'replace': Replace all data in the existing Block.
-        - 'add': Add new data to the existing Block.
+        - 'replace': Replace all data in the existing Block. The Block has a
+          single Segment with the provided data.
+        - 'update': Add new data to a Segment of the existing Block, after its
+          existing data.
+    segment_index : int, optional
+        Index of the Segment in the existing Block that is the source of the
+        provided data. Default is 0.
 
     Returns
     -------
@@ -422,15 +500,32 @@ def prepare_data(
     -----
     At least one of `analog_signal` or `spike_train` must be provided.
     """
-    if action not in {"new", "replace", "add"}:
-        raise ValueError("Invalid action. Valid options are 'new', 'replace', 'add'.")
+    if action not in {"new", "replace", "update"}:
+        raise ValueError("Invalid action. Valid options are 'new', 'replace', 'update'.")
     if (analog_signal is None or len(analog_signal) == 0) and (
         spike_train is None or len(spike_train) == 0
     ):
         raise ValueError("At least one data element must be provided.")
 
+    # The data may have the identifier in the NIX file of the object from which
+    # they were computed, which would not be written again to the same file
+    for data in (*(analog_signal or []), *(spike_train or [])):
+        data.annotations = {
+            key: value for key, value in data.annotations.items()
+            if key != "nix_name"
+        }
+
     if action == "new":
         new_block = neo.Block()
+        if old_block is not None:
+            # Keep the start time of the session, required by NWB files
+            new_block.rec_datetime = old_block.rec_datetime
+            if "session_start_time" in old_block.annotations:
+                new_block.annotate(
+                    session_start_time=old_block.annotations[
+                        "session_start_time"
+                    ]
+                )
         new_segment = neo.Segment()
         new_block.segments.append(new_segment)
         if analog_signal:
@@ -438,17 +533,19 @@ def prepare_data(
         if spike_train:
             new_block.segments[0].spiketrains.extend(spike_train)
         return new_block
-    elif action == "replace":
-        old_block.segments = []
-        if analog_signal:
-            old_block.segments[0].analogsignals.extend(analog_signal)
-        if spike_train:
-            old_block.segments[0].spiketrains.extend(spike_train)
-        return old_block
-    elif action == "add":
-        if analog_signal:
-            old_block.segments.analogsignals.extend(analog_signal)
-        if spike_train:
-            old_block.segments.spiketrains.extend(spike_train)
-        return old_block
-    return None
+
+    segment = old_block.segments[segment_index]
+    if action == "replace":
+        # The Groups refer to the replaced data
+        old_block.groups = []
+        segment = neo.Segment(
+            name=segment.name,
+            description=segment.description,
+            **segment.annotations,
+        )
+        old_block.segments = [segment]
+    if analog_signal:
+        segment.analogsignals.extend(analog_signal)
+    if spike_train:
+        segment.spiketrains.extend(spike_train)
+    return old_block

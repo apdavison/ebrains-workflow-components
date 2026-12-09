@@ -2,7 +2,7 @@ import unittest
 import shutil
 import tempfile
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 from collections import defaultdict
 from functools import partial
@@ -364,6 +364,27 @@ class ElephantUtilsTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_data(self.new_nix_file, block_index=0, block_name="Data 1")
 
+    def test_load_data_block_selection(self):
+        # Checks if a block is selected either by index or by name, and if
+        # requesting by both fails. The index 0 also counts as an index.
+        for dataset in ("nix_2", "nwb_2"):
+            nwb = "nwb" in dataset
+            data_file = self.dataset_files[dataset]
+            checks = (self._check_block_1_data, self._check_block_2_data)
+            for index, check in enumerate(checks):
+                name = f"Data {index + 1}"
+                with self.subTest(dataset=dataset, index=index, name=name):
+                    check(load_data(data_file, block_index=index), nwb=nwb)
+                    check(load_data(data_file, block_name=name), nwb=nwb)
+
+                    for other_name in ("Data 1", "Data 2"):
+                        with self.assertRaisesRegex(
+                            ValueError, "by name and index simultaneously"
+                        ):
+                            load_data(
+                                data_file, block_index=index, block_name=other_name
+                            )
+
     def test_load_data_detect_input_format(self):
         # Checks if the load function can infer NWB or NIX format from the
         # file name, and load the first block using the correct IO
@@ -631,22 +652,23 @@ class ElephantUtilsTestCase(unittest.TestCase):
 
     def test_select_data_analog_signal_wrong_index(self):
         # Checks if the data selection function raises ValueError when trying
-        # to load an analog signal by index and the information is invalid
+        # to load an analog signal by index and the information is invalid.
+        # The error message names the index that is out of range.
 
         block = self.blocks["nix_2"][1]
 
         # Non-existing segment
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "segment_index 2 "):
             select_data(block, segment_index=2, analog_signal_index=0)
 
         # Non-existing analog signal
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "analog_signal_index 3 "):
             select_data(block, segment_index=0, analog_signal_index=3)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "analog_signal_index 2 "):
             select_data(block, segment_index=1, analog_signal_index=2)
 
-        # Both Non-existing
-        with self.assertRaises(ValueError):
+        # Both Non-existing, where the segment fails first
+        with self.assertRaisesRegex(ValueError, "segment_index 2 "):
             select_data(block, segment_index=2, analog_signal_index=3)
 
     def test_select_data_analog_signal_single_segment_signal_range(self):
@@ -817,7 +839,7 @@ class ElephantUtilsTestCase(unittest.TestCase):
                 seg=segment_index,
                 signal=signal_index,
             ):
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(ValueError, "analog_signal_index 3 "):
                     select_data(
                         self.blocks["nix_2"][1],
                         segment_index=segment_index,
@@ -849,7 +871,7 @@ class ElephantUtilsTestCase(unittest.TestCase):
     def test_prepare_data_invalid_options(self):
         # Checks if the function fails with ValueError for incorrect write
         # options. No block should be generated.
-        # Valid options are "new", "replace", "add".
+        # Valid options are "new", "replace", "update".
         # At least one data element must be provided.
 
         old_block = self.blocks["nix_1"][0]
@@ -935,6 +957,56 @@ class ElephantUtilsTestCase(unittest.TestCase):
         assert new_block.segments[0].analogsignals[1].shape == (500, 4)
         assert new_block.segments[0].analogsignals[1].t_stop == 0.5 * pq.s
 
+    def test_prepare_data_session_start_time(self):
+        # Checks if the session start time of the source block is kept. The
+        # annotation is not created if the source does not define it.
+        start_time = datetime(2020, 1, 2, 3, 4, 5)
+        new_signal = [get_analog_signal(40 * pq.Hz, 8, 0.5 * pq.s, "new")]
+
+        annotated = generate_block_1(start_time)
+        new_block = prepare_data(annotated, analog_signal=new_signal, action="new")
+        assert new_block.annotations["session_start_time"] == start_time
+
+        recorded = neo.Block(rec_datetime=start_time)
+        new_block = prepare_data(recorded, analog_signal=new_signal, action="new")
+        assert new_block.rec_datetime == start_time
+        assert "session_start_time" not in new_block.annotations
+
+    def test_prepare_data_replace_block(self):
+        # Checks if the data of the block is replaced by the new data, in a
+        # single segment, and if the information on the block and on the source
+        # segment are kept.
+        old_block = generate_block_2(datetime.now())
+        source_segment = old_block.segments[1]
+        new_signal = get_analog_signal(40 * pq.Hz, 8, 0.5 * pq.s, "new")
+
+        new_block = prepare_data(
+            old_block, analog_signal=[new_signal], action="replace", segment_index=1
+        )
+        assert new_block.name == "Data 2"
+        assert new_block.description == old_block.description
+        segment, = new_block.segments
+        assert segment.name == "Segment 2.2"
+        assert segment.description == source_segment.description
+        assert [signal.name for signal in segment.analogsignals] == ["new"]
+        assert len(segment.spiketrains) == 0
+
+    def test_prepare_data_update_block(self):
+        # Checks if the new data is added to the source segment, after the
+        # existing data, and if the existing data is kept.
+        old_block = generate_block_2(datetime.now())
+        new_signal = get_analog_signal(40 * pq.Hz, 8, 0.5 * pq.s, "new")
+
+        new_block = prepare_data(
+            old_block, analog_signal=[new_signal], action="update", segment_index=1
+        )
+        names = [
+            [signal.name for signal in segment.analogsignals]
+            for segment in new_block.segments
+        ]
+        assert names == [["AS 1.1", "AS 1.2", "AS 1.3"], ["AS 2.1", "AS 2.2", "new"]]
+        assert [len(segment.spiketrains) for segment in new_block.segments] == [45, 10]
+
     # Save data tests
 
     def test_save_data_invalid_options(self):
@@ -991,8 +1063,6 @@ class ElephantUtilsTestCase(unittest.TestCase):
                 output_format=output_format,
                 nwb=nwb,
             ):
-                if nwb:
-                    self.skipTest("NWBIO is not fully functional yet")
                 file_name = f"{uuid.uuid4()}.{file_format}"
                 output_file = Path(self.tmp_dir.name) / file_name
                 new_block = generate_block_1(datetime.now())
@@ -1019,6 +1089,36 @@ class ElephantUtilsTestCase(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     load_data(output_file, input_format="NWBIO" if not nwb else "NixIO")
 
+    def test_save_data_nwb_session_start_time(self):
+        # Checks the session start time in NWB files: the annotation of the
+        # block, or else its recording time. The current time is written if
+        # the block does not define any of them.
+        annotated_time = datetime(2020, 1, 2, tzinfo=timezone.utc)
+        recorded_time = datetime(2021, 3, 4, tzinfo=timezone.utc)
+
+        for annotations, rec_datetime, expected in (
+            ({"session_start_time": annotated_time}, recorded_time, annotated_time),
+            ({}, recorded_time, recorded_time),
+            ({}, None, None),
+        ):
+            with self.subTest(annotations=annotations, rec_datetime=rec_datetime):
+                new_block = neo.Block(rec_datetime=rec_datetime, **annotations)
+                new_block.segments.append(neo.Segment())
+                new_block.segments[0].analogsignals.append(
+                    get_analog_signal(40 * pq.Hz, 8, 0.5 * pq.s, "new")
+                )
+                output_file = Path(self.tmp_dir.name) / f"{uuid.uuid4()}.nwb"
+                before = datetime.now(timezone.utc)
+                save_data(new_block, output_file)
+
+                saved_block, = READ_FUNCTIONS["nwb"](output_file)
+                assert saved_block.segments[0].analogsignals[0].shape == (500, 8)
+                saved_time = saved_block.annotations["session_start_time"]
+                if expected is None:
+                    assert before <= saved_time <= datetime.now(timezone.utc)
+                else:
+                    assert saved_time == expected
+
     @unittest.skip
     def test_save_data_new_existing_nix(self):
         # Checks if the save function saves the block to a NIX file that exists
@@ -1035,63 +1135,141 @@ class ElephantUtilsTestCase(unittest.TestCase):
         # same with or without format specification.
         pass
 
-    @unittest.skip
+    def _check_save_data_existing(self, file_format, num_blocks, action):
+        # Saves results computed from each block to a copy of the file, and
+        # checks the modified block. The results have all the information of
+        # the source signal, including its identifier in the NIX file. The other
+        # blocks and the order of the blocks in the file must not change.
+        source_file = self.dataset_files[f"{file_format}_{num_blocks}"]
+        read = READ_FUNCTIONS[file_format]
+        nwb = file_format == "nwb"
+
+        for index in range(num_blocks):
+            with self.subTest(index=index):
+                output_file = Path(self.tmp_dir.name) / f"{uuid.uuid4()}.{file_format}"
+                shutil.copy(source_file, output_file)
+
+                block = load_data(output_file, block_index=index)
+                source = block.segments[0].analogsignals[0]
+                result = source.duplicate_with_new_data(source.magnitude + 1)
+                new_block = prepare_data(block, analog_signal=[result], action=action)
+                save_data(new_block, output_file, action=action)
+
+                original, saved = read(source_file), read(output_file)
+                assert [b.name for b in saved] == [b.name for b in original]
+                for other in set(range(num_blocks)) - {index}:
+                    (self._check_block_1_data, self._check_block_2_data)[other](
+                        saved[other], nwb=nwb
+                    )
+
+                original_block, saved_block = original[index], saved[index]
+                kept = list(saved_block.segments[0].analogsignals)
+                saved_result = kept.pop()
+                np.testing.assert_array_equal(saved_result.magnitude, result.magnitude)
+                if action == "replace":
+                    assert len(saved_block.segments) == 1
+                    assert kept == []
+                    assert len(saved_block.segments[0].spiketrains) == 0
+                    continue
+
+                assert len(saved_block.segments) == len(original_block.segments)
+                for first, second in zip(original_block.segments, saved_block.segments):
+                    signals = (
+                        kept if second is saved_block.segments[0]
+                        else second.analogsignals
+                    )
+                    assert len(first.analogsignals) == len(signals)
+                    for signal_1, signal_2 in zip(first.analogsignals, signals):
+                        np.testing.assert_array_equal(
+                            signal_1.magnitude, signal_2.magnitude
+                        )
+                    assert len(first.spiketrains) == len(second.spiketrains)
+                    for train_1, train_2 in zip(first.spiketrains, second.spiketrains):
+                        np.testing.assert_array_equal(
+                            train_1.magnitude, train_2.magnitude
+                        )
+
     def test_save_data_replace_existing_file_nix_single_block(self):
         # Checks if the save function saves a new block to an existing NIX file
         # with a single block. This should replace the existing data in the
         # file with the new data provided.
-        pass
+        self._check_save_data_existing("nix", 1, "replace")
 
-    @unittest.skip
     def test_save_data_replace_existing_file_nix_multiple_block(self):
         # Checks if the save function saves a new block to an existing NIX file
         # with multiple blocks. This should replace only the existing
         # block whose new data is being provided.
-        pass
+        self._check_save_data_existing("nix", 2, "replace")
 
-    @unittest.skip
     def test_save_data_replace_existing_file_nwb_single_block(self):
         # Checks if the save function saves a new block to an existing NWB file
         # with a single block. This should replace the existing data in the
         # file with the new data provided.
-        pass
+        self._check_save_data_existing("nwb", 1, "replace")
 
-    @unittest.skip
     def test_save_data_replace_existing_file_nwb_multiple_block(self):
         # Checks if the save function saves a new block to an existing NWB file
         # with multiple blocks. This should replace only the existing
         # block whose new data is being provided.
-        pass
+        self._check_save_data_existing("nwb", 2, "replace")
 
-    @unittest.skip
     def test_save_data_update_existing_file_nix_single_block(self):
         # Checks if the save function saves the block to an existing NIX file
         # with a single block when using the "update" action.
         # This should update the block in the file to add any new data.
-        pass
+        self._check_save_data_existing("nix", 1, "update")
 
-    @unittest.skip
     def test_save_data_update_existing_file_nix_multiple_block(self):
         # Checks if the save function saves the block to an existing NIX file
         # with multiple block when using the "update" action.
         # This should update the modified block in the file to add any new
         # data.
-        pass
+        self._check_save_data_existing("nix", 2, "update")
 
-    @unittest.skip
-    def test_save_data_update_existing_file_nwb_single_block(self):
-        # Checks if the save function saves the block to an existing NWB file
-        # with a single block when using the "update" action.
-        # This should update the block in the file to add any new data.
-        pass
+    def test_save_data_update_nwb_unsupported(self):
+        # Checks if the "update" action fails for NWB files, as Neo does not
+        # keep the order of the blocks and segments of an updated NWB file.
+        # Neither an existing file nor a copy of the source file should be
+        # written.
+        block = load_data(self.dataset_files["nwb_1"], block_index=0)
+        output_file = Path(self.tmp_dir.name) / f"{uuid.uuid4()}.nwb"
+        with self.assertRaisesRegex(ValueError, "not supported for NWB"):
+            save_data(block, output_file, action="update",
+                      source_file=self.dataset_files["nwb_1"])
+        assert not output_file.exists()
 
-    @unittest.skip
-    def test_save_data_update_existing_file_nwb_multiple_block(self):
-        # Checks if the save function saves the block to an existing NWB file
-        # with multiple block when using the "update" action.
-        # This should update the modified block in the file to add any new
-        # data.
-        pass
+        shutil.copy(self.dataset_files["nwb_1"], output_file)
+        contents = output_file.read_bytes()
+        with self.assertRaisesRegex(ValueError, "not supported for NWB"):
+            save_data(block, output_file, action="update")
+        assert output_file.read_bytes() == contents
+
+    def test_save_data_existing_file_invalid(self):
+        # Checks if "replace" and "update" fail if there is no file to modify,
+        # or if the source file does not have the format of the output file, and
+        # if "replace" fails if the block is not in the file. No file should be
+        # saved, and the existing file should not change.
+        new_block = generate_block_1(datetime.now())
+        new_file = Path(self.tmp_dir.name) / f"{uuid.uuid4()}.nix"
+        for action in ("replace", "update"):
+            with self.assertRaisesRegex(ValueError, "does not exist"):
+                save_data(new_block, new_file, action=action)
+            for source_format in (None, "NWBIO"):
+                with self.assertRaisesRegex(ValueError, "same format"):
+                    save_data(
+                        new_block,
+                        new_file,
+                        action=action,
+                        source_file=self.dataset_files["nwb_1"],
+                        source_format=source_format,
+                    )
+        assert not new_file.exists()
+
+        shutil.copy(self.dataset_files["nix_2"], new_file)
+        with self.assertRaisesRegex(ValueError, "not in file"):
+            save_data(new_block, new_file, action="replace")
+        names = [block.name for block in READ_FUNCTIONS["nix"](new_file)]
+        assert names == ["Data 1", "Data 2"]
 
     @classmethod
     def tearDownClass(cls):

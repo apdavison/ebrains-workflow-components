@@ -31,7 +31,7 @@ inputs:
     type: string
     label: "EBRAINS IAM token for downloading from KG and uploading to Bucket"
   butterworth_output_file:
-    type: string?
+    type: string
     label: "Output file for Butterworth filter"
   butterworth_output_format:
     type:
@@ -52,15 +52,14 @@ inputs:
       type: enum
       symbols: ["filtfilt", "lfilter", "sosfiltfilt"]
     label: "Filter function to use"
-  block_idx:
+  block_index:
     type: int?
-    label: "Index of the block to process (default: 0)"
-    default: 0
-  segment_idx:
+    label: "Index of the block to process (default: 0 unless `block_name` is given)"
+  segment_index:
     type: int?
     label: "Index of the segment to process (default: 0)"
     default: 0
-  analogsignal_idx:
+  analog_signal_index:
     type: int?
     label: "Index of the analog signal to process (default: 0)"
     default: 0
@@ -69,7 +68,7 @@ inputs:
     label: "Name of the block to process (optional)"
   action:
     type: string
-    label: "Action on how to store the results with respect to the original data"
+    label: "Action on how to store the filtered signal with respect to the original data: new, replace or update. The wavelet transform processes the first signal of the first block, which is the filtered signal only with new"
   wavelet_output_file_path:
     type: string
     label: "Output file for wavelet transform"
@@ -158,10 +157,10 @@ steps:
       lowpass_frequency: lowpass_frequency
       order: order
       filter_function: filter_function
-      block_idx: block_idx
+      block_index: block_index
       block_name: block_name
-      segment_idx: segment_idx
-      analogsignal_idx: analogsignal_idx
+      segment_index: segment_index
+      analog_signal_index: analog_signal_index
       action: action
     out: [butterworth_output_file]
 

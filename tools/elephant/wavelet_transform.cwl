@@ -46,8 +46,7 @@ inputs:
       prefix: --output_file
   block_index:
     type: int?
-    label: "Index of the block to process (default: 0)"
-    default: 0
+    label: "Index of the block to process (default: 0 unless `block_name` is given)"
     inputBinding:
       prefix: --block_index
   block_name:
@@ -67,8 +66,14 @@ inputs:
     default: 0
     inputBinding:
       prefix: --analog_signal_index
+  visualization_plots:
+    type: boolean
+    label: "Write a PDF plot of the wavelet spectrum averaged over channels (default: true)"
+    default: true
+    inputBinding:
+      prefix: --visualization_plots
   frequency:
-    type: string?
+    type: string
     inputBinding:
       prefix: --frequency
     label: "Center frequency of the Morlet wavelet in Hz"
@@ -80,13 +85,13 @@ inputs:
       prefix: --n_cycles
   sampling_frequency:
     type: float?
-    label: "Sampling rate of the input data in Hz (default: 1.0)"
+    label: "Sampling rate of the input data in Hz (default: 1.0). It is ignored for Neo signals, which define their sampling rate"
     default: 1.0
     inputBinding:
       prefix: --sampling_frequency
   zero_padding:
     type: boolean?
-    label: "Specifies whether the data length is extended by padding zeros (default: True)"
+    label: "Extend the data length by padding zeros (default: true)"
     default: true
     inputBinding:
       prefix: --zero_padding
