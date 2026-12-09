@@ -95,7 +95,8 @@ test_converter:
       fi
     # Unit tests (pytest), if the tool has a test/unit/ directory: run inside the image, so they test
     # the code as packaged. The tool's whole test/ directory is mounted read-only at /test, so unit
-    # tests can also use the workflow test's fixtures. pytest (and any test-only packages in
+    # tests can also use the workflow test's fixtures, and the tool's directory at /tool (TOOL_DIR),
+    # so that they can check its CWL files. pytest (and any test-only packages in
     # test/unit/requirements.txt) is installed into the throwaway container, not the image; images
     # without pip (e.g. nest's conda environment) get it from Python's own ensurepip.
     - |
@@ -103,6 +104,7 @@ test_converter:
       if [ -d "$TEST_ROOT/unit" ]; then
         docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
           -e PYTHONPATH="$APP_DIR" -e PIP_DISABLE_PIP_VERSION_CHECK=1 -v "$TEST_ROOT:/test:ro" \
+          -e TOOL_DIR=/tool -v "$CI_PROJECT_DIR/$(dirname "$IMAGE_DIR"):/tool:ro" \
           -w /tmp --entrypoint sh "$LOCAL" -c \
           '{ python -m pip --version >/dev/null 2>&1 || python -m ensurepip --user >/dev/null 2>&1; } \
            && python -m pip install --quiet --user --no-cache-dir --no-warn-script-location "pytest==$0" \
