@@ -89,7 +89,6 @@ steps:
       output_morph:
         valueFrom: $(inputs.input_morph.nameroot.replace(/\.CNG$/, "") + ".h5")
       quiet: {default: false}
-      noquiet: {default: false}
       nrn_order: {default: false}
       recenter: {default: false}
       single_point_soma: {default: false}
@@ -104,7 +103,6 @@ steps:
       output_morph:
         valueFrom: $(inputs.input_morph.nameroot + "-round-trip.swc")
       quiet: {default: false}
-      noquiet: {default: false}
       nrn_order: {default: false}
       recenter: {default: false}
       single_point_soma: {default: false}
@@ -119,8 +117,6 @@ steps:
       input_file_morph2: convert_back/output_file
       rtol: rtol
       atol: atol
-      quiet: {default: false}
-      noquiet: {default: false}
     out: [identical]
 
   simplify:
@@ -139,8 +135,6 @@ steps:
       input_file_morph2: simplify/output_morph
       rtol: rtol
       atol: atol
-      quiet: {default: false}
-      noquiet: {default: false}
     out: [identical]
 
   soma_surface:
@@ -148,7 +142,6 @@ steps:
     in:
       input_file: download/downloaded_file
       quiet: {default: false}
-      noquiet: {default: false}
     out: [output_stdout]
 
   summarize:

@@ -25,18 +25,11 @@ label: morph-tool-soma-surface
 inputs:
   
   quiet:
-    type: boolean
-    label: "quiet"
+    type: boolean?
+    label: "Log only warnings and errors, not informational messages (default: false)"
     inputBinding:
       position: 2
       prefix: "--quiet"
-
-  noquiet:
-    type: boolean
-    label: "no-quiet"
-    inputBinding:
-      position: 2
-      prefix: "--no-quiet"
 
   input_file:
     type: File

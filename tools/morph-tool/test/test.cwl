@@ -27,8 +27,6 @@ inputs:
   atol: float
 
   quiet: boolean
-
-  noquiet: boolean
   
   epsilon: float
 
@@ -58,8 +56,6 @@ steps:
             input_file_morph2: input_file_morph1
             rtol: rtol
             atol: atol
-            quiet: quiet
-            noquiet: noquiet
         out: [identical, output_stdout, output_stderr]
 
     test-diff:
@@ -69,8 +65,6 @@ steps:
             input_file_morph2: input_file_morph2
             rtol: rtol
             atol: atol
-            quiet: quiet
-            noquiet: noquiet
         out: [identical, output_stdout, output_stderr]
 
     check-diff:
@@ -104,7 +98,6 @@ steps:
         run: ../soma-surface.cwl
         in:
             quiet: quiet
-            noquiet: noquiet
             input_file: input_file_morph1
         out: [output_stdout, output_stderr]
 
@@ -112,7 +105,6 @@ steps:
         run: ../convert-file.cwl
         in:
             quiet: quiet
-            noquiet: noquiet
             nrn_order: nrn_order
             recenter: recenter
             single_point_soma: single_point_soma
@@ -144,7 +136,6 @@ steps:
         in:
             output_format: output_format
             quiet: quiet
-            noquiet: noquiet
             nrn_order: nrn_order
             recenter: recenter
             single_point_soma: single_point_soma

@@ -46,20 +46,6 @@ inputs:
       position: 4
       prefix: "--atol"
 
-  quiet:
-    type: boolean
-    label: "quiet"
-    inputBinding:
-      position: 5
-      prefix: "--quiet"
-
-  noquiet:
-    type: boolean
-    label: "no-quiet"
-    inputBinding:
-      position: 5
-      prefix: "--no-quiet"
-
   input_file_morph1:
     type: File
     label: "First input morph file to compare with file2."

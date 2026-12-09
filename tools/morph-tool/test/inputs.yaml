@@ -11,8 +11,6 @@ atol: 0.01
 
 quiet: False
 
-noquiet: True
-  
 epsilon: 0.004
 
 output_file: output-test.SWC

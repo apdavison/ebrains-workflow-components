@@ -44,17 +44,10 @@ inputs:
       position: 2
 
   quiet:
-    type: boolean
-    label: "quiet"
+    type: boolean?
+    label: "Log only warnings and errors, not informational messages (default: false)"
     inputBinding:
         prefix: "--quiet"
-        position: 2
-
-  noquiet:
-    type: boolean
-    label: "no-quiet"
-    inputBinding:
-        prefix: "--no-quiet"
         position: 2
 
   nrn_order:
