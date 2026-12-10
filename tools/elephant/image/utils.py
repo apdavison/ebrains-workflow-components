@@ -2,64 +2,82 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 from os.path import splitext
+import tempfile
 from typing import List, Optional, Union
 import quantities as pq
 import neo
+from neo.core.spiketrainlist import SpikeTrainList
 from nixio.exceptions.exceptions import InvalidFile
 
 
-def _parse_slice(slice_str: Union[str, int]) -> Union[slice, int]:
+def parse_slice(slice_str: Union[str, int]) -> Union[slice, int]:
     """
     Parse a slice string or integer into a slice object.
+
+    The function also serves as the `type` of index options of an
+    `argparse.ArgumentParser`, which reports a `ValueError` as an invalid
+    argument value.
 
     Parameters
     ----------
     slice_str : str or int
-        A string representation of a slice (e.g., '1:5:2') or an integer.
+        An integer, a string representation of an integer (e.g., '3'), a
+        slice string (e.g., '1:5:2'), or 'all'.
 
     Returns
     -------
     slice or int
-        A slice object if the input is a valid slice string, or the input
-        integer if it's an integer.
+        A slice object if the input is a slice string or 'all', or an
+        integer if the input is an integer or its string representation.
 
     Raises
     ------
     ValueError
-        If the input string is not a valid slice representation.
+        If the input string is not a valid integer or slice representation.
 
     Notes
     -----
     - If the input is 'all', it's treated as ':' (full slice).
     - For slice strings, the format is 'start:stop:step', where:
-      * start and step are optional
-      * stop is exclusive (consistent with Python's slice behavior)
+      * start, stop, and step are optional
+      * stop is inclusive, unlike Python's slice behavior, so that a stop
+        of -1 selects up to the last element
     - Empty parts in the slice string are treated as None.
 
     Examples
     --------
-    >>> _parse_slice('1:5')
+    >>> parse_slice('1:5')
     slice(1, 6, None)
-    >>> _parse_slice('all')
+    >>> parse_slice('2:-1')
+    slice(2, None, None)
+    >>> parse_slice('all')
     slice(None, None, None)
-    >>> _parse_slice(3)
+    >>> parse_slice('3')
     3
     """
     if isinstance(slice_str, int):
         return slice_str
     elif isinstance(slice_str, str):
+        if slice_str == "all":
+            slice_str = ":"
         try:
-            if slice_str == "all":
-                slice_str = ":"
-            parts = slice_str.split(":")
-
-            start = int(parts[0]) if parts[0] else None
-            stop = int(parts[1]) + 1 if len(parts) > 1 and parts[1] else None
-            step = int(parts[2]) if len(parts) > 2 and parts[2] else None
-
-            return slice(start, stop, step)
+            parts = [int(part) if part else None
+                     for part in slice_str.split(":")]
         except ValueError:
             raise ValueError(f"Invalid slice string: {slice_str}")
+
+        # A single integer selects one element
+        if len(parts) == 1 and parts[0] is not None:
+            return parts[0]
+        if len(parts) not in (2, 3):
+            raise ValueError(f"Invalid slice string: {slice_str}")
+
+        start, stop, step = parts + [None] * (3 - len(parts))
+        # The inclusive stop -1 is the end of the sequence, which a Python
+        # slice expresses with None
+        if stop is not None:
+            stop = None if stop == -1 else stop + 1
+        return slice(start, stop, step)
     else:
         return slice_str
 
@@ -69,7 +87,7 @@ def select_data(
     segment_index: Union[int, str] = 0,
     spike_train_index: Optional[Union[int, str]] = None,
     analog_signal_index: Optional[Union[int, str]] = None,
-) -> List[Union[neo.core.SpikeTrain, neo.core.AnalogSignal]]:
+) -> Union[list, SpikeTrainList]:
     """
     Select data from a Neo Block object based on specified indices.
 
@@ -86,8 +104,13 @@ def select_data(
 
     Returns
     -------
-    list
-        A list of selected spike trains or analog signals.
+    list or SpikeTrainList
+        The selected spike trains or analog signals. An integer index selects
+        one object per selected segment, which are returned in one container.
+        A range selects several objects per segment, which are returned in
+        one container for a single segment, or in a list with one container
+        per segment for a range of segments. The container of spike trains
+        is a `SpikeTrainList`, and the container of analog signals a list.
 
     Raises
     ------
@@ -105,36 +128,40 @@ def select_data(
         raise ValueError("spike_train or analog_signal index not provided")
 
     try:
-        segments = block.segments[_parse_slice(segment_index)]
+        segments = block.segments[parse_slice(segment_index)]
     except IndexError as e:
         raise ValueError(
             f"Provided segment_index {segment_index} is out of range"
         ) from e
 
     if spike_train_index is not None:
-        if not isinstance(segments, list):
+        single_segment = not isinstance(segments, list)
+        if single_segment:
             segments = [segments]
+        index = parse_slice(spike_train_index)
         try:
-            return [
-                segment.spiketrains[_parse_slice(spike_train_index)]
-                for segment in segments
-            ]
+            selected = [segment.spiketrains[index] for segment in segments]
         except IndexError as e:
             raise ValueError(
                 f"Provided spike_train_index {spike_train_index} is out of "
                 "range"
             ) from e
+        # An integer index selects one SpikeTrain per segment
+        if isinstance(index, int):
+            return SpikeTrainList(items=selected)
+        # A range selects one SpikeTrainList per segment
+        return selected[0] if single_segment else selected
 
     try:
         if not isinstance(segments, list):
             analog_signals = segments.analogsignals[
-                _parse_slice(analog_signal_index)
+                parse_slice(analog_signal_index)
             ]
             if not isinstance(analog_signals, list):
                 return [analog_signals]
             return analog_signals
         return [
-            segment.analogsignals[_parse_slice(analog_signal_index)]
+            segment.analogsignals[parse_slice(analog_signal_index)]
             for segment in segments
         ]
     except IndexError as e:
@@ -158,11 +185,57 @@ def _get_blackrock_io(input_file):
     return neo.io.BlackrockIO(filename=data_full_path, nsx_to_load=nsx_to_load)
 
 
+def _read_nest_block(
+    input_file: Union[str, Path],
+    t_start: pq.Quantity,
+    t_stop: pq.Quantity,
+) -> neo.core.Block:
+    """
+    Read the spike trains of a NEST ASCII spike recorder file into a Block.
+
+    Parameters
+    ----------
+    input_file : str or Path
+        Path to the spike recorder file written by NEST.
+    t_start : pq.Quantity
+        Start time of the spike trains. `neo.NestIO` requires it.
+    t_stop : pq.Quantity
+        Stop time of the spike trains. `neo.NestIO` requires it.
+
+    Returns
+    -------
+    neo.core.Block
+        A Block with one Segment that holds one SpikeTrain per neuron that
+        spiked between `t_start` and `t_stop`.
+    """
+    # TODO: use revised IO that can parse the files with header information
+
+    # The current implementation still requires .gdf extension to identify
+    # spike train data, although NEST changed recorders output to .dat, which
+    # was reserved for analog data in the past. Here, as we are also
+    # storing the valid data lines into a temporary file, we also explicitly
+    # define the .gdf extension.
+    with tempfile.NamedTemporaryFile(mode='w+', suffix=".gdf") as temp_file:
+        with open(input_file, 'r') as f:
+            for _ in range(3):  # Skip first 3 lines with header
+                next(f, None)
+            for line in f:
+                temp_file.write(line)
+            temp_file.flush()
+
+        io = neo.NestIO(temp_file.name)
+        # An empty `gid_list` reads the spike trains of all neurons
+        block = io.read_block(gid_list=[], t_start=t_start, t_stop=t_stop)
+    return block
+
+
 def load_data(
     input_file: Union[str, Path],
     input_format: Optional[str] = None,
     block_index: Optional[int] = None,
     block_name: Optional[str] = None,
+    t_start: Optional[pq.Quantity] = None,
+    t_stop: Optional[pq.Quantity] = None,
 ) -> Union[neo.core.Block, List[neo.core.Block]]:
     """
     Load data from a file using Neo IO classes.
@@ -178,6 +251,12 @@ def load_data(
         Index of the block to load if multiple blocks are present.
     block_name : str, optional
         Name of the block to load if multiple blocks are present.
+    t_start : pq.Quantity, optional
+        Start time of the spike trains read from a NEST spike recorder file.
+        Defaults to 0 ms for NestIO input and is ignored for other formats.
+    t_stop : pq.Quantity, optional
+        Stop time of the spike trains read from a NEST spike recorder file.
+        Required for NestIO input and ignored for other formats.
 
     Returns
     -------
@@ -188,8 +267,8 @@ def load_data(
     ------
     ValueError
         If the input format is not supported, if the file and format don't match,
-        if both block_index and block_name are provided, or if the specified
-        block cannot be found.
+        if both block_index and block_name are provided, if the specified
+        block cannot be found, or if t_stop is missing for NestIO input.
 
     Notes
     -----
@@ -197,7 +276,30 @@ def load_data(
     If input_format is not specified, it attempts to determine the format automatically.
     Either block_index or block_name can be used to load a specific block, but not both.
     If neither is provided, all blocks are returned.
+    A NEST spike recorder file is identified by its header and always yields
+    a single Block, so block_index and block_name do not apply to it.
     """
+    if input_format is None:
+        # NEST recorder files share the .dat extension with several Neo IOs,
+        # so they are identified by the header line that NEST writes.
+        nest_header = b"# NEST version"
+        with open(input_file, "rb") as f:
+            if f.read(len(nest_header)) == nest_header:
+                input_format = "NestIO"
+
+    if input_format == "NestIO":
+        # The spike recorder file does not store the simulation duration, so
+        # the stop time must be given. NestIO raises its own error here, but
+        # that message swaps the names of t_start and t_stop.
+        if t_stop is None:
+            raise ValueError(
+                "A stop time is required to read a NEST spike recorder file."
+            )
+        # NEST simulations start at 0 ms
+        if t_start is None:
+            t_start = 0 * pq.ms
+        return _read_nest_block(input_file, t_start, t_stop)
+
     if input_format is None:
         candidate_io = neo.list_candidate_ios(input_file)
         if candidate_io:

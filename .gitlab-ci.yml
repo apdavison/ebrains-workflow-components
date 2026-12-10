@@ -158,7 +158,7 @@ image_elephant:
     IMAGE_DIR: tools/elephant/image
     IMAGE: elephant
     DOCKERFILE: Dockerfile_pip
-    # no test yet: tools/elephant/test doesn't exist
+    # no workflow test yet: only the unit tests in test/unit run
 
 image_kg:
   extends: .image
