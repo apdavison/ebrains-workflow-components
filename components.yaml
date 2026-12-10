@@ -68,6 +68,20 @@ components:
       image_digest: sha256:fd55bf022d68f01c293b9bd952fabc601ccc45bd4729ee1131171f2a3e2bf80d
       source_tree: 1a2f6028f699388b26513f88fd752e149dca3f5f
       cwl_blob: eafcfb469f3ba7d592a47e28acdd71cbc3f95bfa
+  elephant-instantaneous-rate:
+    type: tool
+    cwl: tools/elephant/instantaneous_rate.cwl
+    image: docker-registry.ebrains.eu/workflow-components/elephant
+    recipe_id: https://kg.ebrains.eu/api/instances/355c9e43-44bc-4001-b3c7-8f4adac11170
+    current_version: "0.3"
+    last_released: null
+  elephant-spike-interval-statistics:
+    type: tool
+    cwl: tools/elephant/spike_interval_statistics.cwl
+    image: docker-registry.ebrains.eu/workflow-components/elephant
+    recipe_id: https://kg.ebrains.eu/api/instances/cb608cf5-8088-4e68-8e26-87a61ab191f7
+    current_version: "0.3"
+    last_released: null
   elephant-wavelet-transform:
     type: tool
     cwl: tools/elephant/wavelet_transform.cwl
