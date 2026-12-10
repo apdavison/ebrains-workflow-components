@@ -61,6 +61,7 @@ tools/<tool>/
     <sample data>        # small fixtures
     unit/                # optional pytest unit tests
       test_<module>.py
+      test_cwl_cli.py    # checks the CWL files against the CLI (see 2.4)
       requirements.txt   # optional test-only packages
 ```
 
@@ -148,24 +149,60 @@ cause a new release.
   Write any output to a temporary directory (pytest's `tmp_path`).
 - **CWL files:** the tool's directory is also mounted read-only, at `/tool`, and the `TOOL_DIR`
   environment variable points to it, so unit tests can read the tool's CWL files, e.g.,
-  `Path(os.environ["TOOL_DIR"]) / "<tool>.cwl"`. `tools/elephant/test/unit/test_cwl_cli.py` uses
-  this to check each CWL file against the argument parser of its script.
+  `Path(os.environ["TOOL_DIR"]) / "<tool>.cwl"`.
+- **Shared helpers:** the repository's `testing/` directory is mounted read-only at `/testing`,
+  which is on `PYTHONPATH`, so unit tests can import the helpers in it (see below).
 - **Dependencies:** pytest is installed for the test run only, in a throwaway container, not in
   the image. Put any extra test-only packages in `test/unit/requirements.txt`; they are installed
   the same way. Packages that the image already contains are used as they are.
 - **No network:** don't rely on network access or tokens. Replace external services with fakes,
   using pytest's `monkeypatch`; `tools/kg/test/unit/` and `tools/storage/test/unit/` are examples.
 
-To run them locally against an image you've built:
+**Check the CWL files against the CLI.** A CWL file and the argument parser of the script it runs
+are written separately, and a mismatch between them is usually silent: a prefix that isn't an option
+of the script, a boolean that the script parses differently from how CWL passes it, or a default
+defined differently on both sides. The workflow still runs, but with a different configuration from
+the one requested and recorded in its provenance. `testing/cwl_cli.py` finds such mismatches for
+scripts that use `argparse` or click: it builds the command lines that a CWL runner would build, and
+parses them with the script's own parser, without running the tool. Each tool has a
+`test/unit/test_cwl_cli.py` that uses it, e.g., `tools/storage/test/unit/test_cwl_cli.py`:
 
-```bash
-docker run --rm -e PYTHONPATH=/usr/src/app -v "$PWD/tools/<tool>/test:/test:ro" \
-  -e TOOL_DIR=/tool -v "$PWD/tools/<tool>:/tool:ro" -w /tmp \
-  --entrypoint sh docker-registry.ebrains.eu/workflow-components/<tool>:<tag> \
-  -c 'pip install --quiet pytest && python -m pytest -p no:cacheprovider /test/unit'
+```python
+class TestCWLFiles(cwl_cli.CWLChecks):
+    tool_dir = cwl_cli.tool_dir(__file__)
+    cwl_files = ["bucket_check_access.cwl", "bucket_push_file.cwl", "download_url.cwl"]
 ```
 
-(Images without pip, such as nest's, need `python -m ensurepip` before installing pytest.)
+Copy one for a new tool, and list its CWL files. The checks are that:
+
+- every prefix in the CWL file is an option of the script, and every option is set by the CWL file,
+  except those listed in `unexposed` (see `tools/kg/test/unit/test_cwl_cli.py`);
+- the positional inputs match the script's positional arguments, in order;
+- a boolean input sets a flag (`store_true`, or a click flag), and only a boolean input does;
+- no two inputs set the same option;
+- a default is defined on one side only, and an input that is optional in the CWL file without a
+  default is optional in the script;
+- the script accepts a job with only the required inputs;
+- the value of each input reaches the script, in the right parameter;
+- no input has the same identifier as an output.
+
+Give values in `examples` for inputs whose generated values the script would reject (e.g., a
+frequency with a unit). A problem that can't be fixed straight away goes in `known_problems`, with a
+comment explaining it; the test fails when it is fixed, so that the list stays up to date. The
+helper reads the CWL files with `ruamel.yaml`: list it in `test/unit/requirements.txt` if the image
+doesn't contain it.
+
+To run the unit tests locally against an image you've built:
+
+```bash
+docker run --rm -e PYTHONPATH=/usr/src/app:/testing -v "$PWD/tools/<tool>/test:/test:ro" \
+  -e TOOL_DIR=/tool -v "$PWD/tools/<tool>:/tool:ro" -v "$PWD/testing:/testing:ro" -w /tmp \
+  --entrypoint sh docker-registry.ebrains.eu/workflow-components/<tool>:<tag> \
+  -c 'pip install --quiet pytest ruamel.yaml && python -m pytest -p no:cacheprovider /test/unit'
+```
+
+(Images without pip, such as nest's, need `python -m ensurepip` before installing pytest. In the
+storage image, the code is in `/home/tool`, not `/usr/src/app`.)
 
 ---
 
