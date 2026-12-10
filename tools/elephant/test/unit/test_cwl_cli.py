@@ -19,6 +19,9 @@ TOOL_DIR = Path(os.environ.get("TOOL_DIR", Path(__file__).resolve().parents[2]))
 # Values for the required inputs without a default
 PLACEHOLDERS = {"File": "x", "string": "1", "int": "1", "float": "1.0"}
 
+# Values for the required inputs whose type placeholder is not a valid value
+INPUT_PLACEHOLDERS = {"sampling_period": "1 ms"}
+
 
 class Tool:
     """The interfaces of a tool: its CWL, and the module and parser of its CLI script."""
@@ -35,16 +38,19 @@ class Tool:
     def default_arguments(self):
         """The arguments that a CWL runner passes if only the required inputs are given."""
         arguments = []
-        for spec in self.inputs.values():
+        for name, spec in self.inputs.items():
             prefix = spec["inputBinding"]["prefix"]
             if "default" in spec:
                 value = spec["default"]
             elif is_optional(spec["type"]):
                 continue
             else:
-                value = placeholder(spec["type"])
+                value = INPUT_PLACEHOLDERS.get(name, placeholder(spec["type"]))
             if value is True:
                 arguments.append(prefix)
+            elif isinstance(value, list):
+                # an array is bound as one prefix followed by its items
+                arguments.extend([prefix, *map(str, value)])
             elif value is not False:
                 arguments.extend([prefix, str(value)])
         return arguments
@@ -62,7 +68,8 @@ def placeholder(cwl_type):
     return PLACEHOLDERS[cwl_type]
 
 
-@pytest.fixture(params=["butterworth_filter.cwl", "wavelet_transform.cwl"])
+@pytest.fixture(params=["butterworth_filter.cwl", "wavelet_transform.cwl",
+                        "instantaneous_rate.cwl", "spike_interval_statistics.cwl"])
 def tool(request):
     return Tool(request.param)
 
@@ -123,3 +130,28 @@ def test_script_rejects_unknown_flags(tool):
 
 def test_input_and_output_ids_are_unique(tool):
     assert not set(tool.inputs) & set(tool.outputs)
+
+
+def test_instantaneous_rate_kernels_match_elephant():
+    # the script accepts every kernel of the installed Elephant, while the CWL lists them, so an
+    # update of Elephant that adds, renames, or removes a kernel must be reflected in the CWL
+    tool = Tool("instantaneous_rate.cwl")
+    kernels = tool.inputs["kernel"]["type"]["symbols"]
+    assert sorted(kernels) == sorted(["auto", *tool.module.KERNELS])
+
+
+def test_instantaneous_rate_default_selection():
+    # the CWL default "all" selects every spike train
+    tool = Tool("instantaneous_rate.cwl")
+    args = tool.module.CLI.parse_args(tool.default_arguments())
+    assert args.spike_train_index == slice(None)
+
+
+def test_spike_interval_statistics_measures_match_cli():
+    # the measures are an array of an enum that the CWL defines in its SchemaDefRequirement
+    tool = Tool("spike_interval_statistics.cwl")
+    cwl = YAML(typ="safe").load(TOOL_DIR / "spike_interval_statistics.cwl")
+    types = {schema["name"]: schema
+             for schema in cwl["requirements"]["SchemaDefRequirement"]["types"]}
+    assert tool.inputs["measures"]["type"]["items"] == "#isi_measure"
+    assert types["isi_measure"]["symbols"] == tool.actions["--measures"].choices

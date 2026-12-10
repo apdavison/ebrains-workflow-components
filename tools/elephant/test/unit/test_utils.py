@@ -10,11 +10,13 @@ from functools import partial
 import numpy as np
 import quantities as pq
 import neo
+from neo.core.spiketrainlist import SpikeTrainList
 from elephant.spike_train_generation import StationaryPoissonProcess
 
 # `utils` is the module from the elephant image (tools/elephant/image/utils.py). CI runs these tests
 # inside the image, with its app directory on PYTHONPATH, so they test the code as packaged.
-from utils import load_data, select_data, prepare_data, save_data
+from utils import (load_data, select_data, prepare_data, save_data,
+                   parse_slice)
 
 
 # Data generation functions
@@ -579,6 +581,78 @@ class ElephantUtilsTestCase(unittest.TestCase):
         )
         self._check_block_2_data(block_2, nwb=False)
 
+    def test_load_data_nest_spike_recorder(self):
+        # Checks if the load function identifies a NEST spike recorder file by
+        # its header, and reads one spike train per sender, ordered by sender
+        # ID, between the start and stop times. The start time is 0 ms if not
+        # given, and the stop time is required. The block selection does not
+        # apply to the single block of the file.
+        nest_file = Path(self.tmp_dir.name) / f"{uuid.uuid4()}.dat"
+        spikes = [(3, 10.5), (1, 20.0), (3, 150.0), (1, 260.0), (5, 400.0),
+                  (1, 480.0), (3, 700.0)]
+        nest_file.write_text(
+            "# NEST version: 3.10.0\n# RecordingBackendASCII version: 2\n"
+            "sender\ttime_ms\n"
+            + "".join(f"{sender}\t{time:.3f}\n" for sender, time in spikes)
+        )
+
+        all_times = {1: [20.0, 260.0, 480.0], 3: [10.5, 150.0], 5: [400.0]}
+        late_times = {1: [260.0, 480.0], 3: [150.0], 5: [400.0]}
+        cases = [
+            ("detected format", {}, 0 * pq.ms, all_times),
+            ("start time", {"t_start": 100 * pq.ms}, 100 * pq.ms, late_times),
+            ("explicit format and block index",
+             {"input_format": "NestIO", "block_index": 0}, 0 * pq.ms,
+             all_times),
+        ]
+        for label, options, t_start, expected_times in cases:
+            with self.subTest(label):
+                block = load_data(nest_file, t_stop=500 * pq.ms, **options)
+                assert isinstance(block, neo.Block)
+                spiketrains = block.segments[0].spiketrains
+                assert ([st.annotations["id"] for st in spiketrains] ==
+                        list(expected_times))
+                for st, times in zip(spiketrains, expected_times.values()):
+                    np.testing.assert_array_equal(
+                        st.rescale(pq.ms).magnitude, times
+                    )
+                    assert st.t_start == t_start
+                    assert st.t_stop == 500 * pq.ms
+
+        with self.assertRaisesRegex(ValueError, "stop time is required"):
+            load_data(nest_file)
+
+    # Parse slice tests
+
+    def test_parse_slice_valid(self):
+        # Checks the conversion of integers and index strings into an index or
+        # a slice. The stop of a slice string is inclusive, so that a stop of
+        # -1 selects up to the last element.
+        cases = [
+            (3, 3), ("3", 3), ("-1", -1),
+            ("all", slice(None)), (":", slice(None)),
+            ("2:5", slice(2, 6)), ("2:", slice(2, None)),
+            (":4", slice(None, 5)), ("0:-1", slice(0, None)),
+            ("0:-2", slice(0, -1)), ("1:8:3", slice(1, 9, 3)),
+            ("::2", slice(None, None, 2)),
+        ]
+        for value, expected in cases:
+            with self.subTest(value=value):
+                assert parse_slice(value) == expected
+
+        sequence = list(range(10))
+        assert sequence[parse_slice("2:5")] == [2, 3, 4, 5]
+        assert sequence[parse_slice("0:-1")] == sequence
+
+    def test_parse_slice_invalid(self):
+        # Checks if a string that is neither an integer nor a slice raises a
+        # ValueError, which the argument parser reports as an invalid value
+        for value in ("", "a", "1.5", "1:a", "1:2:3:4", "all:2"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError,
+                                            "Invalid slice string"):
+                    parse_slice(value)
+
     # Select data tests
 
     def test_select_data_analog_signal_by_single_index(self):
@@ -852,12 +926,334 @@ class ElephantUtilsTestCase(unittest.TestCase):
         # from a block when specifying its name
         pass
 
-    @unittest.skip
-    def test_select_data_spike_train_by_index(self):
+    def test_select_data_spike_train_by_single_index(self):
         # Checks if the data selection function loads a spike train
         # from a block when specifying the index of the segment and the
-        # spike train
-        pass
+        # spike train. The return should be a SpikeTrainList with a single
+        # item
+
+        # Tests are based on blocks "Data 1" and "Data 2" from the "nix_2"
+        # dataset.
+        # We check the first and last spike trains of each segment, and the
+        # spike trains at the boundary between the two sources in segment 0
+        # of "Data 2". The verified attributes are name, description, shape,
+        # and the "source" annotation. The expected name and source are
+        # stored below according to the hierarchy in the block and the index
+        # in the segment. The expected IDs are also cross-checked.
+
+        # For each block:
+        # {Seg0: {ST index: (ST name, ST source), ...},
+        #  Seg1: {ST index: (ST name, ST source), ...},
+        #  ...}
+
+        expected_spike_train_info = {
+            "Data 1": {
+                0: {
+                    0: ("Unit 1", "Region 1"),
+                    14: ("Unit 15", "Region 1"),
+                    29: ("Unit 30", "Region 1"),
+                },
+            },
+            "Data 2": {
+                0: {
+                    0: ("Unit 1", "ST 1.1"),
+                    14: ("Unit 15", "ST 1.1"),
+                    15: ("Unit 1", "ST 1.2"),
+                    44: ("Unit 30", "ST 1.2"),
+                },
+                1: {
+                    0: ("Unit 1", "ST 2"),
+                    9: ("Unit 10", "ST 2"),
+                },
+            },
+        }
+
+        for block in self.blocks["nix_2"]:
+            block_name = block.name
+            block_info = expected_spike_train_info[block_name]
+            for segment_index, segment_info in block_info.items():
+                for spike_train_index, expected_info in segment_info.items():
+                    with self.subTest(
+                        f"{block_name}, seg {segment_index}, "
+                        f"spike train {spike_train_index}",
+                        block_name=block_name,
+                        seg=segment_index,
+                        spike_train=spike_train_index,
+                    ):
+                        spiketrains = select_data(
+                            block,
+                            segment_index=segment_index,
+                            spike_train_index=spike_train_index,
+                        )
+                        assert isinstance(spiketrains, SpikeTrainList)
+                        assert len(spiketrains) == 1
+                        assert isinstance(spiketrains[0], neo.SpikeTrain)
+
+                        expected_spike_train = block.segments[
+                            segment_index
+                        ].spiketrains[spike_train_index]
+                        spiketrain = spiketrains[0]
+
+                        # Check if name, IDs and shape agree with the
+                        # directly-loaded spike train
+                        assert spiketrain.name == expected_spike_train.name
+                        assert (spiketrain.description ==
+                                expected_spike_train.description)
+                        assert spiketrain.shape == expected_spike_train.shape
+
+                        # Check if the expected information match
+                        assert spiketrain.name == expected_info[0]
+                        assert (spiketrain.annotations["source"] ==
+                                expected_info[1])
+
+    def test_select_data_spike_train_wrong_index(self):
+        # Checks if the data selection function raises ValueError when trying
+        # to load a spike train by index and the information is invalid. The
+        # error message names the index that is out of range.
+
+        block = self.blocks["nix_2"][1]
+
+        # Non-existing segment
+        with self.assertRaisesRegex(ValueError, "segment_index"):
+            select_data(block, segment_index=2, spike_train_index=0)
+
+        # Non-existing spike train
+        with self.assertRaisesRegex(ValueError, "spike_train_index"):
+            select_data(block, segment_index=0, spike_train_index=45)
+        with self.assertRaisesRegex(ValueError, "spike_train_index"):
+            select_data(block, segment_index=1, spike_train_index=10)
+
+        # Both Non-existing, where the segment fails first
+        with self.assertRaisesRegex(ValueError, "segment_index"):
+            select_data(block, segment_index=2, spike_train_index=45)
+
+    def test_select_data_spike_train_single_segment_spike_train_range(self):
+        # Checks if the data selection function loads multiple spike trains
+        # from a block when specifying the index of a single segment and the
+        # range of spike train indexes.
+        # The function is expected to return a SpikeTrainList with all the
+        # spike trains.
+        # The range is specified by strings "start:end" index, inclusive.
+        # "all" is a proxy for the full range of spike trains.
+
+        # Tests are based on block "Data 2" from the "nix_2" dataset.
+        # Segment 0 holds 15 spike trains of source "ST 1.1" (indexes 0 to
+        # 14) followed by 30 spike trains of source "ST 1.2" (indexes 15 to
+        # 44). Segment 1 holds 10 spike trains of source "ST 2".
+        block = self.blocks["nix_2"][1]
+        segments = block.segments
+
+        # For each segment:
+        # {range: [(ST name, ST source), ...], ...}
+        expected_spike_train_info = {
+            0: {
+                "0:14": [(f"Unit {unit}", "ST 1.1") for unit in range(1, 16)],
+                "15:44": [
+                    (f"Unit {unit}", "ST 1.2") for unit in range(1, 31)
+                ],
+                "10:20": (
+                    [(f"Unit {unit}", "ST 1.1") for unit in range(11, 16)] +
+                    [(f"Unit {unit}", "ST 1.2") for unit in range(1, 7)]
+                ),
+                "all": (
+                    [(f"Unit {unit}", "ST 1.1") for unit in range(1, 16)] +
+                    [(f"Unit {unit}", "ST 1.2") for unit in range(1, 31)]
+                ),
+            },
+            1: {
+                "0:4": [(f"Unit {unit}", "ST 2") for unit in range(1, 6)],
+                "all": [(f"Unit {unit}", "ST 2") for unit in range(1, 11)],
+            },
+        }
+
+        # The Python slices include the stop index of the range strings
+        expected_objects = {
+            0: {
+                "0:14": list(segments[0].spiketrains[0:15]),
+                "15:44": list(segments[0].spiketrains[15:45]),
+                "10:20": list(segments[0].spiketrains[10:21]),
+                "all": list(segments[0].spiketrains),
+            },
+            1: {
+                "0:4": list(segments[1].spiketrains[0:5]),
+                "all": list(segments[1].spiketrains),
+            },
+        }
+
+        test_iterations = [
+            (1, "0:4"),
+            (1, "all"),
+            (0, "0:14"),
+            (0, "15:44"),
+            (0, "10:20"),
+            (0, "all"),
+        ]
+        for segment_index, spike_train_index in test_iterations:
+            with self.subTest(
+                f"Seg {segment_index}, "
+                f"multiple spike train {spike_train_index}",
+                seg=segment_index,
+                spike_train=spike_train_index,
+            ):
+                spiketrains = select_data(
+                    self.blocks["nix_2"][1],
+                    segment_index=segment_index,
+                    spike_train_index=spike_train_index,
+                )
+                assert isinstance(spiketrains, SpikeTrainList)
+                assert all([isinstance(spiketrain, neo.SpikeTrain)
+                            for spiketrain in spiketrains])
+
+                expected_spike_trains = (
+                    expected_objects[segment_index][spike_train_index])
+                expected_infos = (
+                    expected_spike_train_info[segment_index][
+                        spike_train_index])
+                assert len(spiketrains) == len(expected_spike_trains)
+                assert len(spiketrains) == len(expected_infos)
+
+                for idx, spiketrain in enumerate(spiketrains):
+                    # Check if name, IDs and shape agree with the
+                    # directly-loaded spike train
+                    expected_spike_train = expected_spike_trains[idx]
+                    assert spiketrain.name == expected_spike_train.name
+                    assert (spiketrain.description ==
+                            expected_spike_train.description)
+                    assert spiketrain.shape == expected_spike_train.shape
+
+                    # Check if the expected information match
+                    expected_sel_info = expected_infos[idx]
+                    assert spiketrain.name == expected_sel_info[0]
+                    assert (spiketrain.annotations["source"] ==
+                            expected_sel_info[1])
+
+    def test_select_data_spike_train_segment_range_single_spike_train(self):
+        # Checks if the data selection function loads multiple spike trains
+        # from a block with multiple segments when specifying a range for
+        # segment indexes and a single index for the spike train inside
+        # each segment.
+        # The function is expected to return a SpikeTrainList with all the
+        # spike trains, one per segment.
+        # The range is specified by strings "start:end" index, inclusive.
+        # "all" is a proxy for the full range of segments.
+
+        # Tests are based on block "Data 2" from the "nix_2" dataset.
+        block = self.blocks["nix_2"][1]
+        segments = block.segments
+
+        expected_spike_train_info = {
+            "0:1": {
+                0: [("Unit 1", "ST 1.1"), ("Unit 1", "ST 2")],
+                9: [("Unit 10", "ST 1.1"), ("Unit 10", "ST 2")],
+            },
+            "all": {
+                0: [("Unit 1", "ST 1.1"), ("Unit 1", "ST 2")],
+                9: [("Unit 10", "ST 1.1"), ("Unit 10", "ST 2")],
+            },
+        }
+
+        expected_objects = {
+            "0:1": {
+                0: [segments[0].spiketrains[0], segments[1].spiketrains[0]],
+                9: [segments[0].spiketrains[9], segments[1].spiketrains[9]],
+            },
+            "all": {
+                0: [segments[0].spiketrains[0], segments[1].spiketrains[0]],
+                9: [segments[0].spiketrains[9], segments[1].spiketrains[9]],
+            },
+        }
+
+        # Index 45 does not exist in any segment. Index 10 exists in segment
+        # 0, but not in segment 1.
+        expected_errors = [("0:1", 45), ("all", 45), ("0:1", 10), ("all", 10)]
+
+        test_iterations = [("0:1", 0), ("0:1", 9), ("all", 0), ("all", 9)]
+        for segment_index, spike_train_index in test_iterations:
+            with self.subTest(
+                f"Multiple Seg {segment_index}, "
+                f"spike train {spike_train_index}",
+                seg=segment_index,
+                spike_train=spike_train_index,
+            ):
+                spiketrains = select_data(
+                    self.blocks["nix_2"][1],
+                    segment_index=segment_index,
+                    spike_train_index=spike_train_index,
+                )
+                assert isinstance(spiketrains, SpikeTrainList)
+                assert all([isinstance(spiketrain, neo.SpikeTrain)
+                            for spiketrain in spiketrains])
+
+                expected_spike_trains = (
+                    expected_objects[segment_index][spike_train_index])
+                expected_infos = (
+                    expected_spike_train_info[segment_index][
+                        spike_train_index])
+                assert len(spiketrains) == len(expected_spike_trains)
+
+                for idx, spiketrain in enumerate(spiketrains):
+                    # Check if name, IDs and shape agree with the
+                    # directly-loaded spike train
+                    expected_spike_train = expected_spike_trains[idx]
+                    assert spiketrain.name == expected_spike_train.name
+                    assert (spiketrain.description ==
+                            expected_spike_train.description)
+                    assert spiketrain.shape == expected_spike_train.shape
+
+                    # Check if the expected information match
+                    expected_sel_info = expected_infos[idx]
+                    assert spiketrain.name == expected_sel_info[0]
+                    assert (spiketrain.annotations["source"] ==
+                            expected_sel_info[1])
+
+        # Check expected failures, i.e., requesting a spike train index that
+        # does not exist in at least one of the segments. The error message
+        # names the spike train index.
+        for segment_index, spike_train_index in expected_errors:
+            with self.subTest(
+                f"Error mult seg {segment_index}, "
+                f"spike train {spike_train_index}",
+                seg=segment_index,
+                spike_train=spike_train_index,
+            ):
+                with self.assertRaisesRegex(ValueError, "spike_train_index"):
+                    select_data(
+                        self.blocks["nix_2"][1],
+                        segment_index=segment_index,
+                        spike_train_index=spike_train_index,
+                    )
+
+    def test_select_data_spike_train_segment_range_spike_train_range(self):
+        # Checks if the data selection function returns a list with one
+        # SpikeTrainList per segment, when specifying ranges for both the
+        # segment and the spike train indexes. The spike trains of different
+        # segments are kept apart, also for a range with a single segment.
+
+        # Tests are based on block "Data 2" from the "nix_2" dataset, whose
+        # segment 0 has sources "ST 1.1" and "ST 1.2", and segment 1 has
+        # source "ST 2".
+        block = self.blocks["nix_2"][1]
+        first_five = [f"Unit {unit}" for unit in range(1, 6)]
+        expected_sources = {
+            "0:1": [["ST 1.1"] * 5, ["ST 2"] * 5],
+            "all": [["ST 1.1"] * 5, ["ST 2"] * 5],
+            "1:1": [["ST 2"] * 5],
+        }
+        for segment_index, sources in expected_sources.items():
+            with self.subTest(seg=segment_index):
+                selected = select_data(
+                    block,
+                    segment_index=segment_index,
+                    spike_train_index="0:4",
+                )
+                assert isinstance(selected, list)
+                assert len(selected) == len(sources)
+                for spiketrains, segment_sources in zip(selected, sources):
+                    assert isinstance(spiketrains, SpikeTrainList)
+                    assert ([st.name for st in spiketrains] ==
+                            first_five)
+                    assert ([st.annotations["source"]
+                             for st in spiketrains] == segment_sources)
 
     @unittest.skip
     def test_select_data_spike_train_by_name(self):
