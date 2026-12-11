@@ -20,6 +20,11 @@ Available examples:
   morphology from NeuroMorpho.org, convert it to H5 and back, simplify it, compare
   the results with the original and compute its soma surface area with morph-tool,
   then upload the results to EBRAINS Bucket storage.
+- [`nest-elephant/`](nest-elephant/) — simulate random balanced networks with
+  NEST, from NEST Desktop project files, compute the variability of the
+  interspike intervals of the excitatory neurons with Elephant, then upload the
+  histograms to EBRAINS Bucket storage. A more detailed
+  description of this example is in [`nest-elephant/README.md`](nest-elephant/README.md).
 
 ## Running an example
 

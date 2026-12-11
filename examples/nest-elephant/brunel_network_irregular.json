@@ -1,0 +1,295 @@
+{
+    "activityGraph": {
+        "color": "record",
+        "panels": [
+            {
+                "model": {
+                    "id": "spikeTimesRasterPlot"
+                }
+            },
+            {
+                "model": {
+                    "id": "spikeTimesHistogram",
+                    "params": {
+                        "binSize": 20
+                    }
+                }
+            }
+        ]
+    },
+    "createdAt": "2025-09-08T18:11:32.856Z",
+    "description": "",
+    "id": "cb11d2c2-3102-4a1f-890a-5d11cd5b2819",
+    "name": "brunel_alpha",
+    "network": {
+        "connections": [
+            {
+                "source": 2,
+                "target": 0,
+                "synapse": {
+                    "model": "static_synapse_duplicated_duplicated"
+                }
+            },
+            {
+                "source": 2,
+                "target": 1,
+                "synapse": {
+                    "model": "static_synapse_duplicated_duplicated"
+                }
+            },
+            {
+                "source": 0,
+                "target": 3
+            },
+            {
+                "source": 1,
+                "target": 4
+            },
+            {
+                "source": 0,
+                "target": 5,
+                "rule": "fixed_indegree",
+                "params": [
+                    {
+                        "id": "indegree",
+                        "value": 200,
+                        "rules": [
+                            [
+                                "value > 0",
+                                "The value must be strictly positive.",
+                                "error"
+                            ]
+                        ]
+                    }
+                ],
+                "synapse": {
+                    "model": "static_synapse_duplicated_duplicated"
+                }
+            },
+            {
+                "source": 1,
+                "target": 5,
+                "rule": "fixed_indegree",
+                "params": [
+                    {
+                        "id": "indegree",
+                        "value": 50,
+                        "rules": [
+                            [
+                                "value > 0",
+                                "The value must be strictly positive.",
+                                "error"
+                            ]
+                        ]
+                    }
+                ],
+                "synapse": {
+                    "model": "static_synapse_duplicated"
+                }
+            }
+        ],
+        "models": [
+            {
+                "existing": "static_synapse",
+                "new": "static_synapse_duplicated_duplicated",
+                "params": [
+                    {
+                        "id": "weight",
+                        "label": "synaptic weight",
+                        "value": 20.68015524367846
+                    },
+                    {
+                        "id": "delay",
+                        "label": "synaptic delay",
+                        "value": 1.5
+                    }
+                ]
+            },
+            {
+                "existing": "static_synapse",
+                "new": "static_synapse_duplicated",
+                "params": [
+                    {
+                        "id": "weight",
+                        "label": "synaptic weight",
+                        "value": -93.06069859655307
+                    },
+                    {
+                        "id": "delay",
+                        "label": "synaptic delay",
+                        "value": 1.5
+                    }
+                ]
+            }
+        ],
+        "nodes": [
+            {
+                "model": "iaf_psc_alpha",
+                "view": {
+                    "position": {
+                        "x": -236.609375,
+                        "y": -324.75
+                    },
+                    "color": "#1F77B4"
+                },
+                "size": 2000,
+                "params": [
+                    {
+                        "id": "C_m",
+                        "value": 250,
+                        "label": "capacity of the membrane"
+                    },
+                    {
+                        "id": "E_L",
+                        "value": 0,
+                        "label": "leak reversal potential"
+                    },
+                    {
+                        "id": "V_m",
+                        "value": 0,
+                        "label": "initial membrane potential"
+                    },
+                    {
+                        "id": "V_reset",
+                        "value": 0,
+                        "label": "reset potential of the membrane"
+                    },
+                    {
+                        "id": "V_th",
+                        "value": 20,
+                        "label": "spike threshold"
+                    },
+                    {
+                        "id": "t_ref",
+                        "value": 2,
+                        "label": "duration of refractory period"
+                    },
+                    {
+                        "id": "tau_m",
+                        "value": 20,
+                        "label": "membrane time constant"
+                    },
+                    {
+                        "id": "tau_syn_ex",
+                        "value": 0.5,
+                        "label": "time constant of the excitatory synapse"
+                    },
+                    {
+                        "id": "tau_syn_in",
+                        "value": 0.5,
+                        "label": "time constant of the inhibitory synapse"
+                    }
+                ]
+            },
+            {
+                "model": "iaf_psc_alpha",
+                "view": {
+                    "position": {
+                        "x": -235.609375,
+                        "y": -94.625
+                    },
+                    "color": "#D62728"
+                },
+                "size": 500,
+                "params": [
+                    {
+                        "id": "C_m",
+                        "value": 250,
+                        "label": "capacity of the membrane"
+                    },
+                    {
+                        "id": "E_L",
+                        "value": 0,
+                        "label": "leak reversal potential"
+                    },
+                    {
+                        "id": "V_m",
+                        "value": 0,
+                        "label": "initial membrane potential"
+                    },
+                    {
+                        "id": "V_reset",
+                        "value": 0,
+                        "label": "reset potential of the membrane"
+                    },
+                    {
+                        "id": "V_th",
+                        "value": 20,
+                        "label": "spike threshold"
+                    },
+                    {
+                        "id": "t_ref",
+                        "value": 2,
+                        "label": "duration of refractory period"
+                    },
+                    {
+                        "id": "tau_m",
+                        "value": 20,
+                        "label": "membrane time constant"
+                    },
+                    {
+                        "id": "tau_syn_ex",
+                        "value": 0.5,
+                        "label": "time constant of the excitatory synapse"
+                    },
+                    {
+                        "id": "tau_syn_in",
+                        "value": 0.5,
+                        "label": "time constant of the inhibitory synapse"
+                    }
+                ]
+            },
+            {
+                "model": "poisson_generator",
+                "view": {
+                    "position": {
+                        "x": -390.609375,
+                        "y": -224.6875
+                    },
+                    "color": "#9467BD"
+                },
+                "params": [
+                    {
+                        "id": "rate",
+                        "value": 8005.053471624847,
+                        "label": "mean firing rate"
+                    }
+                ]
+            },
+            {
+                "model": "spike_recorder",
+                "view": {
+                    "position": {
+                        "x": -91.609375,
+                        "y": -316.6875
+                    }
+                }
+            },
+            {
+                "model": "spike_recorder",
+                "view": {
+                    "position": {
+                        "x": -108.609375,
+                        "y": -101.6875
+                    }
+                }
+            },
+            {
+                "nodes": [
+                    0,
+                    1
+                ]
+            }
+        ]
+    },
+    "simulation": {
+        "kernel": {
+            "localNumThreads": 1,
+            "resolution": 0.1,
+            "rngSeed": 1
+        },
+        "time": 1000
+    },
+    "updatedAt": "2025-09-08T18:19:11.363Z",
+    "version": "4.0.5"
+}

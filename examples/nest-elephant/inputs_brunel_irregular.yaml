@@ -1,0 +1,24 @@
+# NEST simulation parameters
+network_file:
+  class: File
+  path: "brunel_network_irregular.json"
+output_dir_path: "./"
+simulation_time: 2000    # Simulation time in milliseconds
+
+# ISI variability parameters
+spike_filename: "spike_recorder-2502-0.dat"   # the excitatory neurons
+statistics_output_filename: "isi_statistics_excitatory.npz"
+measures: [cv, lv]
+start_time: "0 ms"
+stop_time: "2000 ms"
+
+# Where to save the results:
+#   If you have a collab workspace with the URL
+#     https://wiki.ebrains.eu/bin/view/Collabs/this-is-my-workspace
+#   then the bucket_id is "this-is-my-workspace"
+#   The account behind the token needs the editor (or administrator) role in that
+#   Collab, to upload to its bucket. The workflow checks this before it starts processing.
+output_folder: results/brunel_irregular
+bucket_id: "<bucket_id_goes_here>"
+# Your EBRAINS token: see section 4 of the users' guide for how to get one
+token: "<EBRAINS token goes here>"
