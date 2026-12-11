@@ -132,7 +132,15 @@ test_converter:
       fi
     - |
       if [ "$CI_COMMIT_BRANCH" = "main" ]; then
-        docker login -u "$DOCKER_REGISTRY_USER" -p "$DOCKER_REGISTRY_SECRET" docker-registry.ebrains.eu
+        # the registry sometimes times out on login; retry that alone, rather than the whole job.
+        # The password goes on stdin, from the shell's builtin printf, to keep it out of any argv
+        for attempt in 1 2 3; do
+          printf '%s' "$DOCKER_REGISTRY_SECRET" \
+            | docker login -u "$DOCKER_REGISTRY_USER" --password-stdin docker-registry.ebrains.eu && break
+          [ "$attempt" -lt 3 ] || exit 1
+          echo "docker login failed (attempt $attempt of 3): retrying in 20 s"
+          sleep 20
+        done
         if [ -n "$BUILT" ]; then
           docker tag "$LOCAL" "$SRC"
           docker push "$SRC"
