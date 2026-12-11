@@ -248,3 +248,9 @@ examples:
       version_id: https://kg.ebrains.eu/api/instances/bae5c974-e98d-4aec-bde1-22dc29257400
       release_date: "2026-12-04"
       cwl_blob: 88b162a808fef6ad72971125aa7bec8196f30be2
+  nest-elephant:
+    type: workflow
+    cwl: examples/nest-elephant/nest_elephant_workflow.cwl
+    recipe_id: https://kg.ebrains.eu/api/instances/8ee462de-6f61-45ea-b68a-adedd348ecf2
+    current_version: "0.1"
+    last_released: null
