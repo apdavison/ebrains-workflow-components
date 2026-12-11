@@ -112,11 +112,17 @@ steps:
       outputs:
         network_excitatory_spikes:
           type: File
-      expression: >
+      # ES5.1, the version the CWL standard specifies for expressions
+      expression: |
         ${
-          return {
-            network_excitatory_spikes: inputs.output_dir.listing.find(f => f.basename === inputs.spike_filename)
-          };
+          var listing = inputs.output_dir.listing;
+          for (var i = 0; i < listing.length; i++) {
+            if (listing[i].basename === inputs.spike_filename) {
+              return {network_excitatory_spikes: listing[i]};
+            }
+          }
+          var names = listing.map(function (f) { return f.basename; });
+          throw "No file named '" + inputs.spike_filename + "' in the NEST output directory, which contains: " + names.join(", ");
         }
     in:
       output_dir: step_nest_simulation/output_dir
