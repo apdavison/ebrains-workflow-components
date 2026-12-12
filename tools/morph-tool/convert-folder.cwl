@@ -129,6 +129,21 @@ s:author:
   - class: s:Person
     s:identifier: https://kg.ebrains.eu/api/instances/8cd14e38-ccdc-4a0d-8e3c-772ef591b188
     s:name: Florent Bonnier
+  - class: s:Person
+    s:identifier: https://orcid.org/0000-0001-9486-1458
+    s:name: Alexis Arnaudon
+  - class: s:Person
+    s:identifier: https://orcid.org/0000-0001-6354-9947
+    s:name: Adrien Berchet
+  - class: s:Person
+    s:identifier: https://orcid.org/0000-0003-4408-0412
+    s:name: Benoît Coste
+  - class: s:Person
+    s:identifier: https://kg.ebrains.eu/api/instances/a1138e9b-7bfe-4593-be39-7b0e91ca72f9
+    s:name: Aleksei Sanin
+  - class: s:Person
+    s:identifier: https://orcid.org/0000-0003-4303-1678
+    s:name: Eleftherios Zisis
 s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
 s:programmingLanguage: Python
 
