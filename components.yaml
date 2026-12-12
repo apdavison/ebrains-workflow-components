@@ -56,6 +56,328 @@ components:
       image_digest: sha256:b6484b0e7b7d9c4f7f9d4697e842d932477096d3b98da3131358c5408f334461
       source_tree: 0464bd9a43a033e876e73ac8a747e93a645de3b1
       cwl_blob: d646c9f0e38bf0790aa493c2267741c81821d80c
+  cobrawap-channel-wave-characterization-annotations:
+    type: tool
+    cwl: tools/cobrawap/channel_wave_characterization_annotations.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/5a3ae7f2-efb4-4ac4-b7a4-81c4354fdeb2
+    current_version: "0.1"
+    last_released: null
+  cobrawap-channel-wave-characterization-direction-local:
+    type: tool
+    cwl: tools/cobrawap/channel_wave_characterization_direction_local.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/ed0ce09f-c002-4860-92cd-3bc7ab08d431
+    current_version: "0.1"
+    last_released: null
+  cobrawap-channel-wave-characterization-flow-direction-local:
+    type: tool
+    cwl: tools/cobrawap/channel_wave_characterization_flow_direction_local.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/6e599146-1679-43fc-8856-f92a9b2a78bb
+    current_version: "0.1"
+    last_released: null
+  cobrawap-channel-wave-characterization-inter-wave-interval-local:
+    type: tool
+    cwl: tools/cobrawap/channel_wave_characterization_inter_wave_interval_local.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/3dddd576-a464-4dd6-b2b9-cc886a0db27a
+    current_version: "0.1"
+    last_released: null
+  cobrawap-channel-wave-characterization-merge-dataframes:
+    type: tool
+    cwl: tools/cobrawap/channel_wave_characterization_merge_dataframes.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/cc2b5ed4-20f5-4782-ac3a-59ea9b18973e
+    current_version: "0.1"
+    last_released: null
+  cobrawap-channel-wave-characterization-spatial-derivative:
+    type: tool
+    cwl: tools/cobrawap/channel_wave_characterization_spatial_derivative.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/cd50acc6-43a6-4ce9-a812-0a041839ea15
+    current_version: "0.1"
+    last_released: null
+  cobrawap-channel-wave-characterization-velocity-local:
+    type: tool
+    cwl: tools/cobrawap/channel_wave_characterization_velocity_local.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/53177e55-65e9-447b-ab09-7dfe09da6d00
+    current_version: "0.1"
+    last_released: null
+  cobrawap-data-entry-plot-traces:
+    type: tool
+    cwl: tools/cobrawap/data_entry_plot_traces.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/52ce7085-8ae3-4f6f-86fc-d6958c8d0fd0
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-background-subtraction:
+    type: tool
+    cwl: tools/cobrawap/processing_background_subtraction.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/58065d3f-c548-4fce-a102-c2f036f7bcf1
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-detrending:
+    type: tool
+    cwl: tools/cobrawap/processing_detrending.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/34496bbe-093c-4467-8b7c-69b0d5dc929c
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-frequency-filter:
+    type: tool
+    cwl: tools/cobrawap/processing_frequency_filter.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/b11ae74e-76ab-4371-85df-3d6ce9c53e7d
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-logmua-estimation:
+    type: tool
+    cwl: tools/cobrawap/processing_logMUA_estimation.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/c7576576-d190-4523-8961-3203a7605701
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-normalization:
+    type: tool
+    cwl: tools/cobrawap/processing_normalization.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/4642875f-2f6a-43a8-ac59-84b372482a54
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-phase-transform:
+    type: tool
+    cwl: tools/cobrawap/processing_phase_transform.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/a1b1aa46-32fd-4652-831c-652a514787c5
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-plot-power-spectrum:
+    type: tool
+    cwl: tools/cobrawap/processing_plot_power_spectrum.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/6deae8bc-38fa-45ef-9623-58035cea90c8
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-plot-processed-trace:
+    type: tool
+    cwl: tools/cobrawap/processing_plot_processed_trace.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/67fe691f-c977-4e30-ba30-32c5e721bacb
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-roi-selection:
+    type: tool
+    cwl: tools/cobrawap/processing_roi_selection.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/dba79f5d-5852-4229-8134-83f83b4e6a23
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-spatial-downsampling:
+    type: tool
+    cwl: tools/cobrawap/processing_spatial_downsampling.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/a68e3349-0ae1-451e-b664-ae44aec5bb47
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-subsampling:
+    type: tool
+    cwl: tools/cobrawap/processing_subsampling.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/cf89f4c2-09e8-42c8-9181-56c5a120d43c
+    current_version: "0.1"
+    last_released: null
+  cobrawap-processing-zscore:
+    type: tool
+    cwl: tools/cobrawap/processing_zscore.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/dc4fc115-5a28-4826-8193-256c1cf3506a
+    current_version: "0.1"
+    last_released: null
+  cobrawap-trigger-detection-calc-thresholds-fitted:
+    type: tool
+    cwl: tools/cobrawap/trigger_detection_calc_thresholds_fitted.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/d6ad58ba-846e-46db-b258-0484abbbac7b
+    current_version: "0.1"
+    last_released: null
+  cobrawap-trigger-detection-calc-thresholds-fixed:
+    type: tool
+    cwl: tools/cobrawap/trigger_detection_calc_thresholds_fixed.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/0f6fdc34-4e53-437e-81bb-e596c4197263
+    current_version: "0.1"
+    last_released: null
+  cobrawap-trigger-detection-hilbert-phase:
+    type: tool
+    cwl: tools/cobrawap/trigger_detection_hilbert_phase.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/46937af5-6081-40a0-b26f-b4c767b70a1e
+    current_version: "0.1"
+    last_released: null
+  cobrawap-trigger-detection-minima:
+    type: tool
+    cwl: tools/cobrawap/trigger_detection_minima.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/40808ff8-791a-44bc-bdda-4a23b0ee54ae
+    current_version: "0.1"
+    last_released: null
+  cobrawap-trigger-detection-plot-trigger-times:
+    type: tool
+    cwl: tools/cobrawap/trigger_detection_plot_trigger_times.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/42a64b08-c1bc-478b-8dff-921853391675
+    current_version: "0.1"
+    last_released: null
+  cobrawap-trigger-detection-remove-short-states:
+    type: tool
+    cwl: tools/cobrawap/trigger_detection_remove_short_states.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/1549542f-6f71-4993-be17-499302146808
+    current_version: "0.1"
+    last_released: null
+  cobrawap-trigger-detection-threshold:
+    type: tool
+    cwl: tools/cobrawap/trigger_detection_threshold.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/b81e2470-4992-49b1-9dbb-c28778f3abdf
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-characterization-annotations:
+    type: tool
+    cwl: tools/cobrawap/wave_characterization_annotations.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/09143204-e991-4a04-99c2-b7938e50984c
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-characterization-direction-planar:
+    type: tool
+    cwl: tools/cobrawap/wave_characterization_direction_planar.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/e1a10f0e-1259-4a92-8a66-2d5d227bf740
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-characterization-duration:
+    type: tool
+    cwl: tools/cobrawap/wave_characterization_duration.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/99bbbfe2-4979-4bda-9090-155062fddf2a
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-characterization-inter-wave-interval:
+    type: tool
+    cwl: tools/cobrawap/wave_characterization_inter_wave_interval.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/fb4bc8b2-5f8c-45c3-b400-b5675d3056fb
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-characterization-label-planar:
+    type: tool
+    cwl: tools/cobrawap/wave_characterization_label_planar.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/82288631-542c-4a5b-a247-d75177a30521
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-characterization-merge-dataframes:
+    type: tool
+    cwl: tools/cobrawap/wave_characterization_merge_dataframes.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/7a18db14-073d-49e1-b3e9-2cf77ee05995
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-characterization-number-of-triggers:
+    type: tool
+    cwl: tools/cobrawap/wave_characterization_number_of_triggers.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/04817d14-9c02-4e6c-ab76-cf278ec58383
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-characterization-time-stamp:
+    type: tool
+    cwl: tools/cobrawap/wave_characterization_time_stamp.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/c0d89aa7-c8f8-4c91-932a-51f73f930b92
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-characterization-velocity-planar:
+    type: tool
+    cwl: tools/cobrawap/wave_characterization_velocity_planar.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/1ca2e4f2-3df9-4c48-ad72-916b0e6441a5
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-critical-points:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_critical_points.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/9a767e73-c310-4b95-9699-baa6c2d525bc
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-merge-wave-definitions:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_merge_wave_definitions.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/25f73eba-6035-46fc-95f9-50548a93a82d
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-optical-flow:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_optical_flow.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/2387472c-2112-4cc8-a123-aca8790943fd
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-plot-clustering:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_plot_clustering.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/d4325de7-f85d-405f-a795-6b593a4bd7cb
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-plot-critical-points:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_plot_critical_points.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/edcdd1b4-6be2-42c3-8c4d-69c15e394c70
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-plot-movie-frames:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_plot_movie_frames.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/60be3e02-bb77-4d54-bb3d-574b6bab3ae1
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-plot-waves:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_plot_waves.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/a2b7666f-71f1-48f5-9f9e-95915603e033
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-time-slice:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_time_slice.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/c9aacddf-2f5b-479e-b86b-be18a082812b
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-trigger-clustering:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_trigger_clustering.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/70c9a81d-8113-41ad-a5e9-5c388a603091
+    current_version: "0.1"
+    last_released: null
+  cobrawap-wave-detection-wave-mode-clustering:
+    type: tool
+    cwl: tools/cobrawap/wave_detection_wave_mode_clustering.cwl
+    image: docker-registry.ebrains.eu/workflow-components/cobrawap
+    recipe_id: https://kg.ebrains.eu/api/instances/06316e76-581d-4829-94d7-87c5b005ad92
+    current_version: "0.1"
+    last_released: null
   elephant-butterworth-filter:
     type: tool
     cwl: tools/elephant/butterworth_filter.cwl
