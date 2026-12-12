@@ -19,9 +19,9 @@ doc: |
   channels. The script of this release always reads the Event `wavefronts`;
   `event_name` sets only the column name.
 
-  Runs the block script of Cobrawap 0.2.3 without changes.
+  Runs the block script of Cobrawap without changes.
 
-  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage05_wave_characterization.html
+  Documentation: https://cobrawap.readthedocs.io/en/stable/stage05_wave_characterization.html
 
 label: cobrawap-wave-characterization-inter-wave-interval
 

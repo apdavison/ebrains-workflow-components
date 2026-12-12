@@ -17,9 +17,9 @@ hints:
 doc: |
   Plots the power spectral density of each channel and their average.
 
-  Runs the block script of Cobrawap 0.2.3 without changes.
+  Runs the block script of Cobrawap without changes.
 
-  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage02_processing.html
+  Documentation: https://cobrawap.readthedocs.io/en/stable/stage02_processing.html
 
 label: cobrawap-processing-plot-power-spectrum
 

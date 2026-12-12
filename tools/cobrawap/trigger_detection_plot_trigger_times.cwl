@@ -18,9 +18,9 @@ doc: |
   Plots an excerpt of a signal and the corresponding trigger times. The input
   must contain the Event `transitions`.
 
-  Runs the block script of Cobrawap 0.2.3 without changes.
+  Runs the block script of Cobrawap without changes.
 
-  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage03_trigger_detection.html
+  Documentation: https://cobrawap.readthedocs.io/en/stable/stage03_trigger_detection.html
 
 label: cobrawap-trigger-detection-plot-trigger-times
 

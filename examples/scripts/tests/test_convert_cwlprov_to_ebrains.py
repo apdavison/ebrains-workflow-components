@@ -40,6 +40,16 @@ def test_command_line_arguments(value, binding, expected):
     assert conv.command_line_arguments(value, binding) == expected
 
 
+@pytest.mark.parametrize("base_command, expected", [
+    ("python", []),
+    (["python", "-m", "package.module"], ["-m", "package.module"]),
+    (["morph-tool", "convert", "file"], ["morph-tool", "convert", "file"]),
+    ("count_lines.py", ["count_lines.py"]),
+])
+def test_base_command_arguments(base_command, expected):
+    assert conv.base_command_arguments(base_command) == expected
+
+
 KEYWORDS = "https://schema.org/keywords"
 
 

@@ -89,9 +89,10 @@ class _Captured(Exception):
         self.parser = parser
 
 
-def _capture_parser(executable):
-    """Run `executable` (a Python script) until it parses its arguments, and return the
-    `argparse.ArgumentParser` or click command that it uses, without running anything else."""
+def _capture_parser(executable, module=None):
+    """Run `executable` (a Python script), or `module` with `python -m`, until it parses its
+    arguments, and return the `argparse.ArgumentParser` or click command that it uses, without
+    running anything else."""
     def capture(self, *args, **kwargs):
         raise _Captured(self)
 
@@ -106,12 +107,15 @@ def _capture_parser(executable):
     with contextlib.ExitStack() as stack:
         for patch in patches:
             stack.enter_context(patch)
-        stack.enter_context(mock.patch.object(sys, "argv", [executable]))
+        stack.enter_context(mock.patch.object(sys, "argv", [executable or module]))
         try:
-            runpy.run_path(executable, run_name="__main__")
+            if module:
+                runpy.run_module(module, run_name="__main__", alter_sys=True)
+            else:
+                runpy.run_path(executable, run_name="__main__")
         except _Captured as captured:
             return captured.parser
-    raise RuntimeError(f"{executable} didn't parse its arguments with argparse or click")
+    raise RuntimeError(f"{executable or module} didn't parse its arguments with argparse or click")
 
 
 def _argparse_interface(parser):
@@ -167,8 +171,13 @@ def _click_interface(command):
 
 def program_interface(base_command):
     """The interface of the program that a CWL `baseCommand` runs: a Python script on the PATH,
-    possibly followed by the names of click subcommands."""
+    possibly followed by the names of click subcommands, or `python -m <module>`."""
     base_command = [base_command] if isinstance(base_command, str) else list(base_command)
+    if base_command[:2] == ["python", "-m"] and len(base_command) == 3:
+        parser = _capture_parser(None, module=base_command[2])
+        if not isinstance(parser, argparse.ArgumentParser):
+            raise RuntimeError("only argparse is supported with python -m")
+        return _argparse_interface(parser)
     executable = shutil.which(base_command[0])
     if executable is None:
         # a script that isn't executable (yet) in a checkout, but is on the Python path
@@ -208,8 +217,23 @@ def is_boolean(cwl_type):
     return _base_type(cwl_type) == "boolean"
 
 
+def _is_enum(cwl_type):
+    return isinstance(cwl_type, dict) and cwl_type.get("type") == "enum"
+
+
+def _example_type(cwl_type):
+    """The type that an example value of an input takes: for a union, such as a number or the
+    enum `"None"`, the first type that isn't an enum."""
+    base = _base_type(cwl_type)
+    if isinstance(base, list):
+        return next((t for t in base if not _is_enum(t)), base[0])
+    return base
+
+
 def is_array(cwl_type):
     base = _base_type(cwl_type)
+    if isinstance(base, list):
+        return any(is_array(t) for t in base)
     return isinstance(base, dict) and base.get("type") == "array" or \
         isinstance(base, str) and base.endswith("[]")
 
@@ -301,15 +325,15 @@ class CWLTool:
         `examples` gives one (for a program that accepts only some strings)."""
         if name in self.examples:
             return self.examples[name]
-        base = _base_type(self.inputs[name]["type"])
-        if is_array(self.inputs[name]["type"]):
+        base = _example_type(self.inputs[name]["type"])
+        if is_array(base):
             item = base["items"] if isinstance(base, dict) else base.removesuffix("[]")
             return [self._example_scalar(item, f"{name}_{i}", workdir, index + i) for i in range(2)]
         return self._example_scalar(base, name, workdir, index)
 
     @staticmethod
     def _example_scalar(cwl_type, name, workdir, index):
-        if isinstance(cwl_type, dict) and cwl_type.get("type") == "enum":
+        if _is_enum(cwl_type):
             return cwl_type["symbols"][-1]
         if cwl_type == "File":
             path = Path(workdir) / name

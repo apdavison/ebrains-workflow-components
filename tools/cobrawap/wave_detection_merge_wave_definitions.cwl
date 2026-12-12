@@ -18,9 +18,9 @@ doc: |
   Combines the AnalogSignal and Event objects from different wave detection
   blocks into the same Neo Block.
 
-  Runs the block script of Cobrawap 0.2.3 without changes.
+  Runs the block script of Cobrawap without changes.
 
-  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage04_wave_detection.html
+  Documentation: https://cobrawap.readthedocs.io/en/stable/stage04_wave_detection.html
 
 label: cobrawap-wave-detection-merge-wave-definitions
 

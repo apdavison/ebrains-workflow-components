@@ -17,9 +17,9 @@ hints:
 doc: |
   Subtracts the background of a signal, computed as the mean of each channel.
 
-  Runs the block script of Cobrawap 0.2.3 without changes.
+  Runs the block script of Cobrawap without changes.
 
-  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage02_processing.html
+  Documentation: https://cobrawap.readthedocs.io/en/stable/stage02_processing.html
 
 label: cobrawap-processing-background-subtraction
 

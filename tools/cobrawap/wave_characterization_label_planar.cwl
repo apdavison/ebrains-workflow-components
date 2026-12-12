@@ -21,9 +21,9 @@ doc: |
   saved with `output_img` is an empty figure. The plots of the waves are not
   affected.
 
-  Runs the block script of Cobrawap 0.2.3 without changes.
+  Runs the block script of Cobrawap without changes.
 
-  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage05_wave_characterization.html
+  Documentation: https://cobrawap.readthedocs.io/en/stable/stage05_wave_characterization.html
 
 label: cobrawap-wave-characterization-label-planar
 

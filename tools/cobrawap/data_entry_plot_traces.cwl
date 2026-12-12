@@ -18,9 +18,9 @@ doc: |
   Plots excerpts of the signals of a recording, together with its metadata.
   The input signal must have the array annotations `x_coords` and `y_coords`.
 
-  Runs the block script of Cobrawap 0.2.3 without changes.
+  Runs the block script of Cobrawap without changes.
 
-  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage01_data_entry.html
+  Documentation: https://cobrawap.readthedocs.io/en/stable/stage01_data_entry.html
 
 label: cobrawap-data-entry-plot-traces
 

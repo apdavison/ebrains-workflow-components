@@ -163,8 +163,9 @@ are written separately, and a mismatch between them is usually silent: a prefix 
 of the script, a boolean that the script parses differently from how CWL passes it, or a default
 defined differently on both sides. The workflow still runs, but with a different configuration from
 the one requested and recorded in its provenance. `testing/cwl_cli.py` finds such mismatches for
-scripts that use `argparse` or click: it builds the command lines that a CWL runner would build, and
-parses them with the script's own parser, without running the tool. Each tool (except Elephant,
+scripts that use `argparse` or click (or modules run with `python -m` that use `argparse`, as the
+Cobrawap blocks are): it builds the command lines that a CWL runner would build, and parses them with
+the script's own parser, without running the tool. Each tool (except Elephant,
 which keeps its own CWL checker) has a `test/unit/test_cwl_cli.py` that uses it, e.g.,
 `tools/storage/test/unit/test_cwl_cli.py`:
 

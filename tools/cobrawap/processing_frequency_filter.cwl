@@ -18,9 +18,9 @@ doc: |
   Filters a signal between a high-pass and a low-pass frequency with a
   Butterworth filter. Both frequencies are required.
 
-  Runs the block script of Cobrawap 0.2.3 without changes.
+  Runs the block script of Cobrawap without changes.
 
-  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage02_processing.html
+  Documentation: https://cobrawap.readthedocs.io/en/stable/stage02_processing.html
 
 label: cobrawap-processing-frequency-filter
 

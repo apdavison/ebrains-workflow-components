@@ -17,8 +17,9 @@ What makes them "EBRAINS" components?
   Knowledge Graph or from a URL, uploading results to EBRAINS Bucket storage, signal
   processing with [Elephant](https://elephant.readthedocs.io), electrophysiological feature
   extraction with [BluePyEfe](https://github.com/BlueBrain/BluePyEfe), neuron morphology
-  processing with [morph-tool](https://github.com/BlueBrain/morph-tool), and network
-  simulation with [NEST](https://www.nest-simulator.org).
+  processing with [morph-tool](https://github.com/BlueBrain/morph-tool), network
+  simulation with [NEST](https://www.nest-simulator.org), and the analysis of waves of
+  cortical activity with [Cobrawap](https://cobrawap.readthedocs.io).
 - **[`examples/`](examples/README.md)**: example workflows that chain the components
   together, each with an `inputs.yaml` you can edit and run.
 - **[`components.yaml`](components.yaml)** and **[`release/`](release/)**: the release

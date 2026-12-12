@@ -531,6 +531,18 @@ def io_sort_key(item):
     return (item.get("file_name") or "", item.get("file_id") or "", item.get("location") or "")
 
 
+def base_command_arguments(base_command):
+    """The arguments of the recorded command line that come from the CWL `baseCommand`. A leading
+    `python` is left out, as it is recorded as the executable."""
+    if base_command == "python":
+        return []
+    if isinstance(base_command, list) and base_command[0] == "python":
+        return list(base_command[1:])  # e.g. ["python", "-m", "package.module"]
+    if isinstance(base_command, list):
+        return list(base_command)  # e.g. ["morph-tool", "convert", "file"]
+    return [base_command]
+
+
 def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=DEFAULT_CONTAINER_ENGINE):
     stage_outputs = stage.outputs
     # A string output named <x>_file_id (as produced by the kg component's download steps) is the KG
@@ -702,15 +714,7 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
     provided_args = inputs_json
     if "token" in provided_args:
         provided_args["token"] = "<MASKED SECRET>"
-    base_command = plan_implementation["baseCommand"]
-    if base_command == "python":
-        args = []
-    elif isinstance(base_command, list) and base_command[0] == "python":
-        args = list(base_command[1:])  # e.g. ["python", "-m", "package.module"]
-    elif isinstance(base_command, list):
-        args = list(base_command)  # e.g. ["morph-tool", "convert", "file"]
-    else:
-        args = [base_command]
+    args = base_command_arguments(plan_implementation["baseCommand"])
     for arg_name in expected_args:
         try:
             arg = provided_args[arg_name]

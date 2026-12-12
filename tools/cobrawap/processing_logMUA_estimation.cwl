@@ -19,9 +19,9 @@ doc: |
   in a frequency range. Plots are saved only if channels are given in
   `plot_channels`.
 
-  Runs the block script of Cobrawap 0.2.3 without changes.
+  Runs the block script of Cobrawap without changes.
 
-  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage02_processing.html
+  Documentation: https://cobrawap.readthedocs.io/en/stable/stage02_processing.html
 
 label: cobrawap-processing-logmua-estimation
 
