@@ -1,0 +1,14 @@
+elephant==1.1.0
+h5py
+matplotlib==3.9.2
+neo==0.13.0
+networkx
+nixio==1.5.3
+numpy==1.26.4
+pandas<3
+pillow
+scikit-image
+scikit-learn
+scipy==1.13.0
+seaborn
+shapely<2

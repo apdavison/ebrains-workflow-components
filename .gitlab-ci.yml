@@ -120,7 +120,10 @@ test_converter:
         mkdir -p "$WORK"
         {
           echo "cwltool:overrides:"
-          for f in "$CI_PROJECT_DIR/$(dirname "$IMAGE_DIR")"/*.cwl; do
+          # the tool's CWL files, and those of the test that run in the tool's image (e.g. a step
+          # that writes the test data)
+          for f in "$CI_PROJECT_DIR/$(dirname "$IMAGE_DIR")"/*.cwl \
+              $(grep -ls "dockerPull: $REGISTRY/$IMAGE:" "$CI_PROJECT_DIR/$TEST_DIR"/*.cwl); do
             printf '  %s:\n    requirements:\n      DockerRequirement:\n        dockerPull: %s\n' "$f" "$LOCAL"
           done
         } > "$WORK/overrides.yaml"
@@ -162,6 +165,15 @@ image_bluepyefe:
     DOCKERFILE: Dockerfile_pip
     TEST_DIR: tools/BluepyEfe/test
     TEST_CMD: ../extract_ephys_features.cwl extract_ephys_features.yaml
+
+image_cobrawap:
+  extends: .image
+  variables:
+    IMAGE_DIR: tools/cobrawap/image
+    IMAGE: cobrawap
+    TEST_DIR: tools/cobrawap/test
+    # the steps of the pipeline run in parallel where they don't depend on each other
+    TEST_CMD: --parallel test.cwl inputs.yaml
 
 image_elephant:
   extends: .image

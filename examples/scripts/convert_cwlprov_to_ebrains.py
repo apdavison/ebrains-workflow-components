@@ -705,6 +705,8 @@ def get_prov_for_stage(stage, plan_usage, plan_implementation, container_engine=
     base_command = plan_implementation["baseCommand"]
     if base_command == "python":
         args = []
+    elif isinstance(base_command, list) and base_command[0] == "python":
+        args = list(base_command[1:])  # e.g. ["python", "-m", "package.module"]
     elif isinstance(base_command, list):
         args = list(base_command)  # e.g. ["morph-tool", "convert", "file"]
     else:

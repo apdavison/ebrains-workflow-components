@@ -1,0 +1,80 @@
+#!/usr/bin/env cwl-runner
+cwlVersion: v1.2
+
+class: CommandLineTool
+baseCommand:
+  - python
+  - -m
+  - cobrawap.pipeline.stage05_channel_wave_characterization.scripts.flow_direction_local
+
+stdout: stdout.txt
+stderr: stderr.txt
+
+hints:
+  DockerRequirement:
+    dockerPull: docker-registry.ebrains.eu/workflow-components/cobrawap:latest
+
+doc: |
+  Calculates the direction of each wave in each channel, based on the optical
+  flow at the times and locations of the triggers. The input must contain the
+  AnalogSignal `optical_flow`. The input must contain an Event with detected
+  waves, by default `wavefronts`.
+
+  Runs the block script of Cobrawap 0.2.3 without changes.
+
+  Documentation: https://cobrawap.readthedocs.io/en/v0.2.3/stage05_channel_wave_characterization.html
+
+label: cobrawap-channel-wave-characterization-flow-direction-local
+
+# The inputs for this process.
+inputs:
+  data:
+    type: File
+    label: "Input file in a format that can be read by Neo, such as NIX"
+    inputBinding:
+      prefix: --data
+  output:
+    type: string
+    label: "Path of the output file with the table, e.g. 'output.csv'"
+    inputBinding:
+      prefix: --output
+  output_img:
+    type: string?
+    label: "Path of the output image (optional). No image is saved if not provided"
+    inputBinding:
+      prefix: --output_img
+      valueFrom: "$(runtime.outdir)/$(self)"
+  event_name:
+    type: string
+    label: "Name of the Neo Event with the waves (default: wavefronts), e.g. 'wavefronts' or 'wavemodes'"
+    default: "wavefronts"
+    inputBinding:
+      prefix: --event_name
+
+outputs:
+  flow_direction_local_output_file:
+    type: File
+    outputBinding:
+      glob: "$(inputs.output)"
+  flow_direction_local_output_img_file:
+    type: File?
+    outputBinding:
+      glob: "$(inputs.output_img)"
+  output_stdout:
+    type: stdout
+  output_stderr:
+    type: stderr
+
+s:keywords: ["data analysis", "wave analysis"]
+s:author:
+  - class: s:Person
+    s:identifier: https://orcid.org/0000-0003-0503-5264
+    s:name: Cristiano Köhler
+s:codeRepository: https://gitlab.ebrains.eu/workflows/ewl
+s:programmingLanguage: Python
+
+$namespaces:
+ s: https://schema.org/
+
+$schemas:
+ - https://schema.org/version/latest/schemaorg-current-http.rdf

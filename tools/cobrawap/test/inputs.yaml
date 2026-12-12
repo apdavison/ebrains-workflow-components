@@ -1,0 +1,17 @@
+# The test workflow writes its input, a synthetic wide-field recording (24 x 24
+# pixels at 25 Hz for 30 s, with planar waves in three directions), with
+# make_test_data.py. The values follow the configuration templates of Cobrawap
+# 0.2.3, except where the synthetic data need others.
+
+plot_channels: [30, 40]
+
+# Processing
+macro_pixel_dim: 2
+highpass_frequency: 0.1
+lowpass_frequency: 3
+
+# Trigger detection and wave detection
+transition_phase: -1.570796
+neighbour_distance: 15
+min_samples: 30
+num_kmeans_cluster: 3
