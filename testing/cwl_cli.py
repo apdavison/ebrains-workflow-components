@@ -389,7 +389,7 @@ class Check:
 
     def option_problems(self):
         """Booleans that aren't flags, values given to flags, options set by several inputs, and
-        defaults defined on both sides or missing on the CWL side."""
+        defaults that differ on both sides or are missing on the CWL side."""
         problems, owners = [], {}
         for prefix, name in self.tool.prefixed_inputs().items():
             spec = self.tool.inputs[name]
@@ -403,14 +403,35 @@ class Check:
             if option.is_flag:
                 continue
             if "default" in spec and option.default is not None:
-                problems.append(f"{name}: the default is defined in the CWL file "
-                                f"({spec['default']!r}) and by the program ({option.default!r})")
+                problems += self._default_problems(name, spec, option)
             if option.required and is_optional(spec["type"]) and "default" not in spec:
                 problems.append(f"{name}: optional in the CWL file, but required by the program")
         for dest, names in owners.items():
             if len(names) > 1:
                 problems.append(f"{', '.join(names)}: set the same option of the program ({dest})")
         return problems
+
+    def _default_problems(self, name, spec, option):
+        """Whether the program receives the same value from the CWL default as from its own
+        default. A default on both sides is kept on purpose: the CWL one is recorded in the
+        provenance and documents the value; only a difference is a problem. Both values go through
+        the program's parser, so e.g. `"True"` and `True`, or `[0]` and `0`, are the same."""
+        required = self.tool.required_job(self.workdir)
+        try:
+            # the runner gives the CWL default when the job doesn't set the input
+            with_cwl = self.interface.parse(self.tool.command_line(required))
+            without = self.interface.parse(self.tool.command_line({**required, name: None}))
+        except ParseError:
+            return []   # reported by `required_job_problems` and `delivery_problems`
+        received, own = with_cwl.get(option.dest), without.get(option.dest)
+        if _is_plain(received) and _is_plain(own):
+            same = _same(received, own) or _same(own, received)
+        else:
+            same = repr(received) == repr(own)
+        if same:
+            return []
+        return [f"{name}: the default in the CWL file ({spec['default']!r}) differs from the "
+                f"program's ({option.default!r})"]
 
     def required_job_problems(self):
         """Whether the program rejects a job with only the required inputs."""

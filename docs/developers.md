@@ -181,8 +181,9 @@ Copy one for a new tool, and list its CWL files. The checks are that:
 - the positional inputs match the script's positional arguments, in order;
 - a boolean input sets a flag (`store_true`, or a click flag), and only a boolean input does;
 - no two inputs set the same option;
-- a default is defined on one side only, and an input that is optional in the CWL file without a
-  default is optional in the script;
+- a default defined on both sides has the same value, as the script parses it (a default in the CWL
+  file is recorded in the provenance, so it is worth keeping even when the script has the same
+  one), and an input that is optional in the CWL file without a default is optional in the script;
 - the script accepts a job with only the required inputs;
 - the value of each input reaches the script, in the right parameter;
 - no input has the same identifier as an output.
