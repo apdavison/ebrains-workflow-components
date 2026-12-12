@@ -1,0 +1,4 @@
+# Synthetic LFP and spike trains, written by make_test_data.py
+input_file:
+  class: File
+  path: lfp_spikes.nix

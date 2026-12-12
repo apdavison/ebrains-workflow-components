@@ -20,7 +20,7 @@ TOOL_DIR = Path(os.environ.get("TOOL_DIR", Path(__file__).resolve().parents[2]))
 PLACEHOLDERS = {"File": "x", "string": "1", "int": "1", "float": "1.0"}
 
 # Values for the required inputs whose type placeholder is not a valid value
-INPUT_PLACEHOLDERS = {"sampling_period": "1 ms"}
+INPUT_PLACEHOLDERS = {"sampling_period": "1 ms", "bin_size": "1 ms"}
 
 
 class Tool:
@@ -30,6 +30,10 @@ class Tool:
         cwl = YAML(typ="safe").load(TOOL_DIR / cwl_name)
         self.inputs = cwl["inputs"]
         self.outputs = cwl["outputs"]
+        # The named types of the SchemaDefRequirement, as inputs refer to them
+        schema_types = (cwl.get("requirements", {})
+                        .get("SchemaDefRequirement", {}).get("types", []))
+        self.types = {f"#{schema['name']}": schema for schema in schema_types}
         self.module = importlib.import_module(Path(cwl["baseCommand"]).stem)
         self.function = getattr(self.module, self.module.__name__.removesuffix("_cli"))
         self.actions = {action.option_strings[0]: action for action in self.module.CLI._actions
@@ -69,7 +73,13 @@ def placeholder(cwl_type):
 
 
 @pytest.fixture(params=["butterworth_filter.cwl", "wavelet_transform.cwl",
-                        "instantaneous_rate.cwl", "spike_interval_statistics.cwl"])
+                        "instantaneous_rate.cwl",
+                        "spike_interval_statistics.cwl",
+                        "zscore.cwl", "hilbert_transform.cwl",
+                        "cross_correlation_function.cwl",
+                        "mean_firing_rate.cwl", "time_histogram.cwl",
+                        "welch_power_spectrum.cwl",
+                        "multitaper_power_spectrum.cwl"])
 def tool(request):
     return Tool(request.param)
 
@@ -130,6 +140,27 @@ def test_script_rejects_unknown_flags(tool):
 
 def test_input_and_output_ids_are_unique(tool):
     assert not set(tool.inputs) & set(tool.outputs)
+
+
+def test_enum_symbols_match_choices(tool):
+    # an enum of the CWL, inline or as the items of an array, lists exactly
+    # the values that the script accepts, where the script restricts them
+    # with `choices`
+    problems = []
+    for name, spec in tool.inputs.items():
+        types = (spec["type"] if isinstance(spec["type"], list)
+                 else [spec["type"]])
+        # the items of an array may be a named type of the CWL
+        types = [tool.types.get(cwl_type["items"], cwl_type["items"])
+                 if isinstance(cwl_type, dict) and cwl_type["type"] == "array"
+                 else cwl_type for cwl_type in types]
+        enums = [cwl_type for cwl_type in types
+                 if isinstance(cwl_type, dict) and cwl_type["type"] == "enum"]
+        choices = tool.actions[spec["inputBinding"]["prefix"]].choices
+        if enums and choices is not None:
+            if sorted(enums[0]["symbols"]) != sorted(choices):
+                problems.append(f"{name}: {enums[0]['symbols']} != {choices}")
+    assert not problems, "\n".join(problems)
 
 
 def test_instantaneous_rate_kernels_match_elephant():

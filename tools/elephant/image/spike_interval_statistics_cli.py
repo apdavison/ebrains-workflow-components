@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 from elephant.statistics import isi, cv, cv2, lv, lvr
-from utils import load_data, select_data, quantity_arg, parse_slice
+from utils import (load_data, select_data, quantity_arg, parse_slice,
+                   save_arrays)
 
 
 # Axis labels of the available ISI variability measures
@@ -68,19 +69,6 @@ def _plot_spike_interval_statistics(measure, values, segment_index,
 
     fig.tight_layout()
     fig.savefig(f"spike_interval_statistics_{measure}.pdf", format="pdf")
-
-
-def _save_spike_interval_statistics(results, output_file, segment_index,
-                                    spike_train_indices):
-    output_file.parent.mkdir(parents=True, exist_ok=True)
-
-    # The values of each measure follow the order of the spike train indices
-    arrays = {**results, "spike_train_index": spike_train_indices,
-              "segment_index": segment_index}
-
-    # An open file keeps NumPy from appending the .npz suffix to its name
-    with open(output_file, "wb") as f:
-        np.savez(f, **arrays)
 
 
 def spike_interval_statistics(
@@ -146,9 +134,11 @@ def spike_interval_statistics(
         for measure in measures
     }
 
-    # Save the computed measures to the output file
-    _save_spike_interval_statistics(results, output_file, segment_index,
-                                    spike_train_indices)
+    # Save the computed measures, whose values follow the order of the spike
+    # train indices
+    save_arrays(output_file, **results,
+                spike_train_index=spike_train_indices,
+                segment_index=segment_index)
 
     # Plot the histogram of each measure in its own file
     if visualization_plots:
