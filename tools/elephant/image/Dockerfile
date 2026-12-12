@@ -55,6 +55,20 @@ COPY instantaneous_rate_cli.py instantaneous_rate_cli.py
 RUN chmod +x instantaneous_rate_cli.py
 COPY spike_interval_statistics_cli.py spike_interval_statistics_cli.py
 RUN chmod +x spike_interval_statistics_cli.py
+COPY zscore_cli.py zscore_cli.py
+RUN chmod +x zscore_cli.py
+COPY hilbert_transform_cli.py hilbert_transform_cli.py
+RUN chmod +x hilbert_transform_cli.py
+COPY cross_correlation_function_cli.py cross_correlation_function_cli.py
+RUN chmod +x cross_correlation_function_cli.py
+COPY mean_firing_rate_cli.py mean_firing_rate_cli.py
+RUN chmod +x mean_firing_rate_cli.py
+COPY time_histogram_cli.py time_histogram_cli.py
+RUN chmod +x time_histogram_cli.py
+COPY welch_power_spectrum_cli.py welch_power_spectrum_cli.py
+RUN chmod +x welch_power_spectrum_cli.py
+COPY multitaper_power_spectrum_cli.py multitaper_power_spectrum_cli.py
+RUN chmod +x multitaper_power_spectrum_cli.py
 
 ENV PATH="/usr/src/app:$PATH"
 

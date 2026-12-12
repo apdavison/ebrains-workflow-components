@@ -4,6 +4,7 @@ from pathlib import Path
 from os.path import splitext
 import tempfile
 from typing import List, Optional, Union
+import numpy as np
 import quantities as pq
 import neo
 from neo.core.spiketrainlist import SpikeTrainList
@@ -651,3 +652,26 @@ def prepare_data(
     if spike_train:
         segment.spiketrains.extend(spike_train)
     return old_block
+
+
+def save_arrays(output_file: Path, **arrays: np.ndarray) -> None:
+    """
+    Save arrays to an uncompressed NumPy `.npz` file.
+
+    Parameters
+    ----------
+    output_file : pathlib.Path
+        Path of the output file. Its parent directories are created if they
+        do not exist.
+    **arrays : np.ndarray
+        Arrays to save, each stored under the name of its keyword.
+
+    Notes
+    -----
+    The file is written through an open file handle, so that `np.savez`
+    does not append the `.npz` suffix to an `output_file` with another
+    suffix.
+    """
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_file, "wb") as f:
+        np.savez(f, **arrays)

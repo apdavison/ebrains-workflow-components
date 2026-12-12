@@ -158,7 +158,8 @@ image_elephant:
     IMAGE_DIR: tools/elephant/image
     IMAGE: elephant
     DOCKERFILE: Dockerfile_pip
-    # no workflow test yet: only the unit tests in test/unit run
+    TEST_DIR: tools/elephant/test
+    TEST_CMD: test.cwl inputs.yaml
 
 image_kg:
   extends: .image
