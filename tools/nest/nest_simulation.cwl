@@ -12,10 +12,14 @@ hints:
     dockerPull: docker-registry.ebrains.eu/workflow-components/nest:latest
 
 doc: |
-  Runs a simulation of a spiking neuronal network with NEST 3.10. The network and the simulation
-  settings come from a JSON file exported from NEST Desktop; the simulation time can be set to
-  override it. Data from spike recorders, multimeters and voltmeters are saved as ASCII files in
-  the output folder.
+  Runs a simulation of a spiking neural network with the simulator NEST
+  (https://www.nest-simulator.org). The model and the network are designed visually with the NEST
+  Desktop GUI (https://nest-desktop.apps.ebrains.eu), which exports them, with the simulation
+  settings, as a JSON project file: this file is the input of the component. The simulation time
+  can be set to override the one in the file. During the simulation, recorders capture the
+  activity of the network: spike recorders record spike times, and voltmeters and multimeters
+  record membrane voltages and other state variables. Their data are saved as ASCII files in the
+  output folder, for further analysis.
 
 label: nest-simulation
 

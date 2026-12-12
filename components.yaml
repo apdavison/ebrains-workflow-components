@@ -68,6 +68,20 @@ components:
       image_digest: sha256:fd55bf022d68f01c293b9bd952fabc601ccc45bd4729ee1131171f2a3e2bf80d
       source_tree: 1a2f6028f699388b26513f88fd752e149dca3f5f
       cwl_blob: eafcfb469f3ba7d592a47e28acdd71cbc3f95bfa
+  elephant-cross-correlation-function:
+    type: tool
+    cwl: tools/elephant/cross_correlation_function.cwl
+    image: docker-registry.ebrains.eu/workflow-components/elephant
+    recipe_id: https://kg.ebrains.eu/api/instances/7d23caec-68e6-40db-9ab9-7689a07712ac
+    current_version: "0.3"
+    last_released: null
+  elephant-hilbert-transform:
+    type: tool
+    cwl: tools/elephant/hilbert_transform.cwl
+    image: docker-registry.ebrains.eu/workflow-components/elephant
+    recipe_id: https://kg.ebrains.eu/api/instances/e6074508-5246-44b9-ab5a-3b8b4a029357
+    current_version: "0.3"
+    last_released: null
   elephant-instantaneous-rate:
     type: tool
     cwl: tools/elephant/instantaneous_rate.cwl
@@ -75,11 +89,32 @@ components:
     recipe_id: https://kg.ebrains.eu/api/instances/355c9e43-44bc-4001-b3c7-8f4adac11170
     current_version: "0.3"
     last_released: null
+  elephant-mean-firing-rate:
+    type: tool
+    cwl: tools/elephant/mean_firing_rate.cwl
+    image: docker-registry.ebrains.eu/workflow-components/elephant
+    recipe_id: https://kg.ebrains.eu/api/instances/e70d299f-1f28-4d23-8fc8-83b5c7f6d240
+    current_version: "0.3"
+    last_released: null
+  elephant-multitaper-power-spectrum:
+    type: tool
+    cwl: tools/elephant/multitaper_power_spectrum.cwl
+    image: docker-registry.ebrains.eu/workflow-components/elephant
+    recipe_id: https://kg.ebrains.eu/api/instances/c1b9ac20-75a0-4801-a0d0-866d4dd32b3b
+    current_version: "0.3"
+    last_released: null
   elephant-spike-interval-statistics:
     type: tool
     cwl: tools/elephant/spike_interval_statistics.cwl
     image: docker-registry.ebrains.eu/workflow-components/elephant
     recipe_id: https://kg.ebrains.eu/api/instances/cb608cf5-8088-4e68-8e26-87a61ab191f7
+    current_version: "0.3"
+    last_released: null
+  elephant-time-histogram:
+    type: tool
+    cwl: tools/elephant/time_histogram.cwl
+    image: docker-registry.ebrains.eu/workflow-components/elephant
+    recipe_id: https://kg.ebrains.eu/api/instances/8ec7502e-073f-4f64-8d7a-397627ec0261
     current_version: "0.3"
     last_released: null
   elephant-wavelet-transform:
@@ -94,6 +129,20 @@ components:
       image_digest: sha256:fd55bf022d68f01c293b9bd952fabc601ccc45bd4729ee1131171f2a3e2bf80d
       source_tree: 1a2f6028f699388b26513f88fd752e149dca3f5f
       cwl_blob: fcd5810d80d7b9f084f47402a404c8b1865cc414
+  elephant-welch-power-spectrum:
+    type: tool
+    cwl: tools/elephant/welch_power_spectrum.cwl
+    image: docker-registry.ebrains.eu/workflow-components/elephant
+    recipe_id: https://kg.ebrains.eu/api/instances/d809d986-5e01-4104-a150-bffd571020bd
+    current_version: "0.3"
+    last_released: null
+  elephant-zscore:
+    type: tool
+    cwl: tools/elephant/zscore.cwl
+    image: docker-registry.ebrains.eu/workflow-components/elephant
+    recipe_id: https://kg.ebrains.eu/api/instances/ea04502f-7fda-4f7c-b66a-a20d0b5e4eef
+    current_version: "0.3"
+    last_released: null
   kg-download-datafile:
     type: tool
     cwl: tools/kg/download_KG_datafile.cwl
@@ -219,6 +268,7 @@ components:
       image_digest: sha256:fd220bb7cfcff44a008267b742b2f1d0e42e329bc22b39f931b66cc1bcd05e37
       source_tree: 19d87526d00d7a87bea376e599d44cc1dbda3fb1
       cwl_blob: fdd93650d73ed88c34260df16e375cc1de9d6879
+
 examples:
 
   demonstrator-workflow:
